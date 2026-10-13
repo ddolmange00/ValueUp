@@ -1,0 +1,231 @@
+{
+ "base": {
+  "id": "S1",
+  "name": "DEMO-S1 가상 비철제련사 (합성 데이터)",
+  "year": 2025,
+  "revenue": 90000.0,
+  "byproduct_share": 0.14,
+  "cost_lines": [
+   {
+    "key": "raw",
+    "label": "원료(정광)비",
+    "ratio": 0.68,
+    "variable": true
+   },
+   {
+    "key": "power",
+    "label": "전력비",
+    "ratio": 0.075,
+    "variable": true
+   },
+   {
+    "key": "fuel_chem",
+    "label": "연료·약품비",
+    "ratio": 0.035,
+    "variable": true
+   },
+   {
+    "key": "labor",
+    "label": "인건비",
+    "ratio": 0.04,
+    "variable": false
+   },
+   {
+    "key": "maint",
+    "label": "보전·수선비",
+    "ratio": 0.025,
+    "variable": false
+   },
+   {
+    "key": "dep",
+    "label": "감가상각비",
+    "ratio": 0.03,
+    "variable": false
+   },
+   {
+    "key": "other",
+    "label": "기타 판관·제조경비",
+    "ratio": 0.0375,
+    "variable": false
+   }
+  ],
+  "tax_rate": 0.24,
+  "dio": 55.0,
+  "dso": 30.0,
+  "dpo": 35.0,
+  "net_fixed_assets": 72000.0,
+  "net_debt": 15000.0,
+  "non_operating_assets": 8500.0,
+  "nonop_recognition": 0.6,
+  "wacc": 0.0779,
+  "g": 0.018,
+  "shares_mn": 18.2,
+  "market_cap": 46800.0
+ },
+ "snapshot": {
+  "revenue": 90000.0,
+  "costs": {
+   "raw": 61200.00000000001,
+   "power": 6750.0,
+   "fuel_chem": 3150.0000000000005,
+   "labor": 3600.0,
+   "maint": 2250.0,
+   "dep": 2700.0,
+   "other": 3375.0
+  },
+  "ebit": 6975.0,
+  "op_margin": 0.0775,
+  "nopat": 5301.0,
+  "nwc": 12328.767123287671,
+  "ic": 84328.76712328767,
+  "roic": 0.0628611111111111,
+  "wacc": 0.0779,
+  "g": 0.018,
+  "ev": 63156.63091453792,
+  "ev_ic": 0.7489334075310702,
+  "net_debt": 15000.0,
+  "equity": 53256.63091453792,
+  "book_equity": 77828.76712328767,
+  "pbr": 0.6842795136427472,
+  "eva": -1268.21095890411
+ },
+ "tree": [
+  {
+   "id": "pbr",
+   "parent": null,
+   "label": "내재 PBR",
+   "value": 0.6842795136427472,
+   "unit": "x",
+   "formula": "(EV + 비영업자산×인식률 − 순차입금) ÷ 장부 자기자본"
+  },
+  {
+   "id": "ev_ic",
+   "parent": "pbr",
+   "label": "EV/IC",
+   "value": 0.7489334075310702,
+   "unit": "x",
+   "formula": "(ROIC − g) ÷ (WACC − g)"
+  },
+  {
+   "id": "ic",
+   "parent": "pbr",
+   "label": "투하자본 IC",
+   "value": 84328.76712328767,
+   "unit": "억원",
+   "formula": "순운전자본 + 순유형자산 + AX 투자"
+  },
+  {
+   "id": "net_debt",
+   "parent": "pbr",
+   "label": "순차입금",
+   "value": 15000.0,
+   "unit": "억원",
+   "formula": "차입금 − 현금성자산"
+  },
+  {
+   "id": "roic",
+   "parent": "ev_ic",
+   "label": "ROIC",
+   "value": 0.0628611111111111,
+   "unit": "%",
+   "formula": "NOPAT ÷ IC"
+  },
+  {
+   "id": "g",
+   "parent": "ev_ic",
+   "label": "영구성장률 g",
+   "value": 0.018,
+   "unit": "%",
+   "formula": "시장 변수"
+  },
+  {
+   "id": "wacc",
+   "parent": "ev_ic",
+   "label": "WACC",
+   "value": 0.0779,
+   "unit": "%",
+   "formula": "시장 변수"
+  },
+  {
+   "id": "op_margin",
+   "parent": "roic",
+   "label": "영업이익률",
+   "value": 0.0775,
+   "unit": "%",
+   "formula": "1 − Σ 비용 비율"
+  },
+  {
+   "id": "tax",
+   "parent": "roic",
+   "label": "1 − 세율",
+   "value": 0.76,
+   "unit": "%",
+   "formula": "유효세율 가정"
+  },
+  {
+   "id": "turnover",
+   "parent": "roic",
+   "label": "IC 회전율",
+   "value": 1.067251461988304,
+   "unit": "x",
+   "formula": "매출 ÷ IC"
+  },
+  {
+   "id": "cost_raw",
+   "parent": "op_margin",
+   "label": "원료(정광)비",
+   "value": 0.68,
+   "unit": "%",
+   "formula": "변동비"
+  },
+  {
+   "id": "cost_power",
+   "parent": "op_margin",
+   "label": "전력비",
+   "value": 0.075,
+   "unit": "%",
+   "formula": "변동비"
+  },
+  {
+   "id": "cost_fuel_chem",
+   "parent": "op_margin",
+   "label": "연료·약품비",
+   "value": 0.035,
+   "unit": "%",
+   "formula": "변동비"
+  },
+  {
+   "id": "cost_labor",
+   "parent": "op_margin",
+   "label": "인건비",
+   "value": 0.04,
+   "unit": "%",
+   "formula": "고정비"
+  },
+  {
+   "id": "cost_maint",
+   "parent": "op_margin",
+   "label": "보전·수선비",
+   "value": 0.025,
+   "unit": "%",
+   "formula": "고정비"
+  },
+  {
+   "id": "cost_dep",
+   "parent": "op_margin",
+   "label": "감가상각비",
+   "value": 0.03,
+   "unit": "%",
+   "formula": "고정비"
+  },
+  {
+   "id": "cost_other",
+   "parent": "op_margin",
+   "label": "기타 판관·제조경비",
+   "value": 0.0375,
+   "unit": "%",
+   "formula": "고정비"
+  }
+ ],
+ "engine_version": "engine-0.4.1"
+}

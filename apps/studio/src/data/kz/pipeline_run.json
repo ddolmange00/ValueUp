@@ -1,0 +1,154 @@
+{
+ "id": "PIPE-261013-1023",
+ "pipeline_version": "pipeline-0.3.0",
+ "started_at": "2026-10-13T10:23:33Z",
+ "finished_at": "2026-10-13T10:23:33Z",
+ "documents": 5,
+ "chunks": 66,
+ "failures": [],
+ "chunk_chars_mean": 551.2,
+ "stage_stats": [
+  {
+   "stage": "receive",
+   "impl": "fs-stat",
+   "status": {
+    "ok": 5
+   },
+   "mean_ms": 0.03,
+   "p95_ms": 0.04,
+   "total_ms": 0.16
+  },
+  {
+   "stage": "hash",
+   "impl": "sha256",
+   "status": {
+    "ok": 5
+   },
+   "mean_ms": 7.66,
+   "p95_ms": 26.04,
+   "total_ms": 38.29
+  },
+  {
+   "stage": "parse",
+   "impl": "poppler-pdftotext-layout",
+   "status": {
+    "ok": 5
+   },
+   "mean_ms": 31.54,
+   "p95_ms": 48.82,
+   "total_ms": 157.69
+  },
+  {
+   "stage": "clean",
+   "impl": "rules-clean-v0.3",
+   "status": {
+    "ok": 5
+   },
+   "mean_ms": 0.54,
+   "p95_ms": 1.2,
+   "total_ms": 2.69
+  },
+  {
+   "stage": "detect_lang",
+   "impl": "hangul-latin-ratio",
+   "status": {
+    "ok": 5
+   },
+   "mean_ms": 1.15,
+   "p95_ms": 2.82,
+   "total_ms": 5.76
+  },
+  {
+   "stage": "column_fix",
+   "impl": "rules-tail-hangul",
+   "status": {
+    "ok": 5
+   },
+   "mean_ms": 1.68,
+   "p95_ms": 4.26,
+   "total_ms": 8.42
+  },
+  {
+   "stage": "classify",
+   "impl": "rules-classify-v0.3",
+   "status": {
+    "ok": 5
+   },
+   "mean_ms": 0.08,
+   "p95_ms": 0.09,
+   "total_ms": 0.38
+  },
+  {
+   "stage": "disclosures",
+   "impl": "rules-disclosure-v0.2",
+   "status": {
+    "ok": 5
+   },
+   "mean_ms": 0.77,
+   "p95_ms": 1.75,
+   "total_ms": 3.85
+  },
+  {
+   "stage": "date",
+   "impl": "rules-date-v0.2",
+   "status": {
+    "ok": 5
+   },
+   "mean_ms": 0.03,
+   "p95_ms": 0.07,
+   "total_ms": 0.15
+  },
+  {
+   "stage": "entities",
+   "impl": "gazetteer+regex-v0.2",
+   "status": {
+    "ok": 5
+   },
+   "mean_ms": 3.66,
+   "p95_ms": 9.01,
+   "total_ms": 18.29
+  },
+  {
+   "stage": "chunk",
+   "impl": "paragraph-pack-v0.2 (target 700 chars)",
+   "status": {
+    "ok": 5
+   },
+   "mean_ms": 0.15,
+   "p95_ms": 0.3,
+   "total_ms": 0.74
+  },
+  {
+   "stage": "grade_route",
+   "impl": "evidence-policy-v0.3",
+   "status": {
+    "ok": 5
+   },
+   "mean_ms": 0.02,
+   "p95_ms": 0.04,
+   "total_ms": 0.1
+  },
+  {
+   "stage": "embed",
+   "impl": "GPU0 · 임베딩 모델(평가 후 확정)",
+   "status": {
+    "pending": 5
+   },
+   "mean_ms": 0.0,
+   "p95_ms": 0.0,
+   "total_ms": 0.0
+  },
+  {
+   "stage": "index",
+   "impl": "pgvector + BM25",
+   "status": {
+    "pending": 5
+   },
+   "mean_ms": 0.0,
+   "p95_ms": 0.0,
+   "total_ms": 0.0
+  }
+ ],
+ "claims": 24,
+ "annotation_version": "kz-gold-0.1"
+}

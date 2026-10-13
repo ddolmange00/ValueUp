@@ -1,0 +1,117 @@
+[
+ {
+  "id": "SC-01",
+  "run_id": "RUN-261013-0412",
+  "name": "AX 우선 과제 6개",
+  "description": "효과 근거와 데이터 접근성이 상대적으로 나은 과제",
+  "usecases": [
+   "AX-01",
+   "AX-03",
+   "AX-04",
+   "AX-06",
+   "AX-07",
+   "AX-09"
+  ],
+  "levers": {
+   "nonop_sold": 0.0,
+   "wacc_bp": 0.0,
+   "margin_shift": 0.0
+  },
+  "market_variance": false,
+  "npv_p50": 6071.0,
+  "d_equity_pv_p50": 6071.0,
+  "pbr_p50": 0.8018,
+  "p_pbr_ge_1": 0.0,
+  "p_npv_pos": 0.9998
+ },
+ {
+  "id": "SC-02",
+  "run_id": "RUN-261013-0415",
+  "name": "AX 전체 11개",
+  "description": "카탈로그 전 과제, 성공 확률 반영",
+  "usecases": [
+   "AX-01",
+   "AX-02",
+   "AX-03",
+   "AX-04",
+   "AX-05",
+   "AX-06",
+   "AX-07",
+   "AX-08",
+   "AX-09",
+   "AX-10",
+   "AX-11"
+  ],
+  "levers": {
+   "nonop_sold": 0.0,
+   "wacc_bp": 0.0,
+   "margin_shift": 0.0
+  },
+  "market_variance": false,
+  "npv_p50": 8646.0,
+  "d_equity_pv_p50": 8646.0,
+  "pbr_p50": 0.8567,
+  "p_pbr_ge_1": 0.0,
+  "p_npv_pos": 1.0
+ },
+ {
+  "id": "SC-03",
+  "run_id": "RUN-261013-0417",
+  "name": "밸류업 통합안",
+  "description": "AX 전체 + 비영업자산 4,000억원 현금화 + 자본비용 −40bp, 시장 변동 포함",
+  "usecases": [
+   "AX-01",
+   "AX-02",
+   "AX-03",
+   "AX-04",
+   "AX-05",
+   "AX-06",
+   "AX-07",
+   "AX-08",
+   "AX-09",
+   "AX-10",
+   "AX-11"
+  ],
+  "levers": {
+   "nonop_sold": 4000,
+   "wacc_bp": -40,
+   "margin_shift": 0.0
+  },
+  "market_variance": true,
+  "npv_p50": 9299.0,
+  "d_equity_pv_p50": 15417.0,
+  "pbr_p50": 0.9494,
+  "p_pbr_ge_1": 0.3548,
+  "p_npv_pos": 1.0
+ },
+ {
+  "id": "SC-04",
+  "run_id": "RUN-261013-0419",
+  "name": "하방 점검",
+  "description": "통합안 + 시세·TC 약세(영업이익률 −0.8%p 고정)",
+  "usecases": [
+   "AX-01",
+   "AX-02",
+   "AX-03",
+   "AX-04",
+   "AX-05",
+   "AX-06",
+   "AX-07",
+   "AX-08",
+   "AX-09",
+   "AX-10",
+   "AX-11"
+  ],
+  "levers": {
+   "nonop_sold": 4000,
+   "wacc_bp": -40,
+   "margin_shift": -0.008
+  },
+  "market_variance": true,
+  "npv_p50": 9074.0,
+  "d_equity_pv_p50": 14522.0,
+  "pbr_p50": 0.8195,
+  "p_pbr_ge_1": 0.0918,
+  "p_npv_pos": 1.0
+ }
+]

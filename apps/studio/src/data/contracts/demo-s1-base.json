@@ -1,0 +1,63 @@
+{
+  "id": "S1",
+  "name": "DEMO-S1 가상 비철제련사 (합성 데이터)",
+  "year": 2025,
+  "revenue": 90000.0,
+  "byproduct_share": 0.14,
+  "cost_lines": [
+    {
+      "key": "raw",
+      "label": "원료(정광)비",
+      "ratio": 0.68,
+      "variable": true
+    },
+    {
+      "key": "power",
+      "label": "전력비",
+      "ratio": 0.075,
+      "variable": true
+    },
+    {
+      "key": "fuel_chem",
+      "label": "연료·약품비",
+      "ratio": 0.035,
+      "variable": true
+    },
+    {
+      "key": "labor",
+      "label": "인건비",
+      "ratio": 0.04,
+      "variable": false
+    },
+    {
+      "key": "maint",
+      "label": "보전·수선비",
+      "ratio": 0.025,
+      "variable": false
+    },
+    {
+      "key": "dep",
+      "label": "감가상각비",
+      "ratio": 0.03,
+      "variable": false
+    },
+    {
+      "key": "other",
+      "label": "기타 판관·제조경비",
+      "ratio": 0.0375,
+      "variable": false
+    }
+  ],
+  "tax_rate": 0.24,
+  "dio": 55.0,
+  "dso": 30.0,
+  "dpo": 35.0,
+  "net_fixed_assets": 72000.0,
+  "net_debt": 15000.0,
+  "non_operating_assets": 8500.0,
+  "nonop_recognition": 0.6,
+  "wacc": 0.0779,
+  "g": 0.018,
+  "shares_mn": 18.2,
+  "market_cap": 46800.0
+}

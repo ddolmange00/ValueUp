@@ -1,0 +1,142 @@
+/*
+ * ValueUp Studio design tokens.
+ * Quiet zinc neutrals, one deep-teal accent for value paths and primary actions.
+ * Semantic colours (pos/neg/warn/info) and evidence grades are separate from the accent.
+ */
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #f8f9fa;
+  --surface-3: #eef0f3;
+  --line: #e1e4e8;
+  --line-strong: #c9ced6;
+  --ink: #15191f;
+  --ink-2: #3d4552;
+  --ink-3: #6b7480;
+  --ink-4: #9aa2ad;
+
+  --accent: #0e6e68;
+  --accent-ink: #0a5651;
+  --accent-soft: #e2f0ee;
+  --accent-line: #a8d3ce;
+  --on-accent: #ffffff;
+
+  --pos: #18794e;
+  --pos-soft: #e3f3ea;
+  --neg: #b42318;
+  --neg-soft: #fbe9e7;
+  --warn: #9a5b00;
+  --warn-soft: #fbf0dd;
+  --info: #2b59c3;
+  --info-soft: #e8eefb;
+
+  --grade-a: #18794e;
+  --grade-b: #2b59c3;
+  --grade-c: #9a5b00;
+  --grade-d: #b42318;
+  --grade-syn: #5b6472;
+
+  --series-1: #0e6e68;
+  --series-2: #3e6c9e;
+  --series-3: #b08a3e;
+  --series-4: #7a5ba6;
+  --series-neutral: #a3acb7;
+  --band: rgba(14, 110, 104, 0.14);
+  --band-2: rgba(14, 110, 104, 0.26);
+
+  --shadow-pop: 0 12px 32px rgba(17, 24, 39, 0.14), 0 2px 6px rgba(17, 24, 39, 0.08);
+
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --r-1: 3px;
+  --r-2: 6px;
+  --r-3: 8px;
+
+  --sidebar-w: 236px;
+  --topbar-h: 48px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1015;
+    --surface: #151a21;
+    --surface-2: #1a2029;
+    --surface-3: #222a35;
+    --line: #28313d;
+    --line-strong: #364252;
+    --ink: #e7ebf0;
+    --ink-2: #b9c1cc;
+    --ink-3: #8a94a3;
+    --ink-4: #66707e;
+    --accent: #3fb8ae;
+    --accent-ink: #7ad3cb;
+    --accent-soft: #11302e;
+    --accent-line: #1f5753;
+    --on-accent: #06201e;
+    --pos: #4cc38a;
+    --pos-soft: #12301f;
+    --neg: #f07167;
+    --neg-soft: #3a1715;
+    --warn: #e3a44b;
+    --warn-soft: #33240e;
+    --info: #7aa2f7;
+    --info-soft: #18233c;
+    --grade-a: #4cc38a;
+    --grade-b: #7aa2f7;
+    --grade-c: #e3a44b;
+    --grade-d: #f07167;
+    --grade-syn: #9aa3b2;
+    --series-1: #3fb8ae;
+    --series-2: #6c9bd2;
+    --series-3: #d1aa5c;
+    --series-4: #a88bd6;
+    --series-neutral: #5c6876;
+    --band: rgba(63, 184, 174, 0.16);
+    --band-2: rgba(63, 184, 174, 0.3);
+    --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0d1015;
+  --surface: #151a21;
+  --surface-2: #1a2029;
+  --surface-3: #222a35;
+  --line: #28313d;
+  --line-strong: #364252;
+  --ink: #e7ebf0;
+  --ink-2: #b9c1cc;
+  --ink-3: #8a94a3;
+  --ink-4: #66707e;
+  --accent: #3fb8ae;
+  --accent-ink: #7ad3cb;
+  --accent-soft: #11302e;
+  --accent-line: #1f5753;
+  --on-accent: #06201e;
+  --pos: #4cc38a;
+  --pos-soft: #12301f;
+  --neg: #f07167;
+  --neg-soft: #3a1715;
+  --warn: #e3a44b;
+  --warn-soft: #33240e;
+  --info: #7aa2f7;
+  --info-soft: #18233c;
+  --grade-a: #4cc38a;
+  --grade-b: #7aa2f7;
+  --grade-c: #e3a44b;
+  --grade-d: #f07167;
+  --grade-syn: #9aa3b2;
+  --series-1: #3fb8ae;
+  --series-2: #6c9bd2;
+  --series-3: #d1aa5c;
+  --series-4: #a88bd6;
+  --series-neutral: #5c6876;
+  --band: rgba(63, 184, 174, 0.16);
+  --band-2: rgba(63, 184, 174, 0.3);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
+}

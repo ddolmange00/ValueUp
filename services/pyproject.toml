@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "valueup"
+version = "0.1.0"
+description = "ValueUp Studio backend: document pipeline, value engine, claim verifier"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26",
+  "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+# Local-session upgrades (GPU server): richer parsing, embeddings, serving
+pdf = ["pymupdf>=1.24"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["valueup*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

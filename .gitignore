@@ -1,0 +1,22 @@
+# Raw and processed source documents stay local (copyright, client confidentiality)
+data/raw/
+data/processed/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+.mypy_cache/
+
+# Node
+node_modules/
+apps/studio/dist/
+apps/studio/dist-preview/
+*.tsbuildinfo
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
