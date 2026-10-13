@@ -290,6 +290,7 @@ def run(base: BaseCase, usecases: list[UseCase], cfg: RunConfig,
                      {kk: float(np.asarray(vv).ravel()[0]) for kk, vv in v.items()})
                  for k, v in point["ax"].items()},
         "plan_npv": float(point["npv"][0]),
+        "plan_d_equity_pv": float(point["d_equity_pv"][0]),
         "summary": {
             "d_equity_pv": _summ(y),
             "npv": _summ(r["npv"]),

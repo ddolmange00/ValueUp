@@ -1,0 +1,56 @@
+{
+ "segments": [
+  {
+   "key": "smelt",
+   "label": "제련(아연·연)",
+   "revenue": 55800.0,
+   "ebit": 4687.2,
+   "ic": 46000.0,
+   "roic": 0.07744,
+   "ep": -21.1,
+   "ev_ebitda_peer": 5.6
+  },
+  {
+   "key": "precious",
+   "label": "귀금속·부산물",
+   "revenue": 12600.0,
+   "ebit": 1890.0,
+   "ic": 9200.0,
+   "roic": 0.15613,
+   "ep": 719.7,
+   "ev_ebitda_peer": 6.5
+  },
+  {
+   "key": "copper",
+   "label": "동·기타 비철",
+   "revenue": 10800.0,
+   "ebit": 486.0,
+   "ic": 9000.0,
+   "roic": 0.04104,
+   "ep": -331.7,
+   "ev_ebitda_peer": 4.8
+  },
+  {
+   "key": "recycle",
+   "label": "자원순환",
+   "revenue": 6300.0,
+   "ebit": 220.5,
+   "ic": 9500.0,
+   "roic": 0.01764,
+   "ep": -572.5,
+   "ev_ebitda_peer": 7.5
+  },
+  {
+   "key": "energy",
+   "label": "신에너지·소재",
+   "revenue": 4500.0,
+   "ebit": -270.0,
+   "ic": 10628.8,
+   "roic": -0.01931,
+   "ep": -1033.2,
+   "ev_ebitda_peer": 9.0
+  }
+ ],
+ "unallocated_ebit": -38.7,
+ "wacc": 0.0779
+}

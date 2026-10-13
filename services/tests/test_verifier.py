@@ -49,3 +49,14 @@ def test_grade_c_requires_attribution():
     assert not bare.ok and bare.code == "ATTRIBUTION"
     attributed = verify_sentence("성명서는 회사 자금 800억원이 같은 회사들에 투자됐다고 주장한다 [DOC-974F77].", FACTS)
     assert attributed.ok
+
+
+def test_korean_dollar_notation_and_sign():
+    found = extract_numbers("8,500만 달러, 1.5억 달러")
+    assert [(m.unit, m.value) for m in found] == [("usd_mn", 85.0), ("usd_mn", 150.0)]
+    facts = {"F-1": [Fact("F-1", -0.015, "ratio_pp")]}
+    assert verify_sentence("격차는 1.5%p다 [F-1].", facts).ok
+
+
+def test_more_attribution_forms():
+    assert verify_sentence("성명서는 회사 자금 800억원이 투자됐다고 밝힌다 [DOC-974F77].", FACTS).ok

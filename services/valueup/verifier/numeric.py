@@ -4,7 +4,8 @@ Rules (docs/llm-tuning-plan.md §7):
 
 1. A sentence that states a number must cite at least one reference: ``[R-0417]``, ``[DOC-974F77]``.
 2. Every number must match a value recorded under a cited reference, allowing only the
-   rounding implied by how the number is written (7.3% matches 7.25–7.35%).
+   rounding implied by how the number is written (7.3% matches 7.25–7.35%). Magnitudes are
+   compared; signs are expressed in words and are not parsed in v0.
 3. A sentence citing only grade C sources must attribute the statement to its speaker
    ("…라고 주장", "…에 따르면"); otherwise it reads as our own finding.
 
@@ -28,13 +29,14 @@ _PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?\s?억\s?원"), "krw_eok"),
     (re.compile(r"KRW\s?(\d+)(?:\.(\d+))?\s?(billion|trillion)", re.I), "krw_en"),
     (re.compile(r"\$\s?(\d+)(?:\.(\d+))?\s?(mn|million|bn|billion)", re.I), "usd"),
+    (re.compile(r"(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?\s?(만|억)\s?달러"), "usd_ko"),
     (re.compile(r"(\d+)(?:\.(\d+))?\s?%\s?p"), "pp"),
     (re.compile(r"(\d+)(?:\.(\d+))?\s?bp\b"), "bp"),
     (re.compile(r"(\d+)(?:\.(\d+))?\s?%"), "pct"),
     (re.compile(r"(\d+)(?:\.(\d+))?\s?(?:x|배)(?![a-z])"), "multiple"),
 ]
 
-_ATTRIBUTION = re.compile(r"(주장|밝혔|에 따르면|라고 했|라고 봤|라고 평가|측은|성명서는|보도에 따르면|의견)")
+_ATTRIBUTION = re.compile(r"(주장|밝혔|밝힌다|밝히|에 따르면|라고|고 적는다|고 쓴다|측은|성명서는|보도했|보도한다|인용|의견)")
 
 
 @dataclass(frozen=True)
@@ -93,6 +95,10 @@ def extract_numbers(text: str) -> list[NumberMention]:
                 v, d = _num(m.group(1), m.group(2))
                 scale = 10.0 if m.group(3).lower() == "billion" else 10_000.0
                 found.append(NumberMention(m.group(0), v * scale, "krw_eok", 0.5 * 10 ** (-d) * scale))
+            elif kind == "usd_ko":
+                v, d = _num(m.group(1), m.group(2))
+                scale = 0.01 if m.group(3) == "만" else 100.0  # 만 달러 -> $mn, 억 달러 -> $mn
+                found.append(NumberMention(m.group(0), v * scale, "usd_mn", 0.5 * 10 ** (-d) * scale))
             elif kind == "usd":
                 v, d = _num(m.group(1), m.group(2))
                 scale = 1.0 if m.group(3).lower() in ("mn", "million") else 1000.0
@@ -113,7 +119,8 @@ def _matches(mention: NumberMention, fact: Fact) -> bool:
         value, unit = value * 100, "pp"
     if mention.unit != unit:
         return False
-    return abs(mention.value - value) <= mention.tolerance + 1e-9
+    # v0 reads magnitudes only; the sign is carried by words ("낮다", "감소") the rule does not parse
+    return abs(mention.value - abs(value)) <= mention.tolerance + 1e-9
 
 
 def verify_sentence(text: str, facts: dict[str, list[Fact]]) -> Verdict:

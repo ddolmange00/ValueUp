@@ -2,12 +2,15 @@
 
 > 범위: 공개 데이터 + 시중 데이터로 제조업체의 성장·가치 제고를 정량 분석하는 컨설팅 시스템.
 > 고객 비공개 문서는 **계약(NDA) 체결 이후, 고객별 격리 환경에서만** 다룬다. 현 단계 입력은 공개 자료뿐이다.
-> 아직 구현 전의 설계 문서이며, 구현은 이 문서의 합의 후에 시작한다.
+> 구현 현황(2026-10-13): 스튜디오 화면, 문서 파이프라인, 계산 엔진, 검증기의 1차 구현이 `apps/studio`, `services/`에 있다. 화면별 데이터 출처(실데이터·합성·시안)는 `studio-screens.md`에 정리했다.
 
 ## 문서 색인
 | 문서 | 내용 |
 |---|---|
 | **이 문서** | 완성 형태, 워크플로, 아키텍처, 모듈 명세, 데이터, 리포트, 거버넌스, 로드맵 |
+| [`studio-screens.md`](studio-screens.md) | 구현된 스튜디오 화면 36개 경로, 출처 표시 규칙, 검증 상태 |
+| [`pipeline-spec.md`](pipeline-spec.md) | 문서 파이프라인·계산 엔진·검증기·LLM 런타임(S0–S9) 명세와 실행 결과 |
+| [`local-session-plan.md`](local-session-plan.md) | 로컬 세션(A100 ×2) 작업 순서, 완료 기준, 시안 데이터 교체표 |
 | [`knowledge-base.md`](knowledge-base.md) | 용어집, 트리 프레임워크, 차트, 분석 기법, 도메인, 문헌, 툴, 근거 현황 |
 | [`llm-tuning-plan.md`](llm-tuning-plan.md) | 로컬 LLM 선택·튜닝·평가·RAG·검증기 |
 | [`feasibility-and-demo-plan.md`](feasibility-and-demo-plan.md) | 공개 데이터 가능성 평가(정밀도 사다리), 온톨로지, 문서 파이프라인, 인프라, 이번 달 데모 계획 |
