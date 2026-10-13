@@ -10,6 +10,7 @@
 | **이 문서** | 완성 형태, 워크플로, 아키텍처, 모듈 명세, 데이터, 리포트, 거버넌스, 로드맵 |
 | [`knowledge-base.md`](knowledge-base.md) | 용어집, 트리 프레임워크, 차트, 분석 기법, 도메인, 문헌, 툴, 근거 현황 |
 | [`llm-tuning-plan.md`](llm-tuning-plan.md) | 로컬 LLM 선택·튜닝·평가·RAG·검증기 |
+| [`feasibility-and-demo-plan.md`](feasibility-and-demo-plan.md) | 공개 데이터 가능성 평가(정밀도 사다리), 온톨로지, 문서 파이프라인, 인프라, 이번 달 데모 계획 |
 | [`value-up-research-outline.md`](value-up-research-outline.md) | 교수님과 진행하는 연구 설계 (이 시스템의 근거 데이터를 만드는 기반) |
 
 ---
@@ -240,7 +241,7 @@
 
 | 영역 | 선택 |
 |---|---|
-| 언어/분석 | Python, pandas/polars, statsmodels, linearmodels, SALib, PyMC, OR-Tools |
+| 언어/분석 | Python 중심(Polars, statsmodels, linearmodels, SALib, PyMC, OR-Tools). 시뮬레이션 코어 등 측정된 병목만 Rust(PyO3)로 이전 (`feasibility-and-demo-plan.md` 8장) |
 | 인과추론 | `differences`/`diff-diff` + R `did` 교차검증 |
 | 데이터 | PostgreSQL(+pgvector) 또는 DuckDB + 벡터DB, dbt |
 | 오케스트레이션 | Dagster 또는 Prefect |
