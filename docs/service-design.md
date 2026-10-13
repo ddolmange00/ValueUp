@@ -8,6 +8,7 @@
 | 문서 | 내용 |
 |---|---|
 | **이 문서** | 완성 형태, 워크플로, 아키텍처, 모듈 명세, 데이터, 리포트, 거버넌스, 로드맵 |
+| [`system-specification.md`](system-specification.md) | 서비스 기능·개발 명세서 v1.0: 설계 근거, 차별성, 정확성 장치, 기능 목록과 수용 기준, 분석 방법론, AI 엔진, 개발·품질·보안 명세, 구현 현황 |
 | [`studio-screens.md`](studio-screens.md) | 구현된 스튜디오 화면 36개 경로, 출처 표시 규칙, 검증 상태 |
 | [`pipeline-spec.md`](pipeline-spec.md) | 문서 파이프라인·계산 엔진·검증기·LLM 런타임(S0–S9) 명세와 실행 결과 |
 | [`local-session-plan.md`](local-session-plan.md) | 로컬 세션(A100 ×2) 작업 순서, 완료 기준, 시안 데이터 교체표 |
