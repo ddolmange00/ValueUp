@@ -1,0 +1,140 @@
+{
+  "version": "ax-catalog-0.3",
+  "note": "효과 범위는 모두 D(가정)이다. 공정 모델은 아연 습식 제련의 일반 공정이며 특정 회사의 내부 공정이 아니다. 내부 데이터 연동 후 사업장별로 재보정한다.",
+  "usecases": [
+    {
+      "id": "AX-01", "name": "배소로 연소·공기비 최적화", "process": "배소", "process_group": "제련 공정",
+      "mechanism": "소프트센서로 정광 황 함량과 노내 산소 농도를 추정해 공기비와 투입 속도를 제어한다. 배소 효율이 안정되고 보조 연료 사용이 줄어든다.",
+      "kpis": [{"name": "배소 효율", "unit": "%", "direction": "up"}, {"name": "연료 원단위", "unit": "GJ/t", "direction": "down"}],
+      "fin_lines": ["연료·약품비"],
+      "levers": [{"target": "cost:fuel_chem", "effect": [0.02, 0.04, 0.07], "note": "연료·약품비 절감률"}],
+      "capex": [120, 180, 260], "one_off_opex_ratio": 0.3, "run_opex_ratio": 0.08,
+      "lag_years": 1, "ramp_years": 2, "disruption": 0.10, "p_success": 0.80, "grade": "D",
+      "evidence": [{"kind": "literature", "label": "유동층 배소로 신경망 모델링(2011) — 자동 제어 목적, 파일럿 수준"}],
+      "data_needed": ["DCS 노온·산소·풍량 1년치(1분 간격)", "정광 성분 분석 일보", "배소 효율 실적"],
+      "status": "검증 중", "owner": "WS2", "depends_on": []
+    },
+    {
+      "id": "AX-02", "name": "침출·정액 약품 투입 최적화", "process": "침출·정액", "process_group": "제련 공정",
+      "mechanism": "용액 성분을 실시간 예측해 아연 분말과 약품 투입량을 조정한다. 침출률이 오르고 약품비가 줄어든다.",
+      "kpis": [{"name": "아연 침출률", "unit": "%", "direction": "up"}, {"name": "아연 분말 원단위", "unit": "kg/t", "direction": "down"}],
+      "fin_lines": ["연료·약품비", "원료(정광)비"],
+      "levers": [{"target": "cost:fuel_chem", "effect": [0.01, 0.03, 0.05], "note": "약품비 절감률"},
+                 {"target": "cost:raw", "effect": [0.0005, 0.0015, 0.003], "note": "회수율 향상에 따른 원료 투입 절감"}],
+      "capex": [80, 120, 180], "one_off_opex_ratio": 0.3, "run_opex_ratio": 0.08,
+      "lag_years": 1, "ramp_years": 2, "disruption": 0.10, "p_success": 0.75, "grade": "D",
+      "evidence": [{"kind": "literature", "label": "습식제련 ML 적용 리뷰(2022) — 주로 구리, 아연 직접 근거 제한적"}],
+      "data_needed": ["용액 분석(ICP) 이력", "약품 투입 로그", "침출 잔사 분석"],
+      "status": "후보", "owner": "WS2", "depends_on": []
+    },
+    {
+      "id": "AX-03", "name": "전해 전류밀도·셀 전압 최적화", "process": "전해", "process_group": "제련 공정",
+      "mechanism": "셀 단위 전압과 전류효율을 예측해 전류밀도와 전해액 조건을 조정한다. 전력 원단위가 내려간다.",
+      "kpis": [{"name": "전력 원단위", "unit": "kWh/t-Zn", "direction": "down"}, {"name": "전류효율", "unit": "%", "direction": "up"}],
+      "fin_lines": ["전력비"],
+      "levers": [{"target": "cost:power", "effect": [0.015, 0.03, 0.05], "note": "전력비 절감률"}],
+      "capex": [180, 260, 380], "one_off_opex_ratio": 0.3, "run_opex_ratio": 0.08,
+      "lag_years": 1, "ramp_years": 2, "disruption": 0.08, "p_success": 0.80, "grade": "D",
+      "evidence": [{"kind": "literature", "label": "아연 전해 신경망 모델(1996) — 전력 관점 최적 운전"}],
+      "data_needed": ["셀별 전압·전류 이력", "전해액 온도·산도", "정류기 운전 기록", "전력 요금 체계"],
+      "status": "우선 추진", "owner": "WS2", "depends_on": []
+    },
+    {
+      "id": "AX-04", "name": "회전기기·정류기 예지보전", "process": "설비 전반", "process_group": "설비",
+      "mechanism": "진동·전류·온도 신호로 고장 전조를 탐지해 계획 정비로 전환한다. 돌발 정지와 보전비가 줄고 가동률이 오른다.",
+      "kpis": [{"name": "비계획 정지시간", "unit": "h/월", "direction": "down"}, {"name": "MTBF", "unit": "h", "direction": "up"}],
+      "fin_lines": ["보전·수선비", "매출(생산량)"],
+      "levers": [{"target": "cost:maint", "effect": [0.04, 0.08, 0.14], "note": "보전·수선비 절감률"},
+                 {"target": "volume", "effect": [0.001, 0.004, 0.009], "note": "가동률 상승에 따른 생산량 증가"}],
+      "capex": [150, 220, 320], "one_off_opex_ratio": 0.3, "run_opex_ratio": 0.08,
+      "lag_years": 1, "ramp_years": 2, "disruption": 0.05, "p_success": 0.85, "grade": "D",
+      "evidence": [{"kind": "public", "label": "일반 제조업 사례 다수, 제련 특화 정량 근거 미확보"}],
+      "data_needed": ["CMMS 정비 이력 3년", "설비별 진동·전류 센서", "정지 사유 코드"],
+      "status": "우선 추진", "owner": "WS2", "depends_on": []
+    },
+    {
+      "id": "AX-05", "name": "부산물·유가금속 회수율 향상", "process": "부산물 회수", "process_group": "제련 공정",
+      "mechanism": "잔사와 공정액의 유가금속 함량을 예측해 회수 공정 조건을 조정한다. 부산물 매출이 늘어난다.",
+      "kpis": [{"name": "유가금속 회수율", "unit": "%", "direction": "up"}],
+      "fin_lines": ["부산물 매출"],
+      "levers": [{"target": "byproduct", "effect": [0.005, 0.015, 0.03], "note": "부산물 매출 증가율"}],
+      "capex": [100, 150, 240], "one_off_opex_ratio": 0.3, "run_opex_ratio": 0.08,
+      "lag_years": 2, "ramp_years": 2, "disruption": 0.05, "p_success": 0.70, "grade": "D",
+      "evidence": [{"kind": "none", "label": "정량 근거 미확보 — 사업장 데이터로 첫 보정 필요"}],
+      "data_needed": ["부산물 회수 실적(금속별)", "잔사 성분 분석", "공정 조건 이력"],
+      "status": "후보", "owner": "WS2", "depends_on": ["AX-02"]
+    },
+    {
+      "id": "AX-06", "name": "정광 배합·구매 최적화", "process": "원료", "process_group": "공급망",
+      "mechanism": "정광별 성분·불순물 페널티·제련수수료(TC/RC)를 함께 보고 배합과 구매 순서를 최적화한다.",
+      "kpis": [{"name": "원료 믹스 마진", "unit": "원/t", "direction": "up"}, {"name": "불순물 페널티", "unit": "억원", "direction": "down"}],
+      "fin_lines": ["원료(정광)비"],
+      "levers": [{"target": "cost:raw", "effect": [0.001, 0.003, 0.006], "note": "원료비 절감률"}],
+      "capex": [60, 90, 140], "one_off_opex_ratio": 0.3, "run_opex_ratio": 0.08,
+      "lag_years": 1, "ramp_years": 1, "disruption": 0.0, "p_success": 0.80, "grade": "D",
+      "evidence": [{"kind": "public", "label": "제련업 일반 관행(배합 최적화) — 정량 효과 공개 자료 없음"}],
+      "data_needed": ["정광 구매 계약·성분", "TC/RC 조건", "불순물 페널티 실적"],
+      "status": "후보", "owner": "WS2", "depends_on": []
+    },
+    {
+      "id": "AX-07", "name": "금속 재고·운전자본 계획", "process": "공급망", "process_group": "공급망",
+      "mechanism": "판매·생산·원료 입고를 함께 예측해 금속 재고와 공정 재고를 줄인다.",
+      "kpis": [{"name": "재고일수", "unit": "일", "direction": "down"}],
+      "fin_lines": ["운전자본"],
+      "levers": [{"target": "dio_days", "effect": [2, 5, 9], "note": "재고일수 단축(일)"}],
+      "capex": [40, 60, 90], "one_off_opex_ratio": 0.3, "run_opex_ratio": 0.08,
+      "lag_years": 1, "ramp_years": 1, "disruption": 0.0, "p_success": 0.85, "grade": "D",
+      "evidence": [{"kind": "public", "label": "공급망 계획 고도화 일반 사례"}],
+      "data_needed": ["재고 수불 이력", "판매 계획·실적", "원료 입항 일정"],
+      "status": "후보", "owner": "WS4", "depends_on": []
+    },
+    {
+      "id": "AX-08", "name": "제품 품질 예측·등급 관리", "process": "주조·출하", "process_group": "제련 공정",
+      "mechanism": "공정 조건으로 제품 순도와 등급을 사전 예측해 프리미엄 등급 비율을 높인다.",
+      "kpis": [{"name": "프리미엄 등급 비율", "unit": "%", "direction": "up"}],
+      "fin_lines": ["매출(판매 프리미엄)"],
+      "levers": [{"target": "price_premium", "effect": [0.0, 0.001, 0.0025], "note": "매출 대비 프리미엄 증가"}],
+      "capex": [50, 80, 120], "one_off_opex_ratio": 0.3, "run_opex_ratio": 0.08,
+      "lag_years": 1, "ramp_years": 2, "disruption": 0.0, "p_success": 0.75, "grade": "D",
+      "evidence": [{"kind": "none", "label": "정량 근거 미확보"}],
+      "data_needed": ["제품 분석 성적서", "등급별 판매 단가", "공정 조건 이력"],
+      "status": "후보", "owner": "WS2", "depends_on": []
+    },
+    {
+      "id": "AX-09", "name": "전력 수요반응·구매 최적화", "process": "에너지", "process_group": "에너지",
+      "mechanism": "전해 부하를 요금 구간과 계통 상황에 맞춰 이동하고 구매 계약을 최적화한다.",
+      "kpis": [{"name": "피크 전력", "unit": "MW", "direction": "down"}, {"name": "평균 전력 단가", "unit": "원/kWh", "direction": "down"}],
+      "fin_lines": ["전력비"],
+      "levers": [{"target": "cost:power", "effect": [0.005, 0.012, 0.025], "note": "전력비 절감률"}],
+      "capex": [40, 70, 110], "one_off_opex_ratio": 0.3, "run_opex_ratio": 0.08,
+      "lag_years": 1, "ramp_years": 1, "disruption": 0.0, "p_success": 0.85, "grade": "D",
+      "evidence": [{"kind": "public", "label": "수요반응(DR) 제도 일반 사례"}],
+      "data_needed": ["15분 단위 전력 사용량", "요금제·계약 조건", "전해 부하 유연성"],
+      "status": "검증 중", "owner": "WS2", "depends_on": ["AX-03"]
+    },
+    {
+      "id": "AX-10", "name": "안전·환경 모니터링", "process": "안전·환경", "process_group": "리스크",
+      "mechanism": "로봇·고정형 센서로 가스·누출·발열을 상시 감시한다. 사고·환경 비용이 줄고 리스크 프리미엄에 간접 효과가 있다.",
+      "kpis": [{"name": "중대 사고 건수", "unit": "건", "direction": "down"}, {"name": "환경 기준 초과", "unit": "건", "direction": "down"}],
+      "fin_lines": ["기타 경비", "자본비용(간접)"],
+      "levers": [{"target": "cost:other", "effect": [0.0, 0.003, 0.008], "note": "사고·환경 비용 절감률"}],
+      "capex": [90, 140, 210], "one_off_opex_ratio": 0.3, "run_opex_ratio": 0.08,
+      "lag_years": 1, "ramp_years": 2, "disruption": 0.0, "p_success": 0.90, "grade": "D",
+      "evidence": [{"kind": "public", "label": "현장 순찰 로봇 도입 사례 보도(정량 효과 미공개)"}],
+      "data_needed": ["사고·아차사고 이력", "환경 측정 자료"],
+      "status": "후보", "owner": "WS3", "depends_on": []
+    },
+    {
+      "id": "AX-11", "name": "업무 지식관리·자동화", "process": "경영지원", "process_group": "경영지원",
+      "mechanism": "생성형 AI로 문서 검색·보고서 초안·반복 업무를 줄인다. 인력은 재배치하고 비용은 완만하게 준다.",
+      "kpis": [{"name": "반복 업무 시간", "unit": "h/인·주", "direction": "down"}],
+      "fin_lines": ["인건비"],
+      "levers": [{"target": "cost:labor", "effect": [0.005, 0.015, 0.03], "note": "인건비 절감률(재배치 반영)"}],
+      "capex": [60, 110, 160], "one_off_opex_ratio": 0.3, "run_opex_ratio": 0.08,
+      "lag_years": 1, "ramp_years": 2, "disruption": 0.0, "p_success": 0.80, "grade": "D",
+      "evidence": [{"kind": "public", "label": "생성형 AI 업무 플랫폼 도입 보도 다수(효과 수치 미공개)"}],
+      "data_needed": ["업무 시간 표본 조사", "문서 저장소 범위"],
+      "status": "후보", "owner": "WS4", "depends_on": []
+    }
+  ]
+}
