@@ -1,6 +1,12 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell, WorkspaceSync } from './app/AppShell'
 import { ShellProvider } from './app/context'
+import AgmCompare from './pages/agm/Compare'
+import AgmEngine from './pages/agm/Engine'
+import AgmOverview from './pages/agm/Overview'
+import AgmPledges from './pages/agm/Pledges'
+import AgmRisks from './pages/agm/Risks'
+import AgmTree from './pages/agm/Tree'
 import Audit from './pages/Audit'
 import Claims from './pages/Claims'
 import Diagnostics from './pages/Diagnostics'
@@ -44,6 +50,12 @@ export default function App() {
               <Route path="hypotheses" element={<Hypotheses />} />
               <Route path="scenarios" element={<Scenarios />} />
               <Route path="runs/:runId" element={<RunDetail />} />
+              <Route path="agm" element={<AgmOverview />} />
+              <Route path="agm/tree" element={<AgmTree />} />
+              <Route path="agm/engine" element={<AgmEngine />} />
+              <Route path="agm/compare" element={<AgmCompare />} />
+              <Route path="agm/risks" element={<AgmRisks />} />
+              <Route path="agm/pledges" element={<AgmPledges />} />
               <Route path="report" element={<Report />} />
               <Route path="audit" element={<Audit />} />
               <Route path="settings" element={<Settings />} />

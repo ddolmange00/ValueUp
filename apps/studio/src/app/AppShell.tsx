@@ -1,5 +1,10 @@
 import {
   Activity,
+  BadgeCheck,
+  Calculator,
+  GitCompareArrows,
+  ShieldAlert,
+  Target,
   Boxes,
   ChevronRight,
   Cpu,
@@ -82,6 +87,21 @@ function useWorkspaceNav(wid: WorkspaceId): { label: string; items: NavItem[] }[
         { to: `${base}/scenarios`, label: 'AX 시나리오', icon: <SlidersHorizontal size={15} />, count: isKz ? undefined : s1.scenarios.length },
       ],
     },
+    ...(isKz
+      ? [
+          {
+            label: '주총 밸류업',
+            items: [
+              { to: `${base}/agm`, label: '개요·설계', icon: <Target size={15} /> },
+              { to: `${base}/agm/tree`, label: '가치 동인 트리', icon: <GitBranch size={15} />, count: 'v0.3' },
+              { to: `${base}/agm/engine`, label: '밸류업 엔진', icon: <Calculator size={15} /> },
+              { to: `${base}/agm/compare`, label: '공정 비교', icon: <GitCompareArrows size={15} /> },
+              { to: `${base}/agm/risks`, label: '리스크 대장', icon: <ShieldAlert size={15} /> },
+              { to: `${base}/agm/pledges`, label: '공약 카드', icon: <BadgeCheck size={15} /> },
+            ],
+          },
+        ]
+      : []),
     {
       label: '산출물',
       items: [
@@ -127,7 +147,7 @@ function Sidebar() {
           <div className="sb-group" key={g.label}>
             <div className="sb-group-label">{g.label}</div>
             {g.items.map((it) => (
-              <NavLink key={it.to} to={it.to} end={it.to.split('/').length === 3} className={({ isActive }) => cx('sb-item', isActive && 'active')} title={it.label}>
+              <NavLink key={it.to} to={it.to} end={it.to.split('/').length === 3 || it.to.endsWith('/agm')} className={({ isActive }) => cx('sb-item', isActive && 'active')} title={it.label}>
                 {it.icon}
                 <span>{it.label}</span>
                 {it.count != null && <span className={cx('count', it.alert && 'alert')}>{it.count}</span>}

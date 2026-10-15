@@ -337,7 +337,7 @@ def build_s1() -> None:
 def copy_contracts() -> None:
     dst = OUT / "contracts"
     dst.mkdir(parents=True, exist_ok=True)
-    for name in ("ax-catalog.json", "demo-s1-base.json", "engine-vectors.json"):
+    for name in ("ax-catalog.json", "demo-s1-base.json", "engine-vectors.json", "kz-agm-pack.json", "kz-agm-vectors.json"):
         shutil.copyfile(ROOT / "contracts" / name, dst / name)
 
 
