@@ -1,13 +1,13 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { RUNTIME, type RuntimeStage } from '../../data/ai'
+import { RUNTIME, type RuntimeStage, GPU_LABEL } from '../../data/ai'
 import { useWidth } from '../../components/charts/scale'
 import { Callout, Chip, PageHeader, Panel } from '../../components/ui'
 import { ms } from '../../lib/format'
 
 const LANES: { key: RuntimeStage['where']; label: string }[] = [
   { key: 'CPU', label: '24h 서버 · CPU' },
-  { key: 'GPU0', label: 'GPU0 · 서빙' },
+  { key: 'GPU0', label: 'A100 · 서빙 창' },
 ]
 
 function LaneDiagram() {
@@ -151,7 +151,7 @@ export default function Runtime() {
                   <td className="small ink2">{s.io}</td>
                   <td className="small">
                     <div>{s.impl}</div>
-                    <Chip tone={s.where === 'GPU0' ? 'accent' : 'neutral'}>{s.where}</Chip>
+                    <Chip tone={s.where === 'GPU0' ? 'accent' : 'neutral'}>{GPU_LABEL[s.where] ?? s.where}</Chip>
                   </td>
                   <td>
                     <div style={{ position: 'relative', height: 8, background: 'var(--surface-3)', borderRadius: 4 }}>

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>밸류업 엔진 전체 구조도</title>
+<style>
+:root{
+  --bg:#f6f7f8;--surface:#fff;--surface-2:#f0f2f4;--ink:#16202a;--ink-2:#3b4754;--ink-3:#66717d;--line:#d6dbe0;--line-2:#e6e9ec;
+  --accent:#0f6b63;--accent-soft:#dff0ed;--blue:#2457a6;--blue-soft:#e3ebf7;--amber:#9a5b00;--amber-soft:#f7ecd9;
+  --violet:#5b4bb0;--violet-soft:#ebe8f8;--red:#b23b2c;--red-soft:#f8e4e0;--grey-soft:#eceff2;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11161c;--surface:#171e26;--surface-2:#1d2630;--ink:#e6ebf0;--ink-2:#c3ccd5;--ink-3:#8d99a6;--line:#33404d;--line-2:#26313c;
+  --accent:#4fc2b4;--accent-soft:#143a36;--blue:#7ea7e8;--blue-soft:#1b2c45;--amber:#e0a552;--amber-soft:#3a2b16;
+  --violet:#a99cf0;--violet-soft:#2a2547;--red:#ec8a7b;--red-soft:#3d211d;--grey-soft:#222b35;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161c;--surface:#171e26;--surface-2:#1d2630;--ink:#e6ebf0;--ink-2:#c3ccd5;--ink-3:#8d99a6;--line:#33404d;--line-2:#26313c;
+  --accent:#4fc2b4;--accent-soft:#143a36;--blue:#7ea7e8;--blue-soft:#1b2c45;--amber:#e0a552;--amber-soft:#3a2b16;
+  --violet:#a99cf0;--violet-soft:#2a2547;--red:#ec8a7b;--red-soft:#3d211d;--grey-soft:#222b35;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 72px}
+h1{font-size:26px;margin:0;letter-spacing:-.01em}
+h2{font-size:18px;margin:0 0 4px}
+h3{font-size:14px;margin:0 0 6px}
+p{margin:0}
+.eyebrow{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.06em}
+.lede{color:var(--ink-2);margin-top:8px;max-width:78ch;font-size:15px}
+.sub{color:var(--ink-3);margin:0 0 14px;max-width:80ch}
+section{margin-top:36px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+nav.toc a{font-size:12.5px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;color:var(--ink-2);text-decoration:none;background:var(--surface)}
+nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line-2);border-radius:10px;padding:16px 18px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px}
+.p-acc{background:var(--accent-soft);color:var(--accent)}.p-blue{background:var(--blue-soft);color:var(--blue)}
+.p-amb{background:var(--amber-soft);color:var(--amber)}.p-vio{background:var(--violet-soft);color:var(--violet)}
+.p-red{background:var(--red-soft);color:var(--red)}.p-grey{background:var(--grey-soft);color:var(--ink-3)}
+.mono{font-family:var(--mono);font-size:12.5px}
+.muted{color:var(--ink-3)}
+.small{font-size:12.5px}
+ul.clean{margin:6px 0 0;padding-left:18px}
+ul.clean li{margin:2px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{font-size:12px;color:var(--ink-3);font-weight:600;background:var(--surface-2)}
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line-2);border-radius:10px}
+.tbl table{min-width:760px}
+/* diagram */
+.diagram{background:var(--surface);border:1px solid var(--line-2);border-radius:12px;padding:12px;overflow-x:auto}
+.diagram svg{display:block;min-width:1100px;width:100%;height:auto}
+svg text{font-family:var(--sans);fill:var(--ink)}
+.bx rect{fill:var(--surface);stroke:var(--line);stroke-width:1}
+.bx .t{font-size:12.5px;font-weight:700}
+.bx .s{font-size:11px;fill:var(--ink-3)}
+.src rect{fill:var(--grey-soft)}
+.sb rect{fill:var(--amber-soft);stroke:var(--amber)}
+.vu rect{fill:var(--accent-soft);stroke:var(--accent)}
+.en rect{fill:var(--blue-soft);stroke:var(--blue)}
+.sf rect{fill:var(--surface);stroke:var(--ink-3)}
+.opt rect{stroke-dasharray:4 3}
+.col{font-size:12px;font-weight:700;fill:var(--ink-3);letter-spacing:.04em}
+.edge{stroke:var(--ink-3);stroke-width:1.3;fill:none}
+.edge.bold{stroke:var(--accent);stroke-width:2.4}
+.edge.llm{stroke:var(--violet);stroke-width:1.5;stroke-dasharray:3 3}
+.lbl{font-size:11px;fill:var(--ink-3)}
+.lbl.acc{fill:var(--accent);font-weight:700}
+.boundary{fill:none;stroke:var(--amber);stroke-width:1.5;stroke-dasharray:6 4}
+.band rect.bg{fill:var(--violet-soft);stroke:var(--violet)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink-3);margin:10px 4px 2px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+/* timeline + memory */
+.tl{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin:8px 0 4px}
+.tl div{height:28px;border-radius:3px}
+.tl .s{background:var(--accent)} .tl .b{background:var(--violet)}
+.tlx{display:grid;grid-template-columns:repeat(24,1fr);font-size:10.5px;color:var(--ink-3);font-family:var(--mono)}
+.mem{display:flex;height:22px;border-radius:5px;overflow:hidden;background:var(--surface-2);margin:6px 0}
+.mem div{height:100%}
+.memlg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ink-3)}
+.memlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.flow .st{flex:1 1 140px;background:var(--surface);border:1px solid var(--line-2);border-radius:8px;padding:10px 12px}
+.flow .st b{display:block;font-size:13px}
+.flow .st span{font-size:12px;color:var(--ink-3)}
+.flow .ar{align-self:center;color:var(--ink-3)}
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;font-size:13.5px}
+.callout.warn{border-color:var(--amber);background:var(--amber-soft)}
+.idea{display:grid;grid-template-columns:28px 1fr;gap:10px}
+.idea .n{font-family:var(--mono);font-weight:700;color:var(--accent);font-size:15px}
+footer{margin-top:40px;color:var(--ink-3);font-size:12px}
+@media (max-width:640px){.wrap{padding:20px 16px 56px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">VALUE-UP ENGINE · 전체 목표 구조도 · 2026-10-15</div>
+  <h1>밸류업 엔진 전체 구조</h1>
+  <p class="lede">주식 데스크(stockbot-v3)가 이미 모으는 시장·공시 데이터를 <b>읽기만</b> 해서 가져오고, ValueUp 엔진이 기업가치와 운영 개선 효과를 계산하며, A100 한 장의 로컬 LLM이 문서를 읽고 리포트를 씁니다. 숫자는 공시와 엔진이 만들고, LLM은 읽고 쓰는 일만 합니다.</p>
+  <nav class="toc">
+    <a href="#map">1. 한 장 구조</a><a href="#desk">2. 주식 데스크의 쓰임</a><a href="#engine">3. 자체 엔진 설계</a>
+    <a href="#gpu">4. A100 한 장 운영</a><a href="#llm">5. LLM 배치</a><a href="#peer">6. 해외 피어·백테스트·예측</a>
+    <a href="#example">7. 숫자 하나의 여정</a><a href="#road">8. 로드맵·원칙</a>
+  </nav>
+
+  <!-- 1 -->
+  <section id="map">
+    <h2>1. 한 장 구조</h2>
+    <p class="sub">왼쪽에서 오른쪽으로 데이터가 흐릅니다. 주황 점선 안(stockbot)은 지금처럼 따로 돌고, ValueUp은 그 결과만 한 방향으로 가져옵니다. 보라색 띠는 A100 한 장에서 도는 LLM 층입니다.</p>
+    <div class="diagram">
+<svg viewBox="0 0 1200 650" role="img" aria-label="데이터 원천에서 stockbot, ValueUp 데이터 층, 엔진, 화면으로 이어지는 전체 구조도. 아래에 A100 LLM 층.">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-3)"/></marker>
+    <marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+    <marker id="ahv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--violet)"/></marker>
+  </defs>
+  <text class="col" x="20" y="34">① 데이터 원천</text>
+  <text class="col" x="252" y="34">② stockbot-v3 · 주식 데스크</text>
+  <text class="col" x="512" y="34">③ ValueUp 데이터 층</text>
+  <text class="col" x="742" y="34">④ 자체 엔진</text>
+  <text class="col" x="982" y="34">⑤ 화면·산출물</text>
+
+  <!-- ① sources -->
+  <g class="bx src"><rect x="20" y="60" width="200" height="44" rx="7"/><text class="t" x="32" y="78">KIS (한국투자증권)</text><text class="s" x="32" y="95">시세·일봉·재무비율·수급</text></g>
+  <g class="bx src"><rect x="20" y="114" width="200" height="44" rx="7"/><text class="t" x="32" y="132">OpenDART</text><text class="s" x="32" y="149">재무제표·종속회사·지분 공시</text></g>
+  <g class="bx src"><rect x="20" y="168" width="200" height="44" rx="7"/><text class="t" x="32" y="186">KRX</text><text class="s" x="32" y="203">시가총액·거래</text></g>
+  <g class="bx src"><rect x="20" y="222" width="200" height="44" rx="7"/><text class="t" x="32" y="240">SEC N-PORT · 13F</text><text class="s" x="32" y="257">미국 펀드 보유 현황</text></g>
+  <g class="bx src"><rect x="20" y="320" width="200" height="44" rx="7"/><text class="t" x="32" y="338">해외 피어 공시</text><text class="s" x="32" y="355">EDINET·EDGAR·연차보고서</text></g>
+  <g class="bx src"><rect x="20" y="374" width="200" height="44" rx="7"/><text class="t" x="32" y="392">원자재·통관·IR</text><text class="s" x="32" y="409">LME·관세청 수출·회사 IR</text></g>
+  <text class="lbl" x="22" y="306">stockbot에 없는 것은 ValueUp이 직접</text>
+
+  <!-- ② stockbot boundary -->
+  <rect class="boundary" x="244" y="48" width="232" height="390" rx="12"/>
+  <text class="lbl" x="256" y="430" style="fill:var(--amber);font-weight:700">수정 없음 · 그대로 운영</text>
+  <g class="bx sb"><rect x="256" y="62" width="208" height="58" rx="7"/><text class="t" x="268" y="81">수집기</text><text class="s" x="268" y="98">KIS·DART·KRX·SEC 프로바이더</text><text class="s" x="268" y="112">토큰·속도 제한·재시도</text></g>
+  <g class="bx sb"><rect x="256" y="134" width="208" height="72" rx="7"/><text class="t" x="268" y="153">캐시·저장소</text><text class="s" x="268" y="170">종목별 CompanyAnalysis JSON</text><text class="s" x="268" y="184">DART 원문 캐시</text><text class="s" x="268" y="198">N-PORT·13F SQLite</text></g>
+  <g class="bx sb"><rect x="256" y="222" width="208" height="72" rx="7"/><text class="t" x="268" y="241">주식 데스크 화면</text><text class="s" x="268" y="258">종목분석·차트·워치리스트</text><text class="s" x="268" y="272">브리핑·포트폴리오·공시 요약</text><text class="s" x="268" y="286">127.0.0.1:9101 · 데스크 앱</text></g>
+  <g class="bx sb"><rect x="256" y="310" width="208" height="58" rx="7"/><text class="t" x="268" y="329">데스크 LLM</text><text class="s" x="268" y="346">Ollama 14B · 브리핑·공시 요약</text><text class="s" x="268" y="360">데스크 PC에서 실행</text></g>
+  <path class="edge" d="M220 82 H240 V90 H256" marker-end="url(#ah)"/>
+  <path class="edge" d="M220 136 H240 V92" />
+  <path class="edge" d="M220 190 H240 V136"/>
+  <path class="edge" d="M220 244 H240 V188"/>
+  <path class="edge" d="M360 120 V134" marker-end="url(#ah)"/>
+  <path class="edge" d="M360 206 V222" marker-end="url(#ah)"/>
+
+  <!-- ③ ValueUp data -->
+  <g class="bx vu"><rect x="508" y="134" width="200" height="58" rx="7"/><text class="t" x="520" y="153">읽기 전용 어댑터</text><text class="s" x="520" y="170">adapters/stockbot.py</text><text class="s" x="520" y="184">DART TTM·KIS 시세 → 팩 값</text></g>
+  <g class="bx vu"><rect x="508" y="206" width="200" height="58" rx="7"/><text class="t" x="520" y="225">팩트 저장소</text><text class="s" x="520" y="242">값·등급(A~D)·출처·기준일</text><text class="s" x="520" y="256">공시 접수일 기준 point-in-time</text></g>
+  <g class="bx vu"><rect x="508" y="278" width="200" height="44" rx="7"/><text class="t" x="520" y="296">기업 팩</text><text class="s" x="520" y="313">kz-agm-pack.json · 업종 템플릿</text></g>
+  <g class="bx vu"><rect x="508" y="336" width="200" height="58" rx="7"/><text class="t" x="520" y="355">문서·주장 저장소</text><text class="s" x="520" y="372">원문·청크·임베딩</text><text class="s" x="520" y="386">주장 레지스터(회사 vs 주주 측)</text></g>
+  <path class="edge bold" d="M464 170 H508" marker-end="url(#aha)"/>
+  <text class="lbl acc" x="468" y="160">읽기만</text>
+  <path class="edge" d="M220 342 H232 V454 H496 V365 H508" marker-end="url(#ah)"/>
+  <path class="edge" d="M220 396 H232"/>
+  <path class="edge" d="M608 192 V206" marker-end="url(#ah)"/>
+  <path class="edge" d="M608 264 V278" marker-end="url(#ah)"/>
+
+  <!-- ④ engines -->
+  <g class="bx en"><rect x="738" y="62" width="212" height="58" rx="7"/><text class="t" x="750" y="81">가치 엔진</text><text class="s" x="750" y="98">잔여이익모형 → 주당가치·ROE</text><text class="s" x="750" y="112">rim.ts · rim.py (같은 식)</text></g>
+  <g class="bx en"><rect x="738" y="134" width="212" height="58" rx="7"/><text class="t" x="750" y="153">운영 개선 엔진</text><text class="s" x="750" y="170">2차전지 선택지·램프업·회수율</text><text class="s" x="750" y="184">보수·기준·낙관 범위</text></g>
+  <g class="bx en"><rect x="738" y="206" width="212" height="58" rx="7"/><text class="t" x="750" y="225">피어·벤치마크</text><text class="s" x="750" y="242">글로벌 비철·2차전지 패널</text><text class="s" x="750" y="256">PBR–ROE 회귀·마진·램프업 분포</text></g>
+  <g class="bx en"><rect x="738" y="278" width="212" height="58" rx="7"/><text class="t" x="750" y="297">백테스트·예측</text><text class="s" x="750" y="314">이벤트 스터디·ROE 회귀 속도</text><text class="s" x="750" y="328">실적 나우캐스트·몬테카를로</text></g>
+  <g class="bx en"><rect x="738" y="350" width="212" height="44" rx="7"/><text class="t" x="750" y="368">수치 검증기</text><text class="s" x="750" y="385">문장 속 숫자 = 근거 값인지 확인</text></g>
+  <path class="edge" d="M708 300 H722 V91 H738" marker-end="url(#ah)"/>
+  <path class="edge" d="M722 163 H738" marker-end="url(#ah)"/>
+  <path class="edge" d="M708 235 H738" marker-end="url(#ah)"/>
+  <path class="edge" d="M722 300 V307 H738" marker-end="url(#ah)"/>
+  <path class="edge" d="M708 372 H738" marker-end="url(#ah)"/>
+
+  <!-- ⑤ surfaces -->
+  <g class="bx sf"><rect x="980" y="62" width="200" height="58" rx="7"/><text class="t" x="992" y="81">ValueUp Studio</text><text class="s" x="992" y="98">분석 작업대 · 8개 데모 화면</text><text class="s" x="992" y="112">가치 구조·2차전지·공정 AI</text></g>
+  <g class="bx sf"><rect x="980" y="134" width="200" height="58" rx="7"/><text class="t" x="992" y="153">데모 리포트</text><text class="s" x="992" y="170">20~25쪽 · 공개정보만</text><text class="s" x="992" y="184">MBK 시연 (12~1월)</text></g>
+  <g class="bx sf"><rect x="980" y="206" width="200" height="58" rx="7"/><text class="t" x="992" y="225">KPI 대시보드</text><text class="s" x="992" y="242">인수 후 모듈 ④</text><text class="s" x="992" y="256">공장·자회사 운영 데이터</text></g>
+  <g class="bx sf opt"><rect x="980" y="278" width="200" height="58" rx="7"/><text class="t" x="992" y="297">내보내기 JSON (선택)</text><text class="s" x="992" y="314">기업별 가치 밴드·이벤트</text><text class="s" x="992" y="328">데스크가 원하면 나중에 읽음</text></g>
+  <path class="edge" d="M950 91 H964 M950 163 H964 M950 235 H964 M950 307 H964 M950 372 H964 M964 91 V372"/>
+  <path class="edge" d="M964 91 H980" marker-end="url(#ah)"/>
+  <path class="edge" d="M964 163 H980" marker-end="url(#ah)"/>
+  <path class="edge" d="M964 235 H980" marker-end="url(#ah)"/>
+  <path class="edge" d="M964 307 H980" marker-end="url(#ah)"/>
+
+  <!-- LLM band -->
+  <g class="band">
+    <rect class="bg" x="496" y="478" width="684" height="150" rx="12"/>
+    <text x="512" y="502" style="font-size:13px;font-weight:700;fill:var(--violet)">LLM 층 · A100 80GB 한 장 (시간 분할)</text>
+    <g class="bx"><rect x="512" y="514" width="200" height="98" rx="7"/><text class="t" x="524" y="534">야간 배치 창 20–08시</text><text class="s" x="524" y="552">문서 분류·수치·주장 추출</text><text class="s" x="524" y="568">임베딩 재색인</text><text class="s" x="524" y="584">해외 연차보고서 추출</text><text class="s" x="524" y="600">평가(심사자 모델)</text></g>
+    <g class="bx"><rect x="726" y="514" width="216" height="98" rx="7"/><text class="t" x="738" y="534">주간 서빙 창 08–20시</text><text class="s" x="738" y="552">분석 어시스턴트·질의응답</text><text class="s" x="738" y="568">리포트 초안 작성</text><text class="s" x="738" y="584">(선택) 데스크 브리핑 모델</text><text class="s" x="738" y="600">임베딩·리랭커 상주</text></g>
+    <g class="bx"><rect x="956" y="514" width="212" height="98" rx="7"/><text class="t" x="968" y="534">주말 학습 창</text><text class="s" x="968" y="552">QLoRA 미세조정 (단독)</text><text class="s" x="968" y="568">서빙은 소형 모델로 축소</text><text class="s" x="968" y="584">평가 게이트 통과 시 교체</text></g>
+  </g>
+  <path class="edge llm" d="M608 478 V394" marker-end="url(#ahv)"/>
+  <text class="lbl" x="614" y="440" style="fill:var(--violet)">읽기</text>
+  <path class="edge llm" d="M844 478 V394" marker-end="url(#ahv)"/>
+  <text class="lbl" x="850" y="440" style="fill:var(--violet)">해석·검증 재작성</text>
+  <path class="edge llm" d="M1080 478 V336" marker-end="url(#ahv)"/>
+  <text class="lbl" x="1086" y="440" style="fill:var(--violet)">작성</text>
+  <text class="lbl" x="20" y="500">LLM은 숫자를 만들지 않는다.</text>
+  <text class="lbl" x="20" y="516">숫자는 공시(③)와 엔진(④)에서 오고,</text>
+  <text class="lbl" x="20" y="532">LLM은 문서를 읽고 문장을 쓰며,</text>
+  <text class="lbl" x="20" y="548">검증기가 문장 속 숫자를 근거와 대조한다.</text>
+</svg>
+      <div class="legend">
+        <span><i style="background:var(--grey-soft)"></i>외부 데이터</span>
+        <span><i style="background:var(--amber-soft);border-color:var(--amber)"></i>stockbot-v3 (읽기만)</span>
+        <span><i style="background:var(--accent-soft);border-color:var(--accent)"></i>ValueUp 데이터</span>
+        <span><i style="background:var(--blue-soft);border-color:var(--blue)"></i>ValueUp 엔진</span>
+        <span><i style="background:var(--violet-soft);border-color:var(--violet)"></i>LLM (A100)</span>
+        <span><i style="background:var(--surface);border-color:var(--ink-3)"></i>화면·산출물</span>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:12px">
+      <div class="card"><span class="pill p-amb">②</span><h3 style="margin-top:6px">stockbot은 그대로</h3><p class="small muted">코드·설정·env·데이터·스케줄 변경 없음. 데스크는 지금처럼 매매·리서치용으로 돈다.</p></div>
+      <div class="card"><span class="pill p-acc">③</span><h3 style="margin-top:6px">한 방향으로만</h3><p class="small muted">ValueUp 어댑터가 stockbot 캐시와 프로바이더를 읽기 전용으로 불러 등급·출처·기준일을 붙여 저장.</p></div>
+      <div class="card"><span class="pill p-blue">④</span><h3 style="margin-top:6px">엔진은 ValueUp 소유</h3><p class="small muted">가치·운영 개선·피어·백테스트·검증. 브라우저(TS)와 서버(Python)에 같은 식, 기준 벡터로 일치 확인.</p></div>
+      <div class="card"><span class="pill p-vio">LLM</span><h3 style="margin-top:6px">A100 한 장, 시간 분할</h3><p class="small muted">낮엔 서빙, 밤엔 문서 배치, 주말엔 학습. 같은 시간에 서빙과 학습을 겹치지 않는다.</p></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="desk">
+    <h2>2. 주식 데스크의 쓰임</h2>
+    <p class="sub">데스크는 "시장을 매일 보는 눈", ValueUp은 "한 회사를 깊게 재는 자"입니다. 데스크가 이미 매일 모으는 것을 ValueUp이 다시 모으지 않고 가져다 씁니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>데스크에서 하는 일 (그대로)</th><th>ValueUp이 가져오는 것</th><th>ValueUp에서 쓰는 곳</th><th>등급</th></tr></thead>
+      <tbody>
+        <tr><td><b>종목분석</b> · DART 재무 TTM, 지배주주 자본</td><td>자기자본·순이익·매출·영업이익 TTM, 접수번호</td><td>기업 팩 <span class="mono">B0·NI0·REV0·OP0</span> → 가치 엔진 전체</td><td><span class="pill p-acc">A</span></td></tr>
+        <tr><td><b>시세·차트</b> · KIS 현재가·일봉</td><td>주가, 상장주식수, 일봉 이력</td><td>현재 주가·시장 내재 ROE, PBR·ROE 이력(가치 진단)</td><td><span class="pill p-acc">A</span></td></tr>
+        <tr><td><b>공시 요약</b> · DART 원문 캐시</td><td>사업보고서·주요사항보고서 원문</td><td>종속회사 요약재무(켐코·한국전구체·페달포인트), 크루서블 보증 공시 → 문서 저장소</td><td><span class="pill p-acc">A</span></td></tr>
+        <tr><td><b>지배구조 이벤트</b> · 5% 보유·자사주·증자</td><td>이벤트 목록과 날짜</td><td>희석·환원 레버 근거, 이벤트 스터디 시점</td><td><span class="pill p-acc">A</span></td></tr>
+        <tr><td><b>수급</b> · 기관·외국인 순매수</td><td>일별 수급 시계열</td><td>시나리오 설명 보조(가치 계산에는 넣지 않음)</td><td><span class="pill p-acc">A</span></td></tr>
+        <tr><td><b>미국 펀드 보유</b> · N-PORT·13F SQLite</td><td>ISIN으로 보유 펀드 조회(읽기 전용 쿼리)</td><td>주주 구성 참고, 피어 보유 겹침</td><td><span class="pill p-acc">A</span></td></tr>
+        <tr><td><b>지표·신호</b> · ATR·RSI·패턴</td><td>가져오지 않음</td><td>단기 매매용이라 기업가치 엔진과 무관</td><td><span class="pill p-grey">—</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card">
+        <h3>데스크에서 보면 좋은 것 (나중에, 선택)</h3>
+        <p class="small">ValueUp이 기업별 <b>가치 밴드(보수·기준·낙관 주당가치)</b>와 <b>이벤트 타임라인</b>을 JSON 파일로 내보내 두면, 데스크가 원할 때 종목분석 옆에 "현재가 vs 내재가치 밴드"로 보여줄 수 있습니다. 데스크를 바꾸는 일이라 지금은 하지 않고, 파일 형식만 정해 둡니다.</p>
+      </div>
+      <div class="callout warn">
+        <b>제한 종목 원칙.</b> 첫 영업 대상(MBK)이 분쟁 당사자이므로, 엔게이지먼트 기간에는 고려아연·영풍과 관련 종목을 개인 매매 제한 종목으로 둡니다. 데스크의 관심종목·자동매매 대상에서 빼는 것은 데스크 쪽 운영 결정이라 여기서는 원칙만 적습니다. 미공개정보가 섞이지 않도록 데모는 공개정보만 씁니다.
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="engine">
+    <h2>3. 자체 엔진 설계</h2>
+    <p class="sub">엔진은 "공시 숫자 → 기업 팩 → 레버 → 주당가치 → 범위 → 문장 → 검증" 한 줄로 흐릅니다. 모든 레버는 다섯 경로(순이익·자기자본·주식 수·할인율·일회성 가치) 중 하나로만 주당가치에 들어갑니다.</p>
+    <div class="flow">
+      <div class="st"><b>공시 숫자</b><span>어댑터 · 팩트 저장소 (A등급)</span></div><div class="ar">→</div>
+      <div class="st"><b>기업 팩</b><span>입력 47개 · 레버 36개 · 위험 5개</span></div><div class="ar">→</div>
+      <div class="st"><b>레버</b><span>2차전지·램프업·회수율·자본배분</span></div><div class="ar">→</div>
+      <div class="st"><b>주당가치</b><span>잔여이익모형 · 순차 분해</span></div><div class="ar">→</div>
+      <div class="st"><b>범위</b><span>보수·기준·낙관 · 몬테카를로</span></div><div class="ar">→</div>
+      <div class="st"><b>문장 + 검증</b><span>근거 ID · 수치 검증기</span></div>
+    </div>
+    <div class="tbl" style="margin-top:12px"><table>
+      <thead><tr><th>엔진</th><th>입력</th><th>방법</th><th>출력</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr><td><b>가치 엔진</b></td><td>자기자본·순이익·주식 수·자본비용</td><td>잔여이익모형 10년 + 잔존가치, 크루서블·신사업은 별도 NPV</td><td>주당가치, ROE, 시장 내재 ROE, 브리지</td><td><span class="pill p-acc">구현 · 프로토타입과 ±1원</span></td></tr>
+        <tr><td><b>운영 개선 엔진</b></td><td>2차전지 매출·손실·설비, 은 생산능력, 신규 설비 이익</td><td>손익분기 가동률, 선택지(개선·파트너·축소), 램프업 단축, 회수율</td><td>항목별 주당 효과 범위</td><td><span class="pill p-acc">구현 · D 가정 교체 대기</span></td></tr>
+        <tr><td><b>피어·벤치마크</b></td><td>글로벌 비철·2차전지 30~50개사 재무·주가</td><td>PBR–ROE 회귀, 마진·회전율 분포, 램프업 기간 분포</td><td>D 가정의 범위, 할인·프리미엄 분해</td><td><span class="pill p-amb">설계</span></td></tr>
+        <tr><td><b>백테스트·예측</b></td><td>공시 접수일 기준 재무, 일봉, 이벤트</td><td>이벤트 스터디, ROE 평균회귀 속도, 실적 나우캐스트</td><td>엔진 입력의 분포, 근거 기준률</td><td><span class="pill p-amb">설계</span></td></tr>
+        <tr><td><b>수치 검증기</b></td><td>리포트 문장, 근거 값</td><td>규칙 기반(LLM 아님) 수치·인용·귀속 대조</td><td>통과·재작성·차단</td><td><span class="pill p-acc">구현(기존)</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 4 -->
+  <section id="gpu">
+    <h2>4. A100 80GB 한 장 운영</h2>
+    <p class="sub">GPU가 한 장이라 같은 시간에 모든 걸 띄우지 않습니다. 하루를 두 창으로 나누고, 학습은 주말에 단독으로 돌립니다. 메모리 값은 계획치이며 모델이 정해지면 실측해 조정합니다.</p>
+    <div class="card">
+      <h3>평일 24시간</h3>
+      <div class="tl" aria-label="0시부터 24시까지: 8시부터 20시까지 서빙, 나머지 배치">
+        <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+        <div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div>
+        <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+      </div>
+      <div class="tlx"><span>0</span><span></span><span></span><span>3</span><span></span><span></span><span>6</span><span></span><span>8</span><span></span><span></span><span></span><span>12</span><span></span><span></span><span></span><span></span><span></span><span>18</span><span></span><span>20</span><span></span><span></span><span>23</span></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>서빙 창 08–20시 (사람이 쓰는 시간)</span><span><i style="background:var(--violet)"></i>배치 창 20–08시 (문서 처리·평가)</span><span><i style="background:var(--amber)"></i>주말: 학습 창</span></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="card">
+        <h3>주간 서빙 창 · 약 59 / 80GB</h3>
+        <div class="mem"><div style="width:27.5%;background:var(--accent)"></div><div style="width:30%;background:#4f8f87"></div><div style="width:11%;background:var(--amber)"></div><div style="width:5%;background:var(--blue)"></div></div>
+        <div class="memlg"><span><i style="background:var(--accent)"></i>메인 30B급 4bit 22GB</span><span><i style="background:#4f8f87"></i>KV 캐시 24GB</span><span><i style="background:var(--amber)"></i>(선택) 데스크 14B 9GB</span><span><i style="background:var(--blue)"></i>임베딩·리랭커·분류 4GB</span></div>
+        <p class="small muted" style="margin-top:6px">데스크 LLM은 지금 데스크 PC에서 돈다. A100으로 옮기려면 데스크 설정(OLLAMA_URL)을 바꿔야 해서 데스크 쪽 결정으로 남겨 두고, 자리만 비워 둔다.</p>
+      </div>
+      <div class="card">
+        <h3>야간 배치 창 · 최대 약 37 / 80GB</h3>
+        <div class="mem"><div style="width:20%;background:var(--violet)"></div><div style="width:26%;background:#8a7fd0"></div><div style="width:3%;background:var(--blue)"></div></div>
+        <div class="memlg"><span><i style="background:var(--violet)"></i>추출 모델 14B 16GB</span><span><i style="background:#8a7fd0"></i>심사자 30B급 21GB</span><span><i style="background:var(--blue)"></i>임베딩 재색인 2GB</span></div>
+        <p class="small muted" style="margin-top:6px">추출과 평가를 순서대로 돌려 여유가 크다. 여유분은 배치 크기를 키우는 데 쓴다.</p>
+      </div>
+      <div class="card">
+        <h3>주말 학습 창 · 약 56 / 80GB</h3>
+        <div class="mem"><div style="width:50%;background:var(--amber)"></div><div style="width:20%;background:var(--violet)"></div></div>
+        <div class="memlg"><span><i style="background:var(--amber)"></i>30B급 QLoRA 학습 약 40GB</span><span><i style="background:var(--violet)"></i>축소 서빙 14B 16GB</span></div>
+        <p class="small muted" style="margin-top:6px">학습 중엔 메인 서빙을 내리고 작은 모델만 띄운다. 평가 게이트를 통과한 어댑터만 다음 주 서빙에 올린다.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:12px"><b>대안: MIG 분할.</b> A100은 하드웨어 분할(MIG)로 40GB 두 개처럼 쓸 수 있다. 서빙과 배치를 동시에 돌릴 수 있지만 메인 모델의 KV 캐시가 줄어 동시 사용자가 적어진다. 사용자가 적은 지금은 시간 분할이 낫고, 동시 사용이 늘면 MIG를 검토한다.</div>
+  </section>
+
+  <!-- 5 -->
+  <section id="llm">
+    <h2>5. LLM 배치: 어디에, 어떻게</h2>
+    <p class="sub">LLM은 "읽기"와 "쓰기"에만 들어가고, 계산과 판정에는 들어가지 않습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>단계</th><th>LLM 역할</th><th>모델</th><th>창</th><th>안전장치</th></tr></thead>
+      <tbody>
+        <tr><td>문서 수집 → 분류</td><td>문서 유형·발행 주체 분류</td><td>소형 인코더 0.1B</td><td>야간</td><td>규칙 분류와 비교 평가</td></tr>
+        <tr><td>공시·IR → 수치 추출</td><td>종속회사 재무·설비·목표치 표 읽기</td><td>14B · 스키마 강제 출력</td><td>야간</td><td>추출 값은 C→A 승격 전 원문 페이지와 대조</td></tr>
+        <tr><td>주장 추출</td><td>회사 발표 vs 주주 측 주장 구분</td><td>14B</td><td>야간</td><td>골드 주석 평가 세트</td></tr>
+        <tr><td>해외 피어 연차보고서</td><td>마진·가동률·램프업 기간 추출</td><td>14B · 영어·일본어</td><td>야간</td><td>표본 수기 검수</td></tr>
+        <tr><td>검색</td><td>임베딩·리랭커</td><td>0.6B급 두 개</td><td>상주</td><td>우리 문서 300질의 평가</td></tr>
+        <tr><td>분석 어시스턴트</td><td>질문 → 엔진·검색 툴 호출 → 답</td><td>30B급 4bit</td><td>주간</td><td>숫자는 툴 결과에서만 복사</td></tr>
+        <tr><td>리포트 초안</td><td>데모 리포트 문장 작성</td><td>30B급 + 작성 어댑터</td><td>주간</td><td>수치 검증기 통과 문장만 저장</td></tr>
+        <tr><td>평가</td><td>답변 품질 채점</td><td>다른 계열 30B급</td><td>야간</td><td>자기 선호 편향을 피하려고 생성 모델과 분리</td></tr>
+        <tr><td>튜닝</td><td>한국어 공시·리포트 문체 어댑터</td><td>QLoRA</td><td>주말</td><td>평가 게이트, 학습 제외 문서 자동 차단</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 6 -->
+  <section id="peer">
+    <h2>6. 해외 피어 데이터 · 백테스트 · 예측 모델</h2>
+    <p class="sub">고려아연만 보면 D등급 가정(마진, 가동률, 램프업 기간)을 검증할 방법이 없습니다. 비슷한 해외 기업의 공시로 범위를 좁히고, 과거 사례로 "운영 계획이 주가를 얼마나 움직였나"를 측정하면 엔진의 숫자가 단단해집니다.</p>
+    <div class="grid g4">
+      <div class="card"><span class="pill p-blue">아연·연 제련</span><p class="small" style="margin-top:6px">Boliden, Glencore, Teck, Hindustan Zinc, Nexa Resources</p></div>
+      <div class="card"><span class="pill p-blue">동 제련·귀금속</span><p class="small" style="margin-top:6px">Aurubis, Mitsubishi Materials, Mitsui Kinzoku, Dowa</p></div>
+      <div class="card"><span class="pill p-blue">2차전지 소재</span><p class="small" style="margin-top:6px">Umicore, Sumitomo Metal Mining, 에코프로, 포스코퓨처엠, 엘앤에프</p></div>
+      <div class="card"><span class="pill p-blue">고순도 소재</span><p class="small" style="margin-top:6px">5N Plus 등 희소금속 정제</p></div>
+    </div>
+    <p class="small muted" style="margin-top:6px">수집: 일본 EDINET API, 미국 EDGAR(XBRL), 유럽 연차보고서 PDF(야간 LLM 추출), 주가는 공개 시세. 피어 선정은 사업 구성 기준으로 교수님과 확정.</p>
+
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card">
+        <h3>데이터 정밀화 (D등급 가정 → 근거 있는 범위)</h3>
+        <div class="idea" style="margin-top:8px"><span class="n">1</span><div><b>2차전지 마진·가동률 벤치마크.</b> Umicore·SMM·국내 양극재사의 부문별 마진과 가동률로 <span class="mono">BATM</span>·<span class="mono">BATCAP</span> 범위를 정한다. 손익분기 62%가 업계 대비 어디인지 보인다.</div></div>
+        <div class="idea" style="margin-top:8px"><span class="n">2</span><div><b>램프업 기간 분포.</b> 해외 신규 제련소·전구체 공장의 설계 용량 도달 개월 수(예: Aurubis 미국 공장 지연)를 모아 <span class="mono">RUGAP</span>과 단축 개월의 보수·낙관 값을 정한다.</div></div>
+        <div class="idea" style="margin-top:8px"><span class="n">3</span><div><b>회수율·AI 효과 사전확률.</b> 해외 제련사의 디지털 트윈·AI 도입 발표에서 개선 폭을 모아 공정 AI 레버의 범위로 쓴다. 발표 수치는 C등급으로 표시.</div></div>
+      </div>
+      <div class="card">
+        <h3>밸류에이션 정밀화</h3>
+        <div class="idea" style="margin-top:8px"><span class="n">4</span><div><b>PBR–ROE 횡단면 회귀.</b> 글로벌 비철 패널에서 ROE로 설명되는 PBR을 구하면, 고려아연 주가 중 "운영으로 설명되는 몫"과 "분쟁·전략 프리미엄"을 나눌 수 있다. 지금 엔진의 주가−내재가치 차이(약 48만원)를 해석하는 근거.</div></div>
+        <div class="idea" style="margin-top:8px"><span class="n">5</span><div><b>ROE 평균회귀 속도.</b> 패널로 ROE가 업계 평균으로 돌아가는 속도를 추정해, 잔여이익모형의 "현재 ROE 영구 지속" 가정을 회귀 경로로 바꾼다.</div></div>
+        <div class="idea" style="margin-top:8px"><span class="n">6</span><div><b>시세 민감도 분해.</b> 고려아연과 피어 주가를 은·아연·환율에 회귀해 주가 변동 중 시세 몫을 걷어낸다. 데스크 일봉을 그대로 쓴다.</div></div>
+      </div>
+      <div class="card">
+        <h3>백테스트 (과거 사례로 기준률 만들기)</h3>
+        <div class="idea" style="margin-top:8px"><span class="n">7</span><div><b>밸류업 이벤트 스터디.</b> 일본 PBR 개선 요구(2023), 한국 밸류업 프로그램(2024), 행동주의 캠페인을 "운영 개선형 / 재무형"으로 나눠 발표 후 초과수익을 비교한다. "운영 계획이 재무 비판보다 주가를 더 움직이는가"라는 MBK 제안의 핵심 질문에 숫자로 답한다.</div></div>
+        <div class="idea" style="margin-top:8px"><span class="n">8</span><div><b>신사업 구조조정 사례.</b> 해외 소재사의 2차전지 부문 손상·매각·합작 사례 후 주가 반응으로, 개선·파트너 유치·축소 선택지의 시장 반응 기준률을 만든다.</div></div>
+        <p class="small muted" style="margin-top:8px">규칙: 공시 접수일 기준 데이터만, 상장폐지 종목 포함, 비용 반영, 판정 기준은 결과를 보기 전에 고정, walk-forward 검증.</p>
+      </div>
+      <div class="card">
+        <h3>예측 모델 (엔진 입력을 분포로)</h3>
+        <div class="idea" style="margin-top:8px"><span class="n">9</span><div><b>분기 실적 나우캐스트.</b> 관세청 품목별 수출(아연·은·동) + 원자재 가격으로 분기 실적을 미리 추정하고, 실제 공시로 오차를 잰다. 오차가 작아지면 시세 레버의 기준값으로 쓴다.</div></div>
+        <div class="idea" style="margin-top:8px"><span class="n">10</span><div><b>2차전지 손익분기 확률.</b> 니켈·리튬 가격 경로를 시뮬레이션해 2028년에 손익분기를 넘을 확률을 낸다. "개선"과 "축소" 중 어느 쪽이 나은지를 확률로 말할 수 있다.</div></div>
+        <div class="idea" style="margin-top:8px"><span class="n">11</span><div><b>몬테카를로 통합.</b> 위 분포(마진, 램프업, ROE 회귀, 시세)를 기존 시뮬레이션 엔진에 넣어 주당가치를 P10–P50–P90으로 낸다. 리포트의 "보수·기준·낙관"이 임의 값이 아니라 분위수가 된다.</div></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:12px"><b>효율 포인트.</b> 피어 패널은 한 번 만들면 다른 비철·소재 기업 데모에도 그대로 쓴다(기획서 트랙 A). 연차보고서 추출은 야간 배치 창의 남는 GPU 시간으로 돌리면 추가 비용이 없다.</div>
+  </section>
+
+  <!-- 7 -->
+  <section id="example">
+    <h2>7. 숫자 하나의 여정</h2>
+    <p class="sub">"2차전지 소재 손익분기 가동률 약 62%"라는 리포트 문장이 어떻게 만들어지는지.</p>
+    <div class="flow">
+      <div class="st"><b>OpenDART</b><span>사업보고서 종속회사 요약재무 (켐코·한국전구체)</span></div><div class="ar">→</div>
+      <div class="st"><b>stockbot 캐시</b><span>DART 원문 캐시에 이미 있음 (읽기만)</span></div><div class="ar">→</div>
+      <div class="st"><b>어댑터 + LLM 추출</b><span>매출 4,827억·영업손실 −318억, 접수번호와 함께 A등급</span></div><div class="ar">→</div>
+      <div class="st"><b>운영 개선 엔진</b><span>고정비 역산 → 손익분기 가동률 62% (+ 피어 마진 범위)</span></div><div class="ar">→</div>
+      <div class="st"><b>리포트 작성</b><span>"손익분기 가동률은 약 62%" [근거 ID]</span></div><div class="ar">→</div>
+      <div class="st"><b>검증기</b><span>문장 숫자 = 엔진 값 확인 후 저장</span></div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section id="road">
+    <h2>8. 로드맵과 원칙</h2>
+    <div class="grid g2">
+      <div class="tbl"><table>
+        <thead><tr><th>시점</th><th>할 일</th><th>상태</th></tr></thead>
+        <tbody>
+          <tr><td>10월</td><td>엔진 이식, 데모 8개 화면, stockbot 읽기 전용 어댑터</td><td><span class="pill p-acc">완료</span></td></tr>
+          <tr><td>10~11월</td><td>어댑터 실행(DART TTM·종속회사 재무 → A등급), 피어 패널 1차(20개사)</td><td><span class="pill p-blue">다음</span></td></tr>
+          <tr><td>11월</td><td>A100 서빙 창 가동(분석 어시스턴트), 야간 문서 추출</td><td><span class="pill p-grey">예정</span></td></tr>
+          <tr><td>11~12월</td><td>데모 리포트 ①~③, 이벤트 스터디·PBR–ROE 회귀, 몬테카를로 범위</td><td><span class="pill p-grey">예정</span></td></tr>
+          <tr><td>12~1월</td><td>MBK 시연, 사용 범위·대금 협상</td><td><span class="pill p-grey">예정</span></td></tr>
+          <tr><td>2027 상반기</td><td>다른 PEF·제조사에 기업 팩만 바꿔 제안, 주말 튜닝</td><td><span class="pill p-grey">예정</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="card">
+        <h3>지키는 것</h3>
+        <ul class="clean small">
+          <li><b>stockbot은 읽기만.</b> 코드·설정·데이터·스케줄을 바꾸지 않는다.</li>
+          <li><b>공개정보만.</b> 이사회 경로의 미공개정보는 차단하고 서면으로 합의한다.</li>
+          <li><b>숫자는 공시와 엔진에서.</b> LLM은 숫자를 만들지 않고, 검증기를 통과한 문장만 저장한다.</li>
+          <li><b>범위로 말한다.</b> 보수·기준·낙관, 나중엔 P10–P50–P90.</li>
+          <li><b>잘하는 것은 인정한다.</b> 본업·자원순환 성과를 먼저 적는다.</li>
+          <li><b>제한 종목.</b> 엔게이지먼트 기간 고려아연·영풍 관련 개인 매매 제한.</li>
+          <li><b>GPU 한 장.</b> 서빙과 학습을 같은 시간에 겹치지 않는다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>ValueUp · docs/system-map.html · 상세: docs/business-plan-v1.md, docs/data-integration-stockbot.md, docs/engine-redesign-plan.md, docs/llm-tuning-plan.md. 메모리 수치와 모델 크기는 계획치이며 실측 후 조정합니다. 투자 권유가 아닙니다.</footer>
+</div>
+</body>
+</html>

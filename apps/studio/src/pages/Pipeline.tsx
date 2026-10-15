@@ -54,8 +54,8 @@ const LANES: { title: string; sub: string; nodes: Node[] }[] = [
 
 const WHERE: Record<Node['where'], { label: string; icon: ReactNode }> = {
   cpu: { label: 'CPU', icon: <Cpu size={12} /> },
-  gpu0: { label: 'GPU0', icon: <Server size={12} /> },
-  gpu1: { label: 'GPU1', icon: <Server size={12} /> },
+  gpu0: { label: 'A100 서빙 창', icon: <Server size={12} /> },
+  gpu1: { label: 'A100 야간 배치', icon: <Server size={12} /> },
   human: { label: '사람', icon: <User size={12} /> },
 }
 

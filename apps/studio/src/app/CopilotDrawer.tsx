@@ -109,7 +109,7 @@ export function CopilotDrawer() {
       footer={
         <div className="stack" style={{ width: '100%', gap: 6 }}>
           <div className="row">
-            <input className="input" style={{ flex: 1 }} disabled placeholder="로컬 모델 서버(GPU0) 연결 후 질문할 수 있습니다" />
+            <input className="input" style={{ flex: 1 }} disabled placeholder="로컬 모델 서버(A100 서빙 창) 연결 후 질문할 수 있습니다" />
             <button className="btn primary icon" disabled aria-label="보내기">
               <Send size={14} />
             </button>

@@ -1,7 +1,9 @@
 # stockbot-v3 데이터 연결 설계
 
-> 상태: 설계. 코드 연결은 로드맵 S2(10~11월 자료 수집)에서 진행한다.
+> 상태: 설계 + ValueUp 쪽 어댑터 1차 구현(`services/valueup/adapters/stockbot.py`, 테스트 4건). 실 API 호출은 미실행.
 > 대상 레포: `ddolmange00/stockbot-v3` (HEAD 26f8aa9 기준 조사)
+>
+> **원칙: stockbot-v3는 읽기만 한다.** 코드·설정·env·데이터·스케줄을 바꾸지 않는다. 주식 데스크는 지금처럼 따로 돌고, ValueUp이 필요한 정보만 단방향으로 가져온다.
 
 밸류업 엔진의 기업 팩(`contracts/kz-agm-pack.json`)은 지금 프로토타입 입력과 언론 보도 수치(B·D등급)로 채워져 있다. stockbot-v3에는 KIS·OpenDART·SEC 수집기가 이미 있으므로, 새로 만들지 않고 그 모듈을 가져다 기업 팩을 A등급 공시 값으로 바꾸는 것이 목표다.
 
@@ -49,16 +51,19 @@ services/valueup/adapters/stockbot.py        # 새로 만들 어댑터
 services/scripts/refresh_pack.py             # 팩 갱신 → 기준 벡터 재생성 → 테스트
 ```
 
-- stockbot-v3를 패키지 의존성(`pip install -e ../stockbot-v3`)으로 두고 복사하지 않는다.
+- stockbot-v3는 경로만 지정해 읽기 전용으로 import한다(`sys.path`). 설치·수정·복사하지 않는다.
 - API 키(`KIS_APP_KEY`, `DART_API_KEY` 등)는 stockbot의 `env/trade.env`에 그대로 두고 밸류업 저장소에는 넣지 않는다. 계좌가 필요 없는 시세 전용 키(`KIS_QUOTE_*`)를 쓴다.
 - 팩 값을 바꾸면 화면 수치가 바뀌므로, 갱신할 때마다 기준일(`asof`)과 출처를 함께 기록하고 감사 추적에 남긴다.
 - 대안: stockbot이 이미 만든 종목별 `CompanyAnalysis` JSON을 읽기만 하는 방식. 가장 빠르지만 stockbot 런타임 데이터가 있어야 하고 스키마 변경에 약하다.
 
-## 4. stockbot 쪽에 필요한 작은 추가
+## 4. stockbot에 없는 것은 ValueUp 쪽에서 (stockbot 수정 없음)
 
-1. N-PORT: `sec_nport.py`의 보유 조회에 ISIN 경로(`WHERE i.isin = ?`) 추가 → 고려아연·해외 피어 보유 미국 펀드
-2. KIS 현재가 응답의 외국인 보유비율(`hts_frgn_ehrt`) 파싱
-3. (선택) PBR·ROE 시계열을 `CompanyAnalysis`에 저장
+| 필요 | stockbot 현황 | ValueUp에서 하는 방법 |
+|---|---|---|
+| 고려아연·해외 피어를 보유한 미국 펀드 | N-PORT SQLite에 ISIN은 저장, ISIN 조회 함수 없음 | 어댑터가 stockbot의 N-PORT SQLite 파일을 **읽기 전용**(`mode=ro`)으로 열어 `identifiers.isin` 조인 쿼리를 직접 실행 |
+| 외국인 보유비율 | KIS 응답의 `hts_frgn_ehrt`를 파싱하지 않음 | 어댑터가 stockbot의 read-only KIS 클라이언트로 현재가를 조회해 응답 원문에서 직접 읽음 (stockbot 코드 변경 없음, 계좌 없는 시세 키) |
+| PBR·ROE 시계열 | 저장 안 함 | ValueUp 팩트 저장소에서 KIS 일봉 × DART BPS로 계산해 ValueUp 쪽에 저장 |
+| 피어 목록, LME 가격, 해외 공시 | 없음 | ValueUp 피어 모듈이 따로 수집 (EDINET·EDGAR·연차보고서, §설계 문서 system-map) |
 
 ## 5. 공개정보 원칙과의 관계
 
@@ -66,7 +71,7 @@ KIS·OpenDART·KRX·SEC는 모두 공개 시장·공시 데이터라 기획서�
 
 ## 6. 순서
 
-1. 어댑터로 DART TTM 재무 → `B0`·`NI0`·`OP0`·`REV0` A등급 교체, 프로토타입 벡터와 차이 기록
+1. 어댑터로 DART TTM 재무 → `B0`·`NI0`·`OP0`·`REV0` A등급 교체, 프로토타입 벡터와 차이 기록 (`services/scripts/refresh_pack.py`, 기본은 차이만 출력, `--write`일 때만 팩 갱신)
 2. 종속회사 요약재무 → 2차전지·페달포인트 값 교체 (데모 본론의 근거)
 3. KIS 일봉 + BPS → 가치 진단 화면의 PBR·ROE 이력
-4. N-PORT ISIN 조회 → 주주 구성 참고 자료
+4. N-PORT ISIN 조회(읽기 전용 SQLite) → 주주 구성 참고 자료

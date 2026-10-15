@@ -1,4 +1,4 @@
-import { LICENSE_NOTES, MODELS } from '../../data/ai'
+import { GPU_LABEL, LICENSE_NOTES, MODELS } from '../../data/ai'
 import { Callout, Chip, PageHeader, Panel } from '../../components/ui'
 
 const STATUS_TONE = { '평가 중': 'info', '라이선스 검토': 'warn', 대기: 'neutral', 확정: 'pos' } as const
@@ -6,18 +6,18 @@ const LIC_TONE = { '확인 필요': 'warn', 조건부: 'info', '제외 검토': 
 
 function GpuBudget({ gpu }: { gpu: 'GPU0' | 'GPU1' }) {
   const ms = MODELS.filter((m) => m.gpu === gpu)
-  const kv = gpu === 'GPU0' ? 30 : 0
+  const kv = gpu === 'GPU0' ? 24 : 0
   const train = gpu === 'GPU1' ? 32 : 0
-  const used = ms.reduce((a, m) => a + m.vram, 0) + kv + train
+  const used = gpu === 'GPU1' ? Math.max(ms.reduce((a, m) => a + m.vram, 0), train) : ms.reduce((a, m) => a + m.vram, 0) + kv
   const parts = [
     ...ms.map((m, i) => ({ label: m.id, gb: m.vram, tone: ['var(--accent)', 'var(--series-2)', 'var(--series-4)', 'var(--series-3)'][i % 4] })),
     ...(kv ? [{ label: 'KV 캐시', gb: kv, tone: 'var(--series-neutral)' }] : []),
-    ...(train ? [{ label: 'QLoRA 학습(예약)', gb: train, tone: 'var(--warn)' }] : []),
+    ...(train ? [{ label: '주말 QLoRA 학습(단독)', gb: train, tone: 'var(--warn)' }] : []),
   ]
   return (
     <div className="stack tight">
       <div className="row between small">
-        <span className="strong">{gpu} · A100 80GB</span>
+        <span className="strong">{GPU_LABEL[gpu]}</span>
         <span className="mono">
           {used.toFixed(1)} / 80 GB
         </span>
@@ -78,7 +78,7 @@ export default function Models() {
                   </td>
                   <td className="num">{m.vram}GB</td>
                   <td>
-                    <Chip tone={m.gpu === 'GPU0' ? 'accent' : 'neutral'}>{m.gpu}</Chip>
+                    <Chip tone={m.gpu === 'GPU0' ? 'accent' : 'neutral'}>{GPU_LABEL[m.gpu]}</Chip>
                   </td>
                   <td>
                     <Chip tone={STATUS_TONE[m.status]}>{m.status}</Chip>
@@ -93,7 +93,7 @@ export default function Models() {
         </div>
       </Panel>
       <div className="grid g2">
-        <Panel title="GPU 메모리 배분(계획 · 최대 동시 사용)" sub="GPU0은 상시 서빙, GPU1은 배치·평가·학습 · 실측 후 조정">
+        <Panel title="A100 80GB 1장 · 메모리 배분 (계획)" sub="한 장을 시간으로 나눈다: 주간 서빙 창 / 야간 배치 창(추출·평가 순차) / 주말 학습 창(단독) · 실측 후 조정">
           <div className="stack">
             <GpuBudget gpu="GPU0" />
             <GpuBudget gpu="GPU1" />

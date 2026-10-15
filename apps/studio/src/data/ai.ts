@@ -6,6 +6,9 @@ import { mult, pct } from '../lib/format'
 
 export type Where = 'CPU' | 'GPU0' | 'GPU1' | '사람'
 
+/** One A100 80GB, time-sliced: GPU0 = daytime serving window, GPU1 = night/weekend batch window. */
+export const GPU_LABEL: Record<string, string> = { GPU0: 'A100 · 서빙 창', GPU1: 'A100 · 배치 창', CPU: 'CPU', 사람: '사람' }
+
 export interface RuntimeStage {
   id: string
   name: string
@@ -45,6 +48,7 @@ export interface ModelEntry {
 export const MODELS: ModelEntry[] = [
   { id: 'M-MAIN-A', role: '메인 어시스턴트(플래너·작성)', candidate: '후보 A · 중형 오픈웨이트', size: '30B급', quant: 'AWQ 4bit', vram: 22, gpu: 'GPU0', status: '라이선스 검토', note: '한국어 작성·툴 호출 우선. 상업 이용·파생물 조건 확인 후 평가 세트 진입' },
   { id: 'M-MAIN-B', role: '메인 어시스턴트(대안)', candidate: '후보 B · 소형 오픈웨이트', size: '14B급', quant: 'FP8', vram: 16, gpu: 'GPU1', status: '평가 중', note: '지연 시간 우선 대안. 문서 추출 배치에 먼저 쓰고, 동일 평가 세트로 A와 비교' },
+  { id: 'M-DESK', role: '주식 데스크 브리핑(stockbot)', candidate: '소형 오픈웨이트(현 Ollama)', size: '14B급', quant: '4bit', vram: 9, gpu: 'GPU0', status: '평가 중', note: 'stockbot 종목 리서치·브리핑 작성. 같은 서빙 창에서 메인 모델과 함께 뜬다. 메인 모델로 통합 가능한지 평가' },
   { id: 'M-EMB', role: '임베딩', candidate: '한국어 특화 vs 다국어 임베딩', size: '0.6B급', quant: 'FP16', vram: 2.3, gpu: 'GPU0', status: '평가 중', note: '공개 벤치마크 차이가 근소해 우리 문서 300질의로 직접 비교' },
   { id: 'M-RR', role: '리랭커', candidate: '다국어 크로스인코더', size: '0.6B급', quant: 'FP16', vram: 1.2, gpu: 'GPU0', status: '평가 중', note: '상위 40개 → 8개 재정렬' },
   { id: 'M-CLS', role: '분류·태깅', candidate: '한국어 소형 인코더 미세조정', size: '0.1B급', quant: 'FP16', vram: 0.6, gpu: 'GPU0', status: '대기', note: '문서 유형·발행 주체 유형·주장 유형 분류와 질의 의도 라우팅(S2). 현재 규칙 v0.3 대체' },
@@ -318,28 +322,29 @@ export const INFRA = {
   gpus: [
     {
       id: 'GPU0',
-      name: 'A100 80GB · 서빙',
+      name: 'A100 80GB · 주간 서빙 창 (08–20시)',
       util: [52, 61, 58, 66, 71, 62, 57, 69, 74, 62, 60, 64],
       temp: 61,
       mem: [
         { label: 'M-MAIN-A(4bit)', gb: 22, tone: 'var(--accent)' },
-        { label: 'KV 캐시', gb: 30, tone: 'var(--series-2)' },
+        { label: 'KV 캐시', gb: 24, tone: 'var(--series-2)' },
+        { label: 'M-DESK 데스크 브리핑', gb: 9, tone: 'var(--series-5, var(--warn))' },
         { label: '임베딩', gb: 2.3, tone: 'var(--series-4)' },
         { label: '리랭커', gb: 1.2, tone: 'var(--series-3)' },
         { label: '분류·라우터', gb: 0.6, tone: 'var(--series-neutral)' },
       ],
-      procs: ['vLLM 서버 (M-MAIN-A + LoRA 다중 서빙)', '임베딩·리랭커 서버', '분류·라우터'],
+      procs: ['vLLM 서버 (M-MAIN-A + LoRA 다중 서빙)', '임베딩·리랭커 서버', '분류·라우터', 'stockbot 데스크 LLM (M-DESK)'],
     },
     {
       id: 'GPU1',
-      name: 'A100 80GB · 배치·튜닝',
+      name: '같은 A100 · 야간 배치(20–08시) · 주말 학습 창',
       util: [12, 18, 34, 41, 38, 22, 36, 44, 39, 35, 38, 40],
       temp: 54,
       mem: [
         { label: '추출 배치(M-MAIN-B)', gb: 16, tone: 'var(--series-3)' },
         { label: '평가 잡(M-JUDGE)', gb: 21, tone: 'var(--series-2)' },
       ],
-      procs: ['문서 추출 배치 (M-MAIN-B)', '평가 러너 (M-JUDGE)', '학습 큐 · QLoRA 32GB 예약(대기)'],
+      procs: ['야간: 문서 추출 배치 (M-MAIN-B) · 임베딩 재색인 · 평가 러너 (M-JUDGE)', '주말: QLoRA 학습 (서빙은 M-MAIN-B 단독으로 축소)', '서빙 창과 동시에 쓰지 않는다 (시간 분할)'],
     },
   ],
   services: [
@@ -348,7 +353,8 @@ export const INFRA = {
     { name: '객체 저장소(원본 문서)', host: '24h 서버', status: '정상', detail: '암호화 · 일 1회 스냅샷' },
     { name: '수집 스케줄러', host: '24h 서버', status: '대기', detail: 'OpenDART 키 등록 대기' },
     { name: '계산 엔진 워커', host: '24h 서버', status: '정상', detail: 'engine-0.4.1 · 대기열 0' },
-    { name: 'vLLM 추론 서버', host: 'GPU 서버', status: '연결 전', detail: 'GPU0' },
+    { name: 'vLLM 추론 서버', host: 'GPU 서버 (A100 1장)', status: '연결 전', detail: '주간 서빙 창' },
+    { name: 'GPU 스케줄러', host: 'GPU 서버 (A100 1장)', status: '설계', detail: '서빙 ↔ 배치 ↔ 학습 창 전환, 작업 큐' },
     { name: '모니터링·로그', host: '24h 서버', status: '정상', detail: '지표·추적·감사 로그' },
   ],
 }

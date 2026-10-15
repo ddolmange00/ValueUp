@@ -173,8 +173,7 @@ function Sidebar() {
         <Link to="/system/infra" className="sb-sys" title="인프라 상세(시안 데이터)">
           {(
             [
-              ['GPU0', 0.62],
-              ['GPU1', 0.38],
+              ['A100', 0.62],
               ['24h', 0.21],
             ] as const
           ).map(([k, v]) => (

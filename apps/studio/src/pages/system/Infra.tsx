@@ -19,7 +19,7 @@ export default function Infra() {
         {INFRA.gpus.map((g) => {
           const used = g.mem.reduce((a, m) => a + m.gb, 0)
           return (
-            <Panel key={g.id} title={`${g.id} · ${g.name}`} sub={`온도 ${g.temp}°C · 메모리 ${used.toFixed(1)}/80GB`} actions={<Sparkline values={g.util} />}>
+            <Panel key={g.id} title={g.name} sub={`온도 ${g.temp}°C · 메모리 ${used.toFixed(1)}/80GB`} actions={<Sparkline values={g.util} />}>
               <div className="stack">
                 <div style={{ display: 'flex', height: 18, borderRadius: 4, overflow: 'hidden', background: 'var(--surface-3)' }}>
                   {g.mem.map((m) => (

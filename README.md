@@ -11,6 +11,7 @@
 | `apps/studio` | ValueUp Studio 웹 앱(React + TypeScript). 데이터 입력부터 진단·시나리오·리포트·감사, LLM 런타임·평가·튜닝·인프라 화면까지 |
 | `services/valueup/pipeline` | 문서 파이프라인: 해시, 파싱, 정제, 분류, 고지 탐지, 개체, 청크, 증거 등급·라우팅 |
 | `services/valueup/engine` | 가치 동인 모형, 몬테카를로 시뮬레이션, 가치평가 도구 |
+| `services/valueup/adapters` | stockbot-v3 읽기 전용 어댑터(DART TTM·KIS 시세 → 기업 팩 값) |
 | `services/valueup/verifier` | 리포트 문장의 수치·인용·귀속 검증기 |
 | `services/annotations` | 주장 골드 주석(평가 전용) |
 | `contracts` | 엔진 입력·과제 카탈로그·Python/TS 패리티 테스트 벡터 |
@@ -32,6 +33,7 @@ npm run build:preview                               # dist-preview/index.html (�
 
 | 문서 | 내용 |
 |---|---|
+| [`docs/system-map.html`](docs/system-map.html) | **전체 목표 구조도 (한 장)**: 데이터 → stockbot(읽기만) → 엔진 → A100 LLM → 화면, 데스크 쓰임, LLM 배치, 해외 피어·백테스트·예측 |
 | [`docs/business-plan-v1.md`](docs/business-plan-v1.md) | **교수님 기획서 v1**: 제조업 포트폴리오 밸류업 엔진, 고려아연 데모, 5개 모듈, 사업 모델 |
 | [`docs/data-integration-stockbot.md`](docs/data-integration-stockbot.md) | stockbot-v3(KIS·OpenDART·SEC) 데이터 연결 설계 |
 | [`docs/engine-redesign-plan.md`](docs/engine-redesign-plan.md) | **주총 밸류업 엔진 재설계**: 교수님 피드백, 동인 선별, MBK 관점, 공약 카드, 스튜디오 구현 방식 |
@@ -39,7 +41,7 @@ npm run build:preview                               # dist-preview/index.html (�
 | [`docs/service-design.md`](docs/service-design.md) | 마스터 설계: 완성 형태, 워크플로, 아키텍처, 모듈, 데이터, 거버넌스 |
 | [`docs/studio-screens.md`](docs/studio-screens.md) | 스튜디오 화면 44개 경로 명세와 출처 표시 규칙 |
 | [`docs/pipeline-spec.md`](docs/pipeline-spec.md) | 문서 파이프라인·계산 엔진·검증기·LLM 런타임 명세와 실행 결과 |
-| [`docs/local-session-plan.md`](docs/local-session-plan.md) | 로컬 세션(A100 ×2) 작업 순서와 완료 기준 |
+| [`docs/local-session-plan.md`](docs/local-session-plan.md) | 로컬 세션(A100 1장) 작업 순서와 완료 기준 |
 | [`docs/knowledge-base.md`](docs/knowledge-base.md) | 용어, 프레임워크, 분석 기법, 문헌 |
 | [`docs/llm-tuning-plan.md`](docs/llm-tuning-plan.md) | 로컬 LLM 선택·튜닝·평가 |
 | [`docs/feasibility-and-demo-plan.md`](docs/feasibility-and-demo-plan.md) | 공개 데이터 가능성 평가, 인프라, 데모 계획 |
