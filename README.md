@@ -52,3 +52,7 @@ npm run build:preview                               # dist-preview/index.html (�
 - 원본 자료는 `data/raw/`에 두고 저장소에 넣지 않는다(gitignore).
 - 모든 수치는 출처 등급(A 공시·규제기관, B 언론·IR, C 이해관계 출처, D 팀 가정, SYN 합성)을 가진다. C등급 수치는 주장으로만 등록한다.
 - `DEMO-S1`은 합성 데이터로 만든 시연 워크스페이스이며 실존 기업과 무관하다.
+
+## 서비스 화면 시안
+
+`showcase/index.html` — 최종 서비스 형태의 단독 HTML(모션·3D, 예시 데이터). 엔진은 `contracts/kz-agm-pack.json`을 인라인해 브라우저에서 계산한다. 수정은 `showcase/template.html`에서 하고 `python3 showcase/build.py`로 다시 만든다.
