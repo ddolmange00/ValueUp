@@ -1,6 +1,8 @@
 import {
   Activity,
   BadgeCheck,
+  BatteryCharging,
+  Factory,
   Calculator,
   GitCompareArrows,
   ShieldAlert,
@@ -90,14 +92,16 @@ function useWorkspaceNav(wid: WorkspaceId): { label: string; items: NavItem[] }[
     ...(isKz
       ? [
           {
-            label: '주총 밸류업',
+            label: '밸류업 엔진 데모',
             items: [
               { to: `${base}/agm`, label: '개요·설계', icon: <Target size={15} /> },
-              { to: `${base}/agm/tree`, label: '가치 동인 트리', icon: <GitBranch size={15} />, count: 'v0.3' },
-              { to: `${base}/agm/engine`, label: '밸류업 엔진', icon: <Calculator size={15} /> },
-              { to: `${base}/agm/compare`, label: '공정 비교', icon: <GitCompareArrows size={15} /> },
-              { to: `${base}/agm/risks`, label: '리스크 대장', icon: <ShieldAlert size={15} /> },
-              { to: `${base}/agm/pledges`, label: '공약 카드', icon: <BadgeCheck size={15} /> },
+              { to: `${base}/agm/tree`, label: '가치 구조', icon: <GitBranch size={15} /> },
+              { to: `${base}/agm/battery`, label: '2차전지 진단', icon: <BatteryCharging size={15} />, count: '본론' },
+              { to: `${base}/agm/process`, label: '공정 AI 실행안', icon: <Factory size={15} />, count: '차별점' },
+              { to: `${base}/agm/engine`, label: '자본배분 시뮬레이션', icon: <Calculator size={15} /> },
+              { to: `${base}/agm/compare`, label: '시나리오 비교', icon: <GitCompareArrows size={15} /> },
+              { to: `${base}/agm/risks`, label: '리스크', icon: <ShieldAlert size={15} /> },
+              { to: `${base}/agm/plan`, label: 'KPI·실행 계획', icon: <BadgeCheck size={15} /> },
             ],
           },
         ]

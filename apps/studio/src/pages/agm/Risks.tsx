@@ -23,10 +23,10 @@ export default function AgmRisks() {
 
   return (
     <AgmPage
-      title="리스크 대장"
-      desc="밸류업 엔진에서 정한 시나리오 위에 가치 훼손 위험을 하나씩 얹었을 때 주당가치가 얼마나 줄어드는지, 계획안의 막는 장치가 있으면 얼마로 줄어드는지 비교합니다. 막는 장치가 곧 주총에서 약속할 정관·이사회 규정입니다."
+      title="리스크와 관리 장치"
+      desc="현재 시나리오 위에 위험을 하나씩 얹었을 때 주당가치가 얼마나 줄어드는지, 관리 장치가 있으면 얼마로 줄어드는지 비교합니다. 크루서블은 반대 논리가 아니라 수익성 조건과 위험 관리 방안으로 다룹니다."
     >
-      <Panel title="위험 발생 vs 막는 장치 적용" sub="주당 내재가치 변화 · 빨강 위험 발생 · 청록 장치 적용">
+      <Panel title="위험 발생 vs 막는 장치 적용" sub="주당 내재가치 변화 · 빨강 위험 발생 · 청록 관리 장치 적용">
         <div className="stack" style={{ gap: 10 }}>
           {rows.map((r) => (
             <div key={r.rk.id} className="grid" style={{ gridTemplateColumns: 'minmax(120px, 190px) minmax(0,1fr)', gap: 10, alignItems: 'center' }}>
@@ -61,7 +61,7 @@ export default function AgmRisks() {
                 <th className="num">위험 발생 시</th>
                 <th className="num">장치 적용 시</th>
                 <th className="num">시장가 기준 가치 이전</th>
-                <th>막는 장치 (공약)</th>
+                <th>관리 장치</th>
                 <th>엔진에 적용</th>
               </tr>
             </thead>
@@ -115,7 +115,7 @@ export default function AgmRisks() {
       </Callout>
       <Callout>
         <SectionLabel>다음 단계에 추가할 위험</SectionLabel>
-        안전·환경 사고에 따른 가동 중단, 신사업 손상차손(Pedalpoint·신재생), TC 추가 하락. 위험은 contracts/kz-agm-pack.json의 risks에 연산 목록(add·min·max·scale·issue)으로 정의하므로 코드 수정 없이 늘릴 수 있습니다.
+        2차전지 니켈 가격 추가 하락, 신규 설비 램프업 지연, 신사업 손상차손, TC 추가 하락. 위험은 contracts/kz-agm-pack.json의 risks에 연산 목록(add·min·max·scale·issue)으로 정의하므로 코드 수정 없이 늘릴 수 있습니다.
       </Callout>
     </AgmPage>
   )

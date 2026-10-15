@@ -4,7 +4,9 @@ import { ShellProvider } from './app/context'
 import AgmCompare from './pages/agm/Compare'
 import AgmEngine from './pages/agm/Engine'
 import AgmOverview from './pages/agm/Overview'
-import AgmPledges from './pages/agm/Pledges'
+import AgmBattery from './pages/agm/Battery'
+import AgmPlan from './pages/agm/Plan'
+import AgmProcess from './pages/agm/Process'
 import AgmRisks from './pages/agm/Risks'
 import AgmTree from './pages/agm/Tree'
 import Audit from './pages/Audit'
@@ -55,7 +57,10 @@ export default function App() {
               <Route path="agm/engine" element={<AgmEngine />} />
               <Route path="agm/compare" element={<AgmCompare />} />
               <Route path="agm/risks" element={<AgmRisks />} />
-              <Route path="agm/pledges" element={<AgmPledges />} />
+              <Route path="agm/battery" element={<AgmBattery />} />
+              <Route path="agm/process" element={<AgmProcess />} />
+              <Route path="agm/plan" element={<AgmPlan />} />
+              <Route path="agm/pledges" element={<Navigate to="../agm/plan" replace />} />
               <Route path="report" element={<Report />} />
               <Route path="audit" element={<Audit />} />
               <Route path="settings" element={<Settings />} />

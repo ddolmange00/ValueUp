@@ -32,10 +32,12 @@ npm run build:preview                               # dist-preview/index.html (�
 
 | 문서 | 내용 |
 |---|---|
+| [`docs/business-plan-v1.md`](docs/business-plan-v1.md) | **교수님 기획서 v1**: 제조업 포트폴리오 밸류업 엔진, 고려아연 데모, 5개 모듈, 사업 모델 |
+| [`docs/data-integration-stockbot.md`](docs/data-integration-stockbot.md) | stockbot-v3(KIS·OpenDART·SEC) 데이터 연결 설계 |
 | [`docs/engine-redesign-plan.md`](docs/engine-redesign-plan.md) | **주총 밸류업 엔진 재설계**: 교수님 피드백, 동인 선별, MBK 관점, 공약 카드, 스튜디오 구현 방식 |
 | [`docs/system-specification.md`](docs/system-specification.md) | **서비스 기능·개발 명세서**: 설계 근거, 차별성, 정확성 장치, 기능·분석 방법론·AI 엔진·개발 명세, 구현 현황 |
 | [`docs/service-design.md`](docs/service-design.md) | 마스터 설계: 완성 형태, 워크플로, 아키텍처, 모듈, 데이터, 거버넌스 |
-| [`docs/studio-screens.md`](docs/studio-screens.md) | 스튜디오 화면 36개 경로 명세와 출처 표시 규칙 |
+| [`docs/studio-screens.md`](docs/studio-screens.md) | 스튜디오 화면 44개 경로 명세와 출처 표시 규칙 |
 | [`docs/pipeline-spec.md`](docs/pipeline-spec.md) | 문서 파이프라인·계산 엔진·검증기·LLM 런타임 명세와 실행 결과 |
 | [`docs/local-session-plan.md`](docs/local-session-plan.md) | 로컬 세션(A100 ×2) 작업 순서와 완료 기준 |
 | [`docs/knowledge-base.md`](docs/knowledge-base.md) | 용어, 프레임워크, 분석 기법, 문헌 |

@@ -48,8 +48,8 @@ export default function AgmEngine() {
 
   return (
     <AgmPage
-      title="밸류업 엔진"
-      desc="같은 자로 모든 안을 잽니다. 레버를 움직이면 잔여이익모형으로 주당 내재가치를 다시 계산하고, 현상 유지 대비 차이가 어디서 오는지 단계별로 보여줍니다. 여기서 정한 시나리오를 트리·공정 비교·리스크·공약 화면이 함께 씁니다."
+      title="자본배분 시뮬레이션"
+      desc="모듈 ③이자 엔진의 계산 화면. 같은 자로 모든 안을 잽니다. 레버를 움직이면 잔여이익모형으로 주당 내재가치를 다시 계산하고, 현상 유지 대비 차이가 어디서 오는지 단계별로 보여줍니다. 데모에서는 1쪽 소개, 상세 자본배분은 2단계 유료 작업으로 제안합니다. 여기서 정한 시나리오를 다른 화면이 함께 씁니다."
       actions={
         <Button icon={<RotateCcw size={14} />} onClick={() => agmActions.applyPreset('base')}>
           현상 유지로
@@ -67,7 +67,7 @@ export default function AgmEngine() {
           ? `이 시나리오의 ROE ${pct(final.ROE)}는 현재 주가가 요구하는 ${pct(ir)}에 ${pp(gap)} 못 미칩니다.`
           : `이 시나리오의 ROE ${pct(final.ROE)}는 현재 주가가 요구하는 ${pct(ir)}를 넘어섭니다.`}{' '}
         내재가치는 주가보다 {pct(Math.abs(up))} {up >= 0 ? '높' : '낮'}습니다.
-        {prem > 0 && ` 차이 주당 ${NF.format(Math.round(prem))}원은 이 모델이 담지 않는 전략적 가치와 경영권 분쟁 프리미엄이 설명해야 하는 몫입니다.`}
+        {prem > 0 && ` 차이 주당 ${NF.format(Math.round(prem))}원은 이 모델이 담지 않는 전략적 가치와 경영권 분쟁 프리미엄이 설명하는 몫입니다.`}
       </Callout>
 
       <div className="grid g-side-main">

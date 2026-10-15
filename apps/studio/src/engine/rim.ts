@@ -77,6 +77,21 @@ export interface PortfolioResult {
   delay: number
 }
 
+export interface BatteryResult {
+  /** current utilization (fraction) */
+  util0: number
+  util: number
+  margin: number
+  fixed: number
+  op0: number
+  opF: number
+  /** utilization at which operating profit is zero, at the scenario margin */
+  beUtil: number
+  vBase: number
+  v: number
+  dV: number
+}
+
 export interface AgmResult {
   perShare: number
   axOP: number
@@ -89,6 +104,8 @@ export interface AgmResult {
   pf: PortfolioResult
   pfNpv: number
   roeT: number
+  bat: BatteryResult
+  rampV: number
 }
 
 export function dataOf(pack: AgmPack): AgmData {
@@ -131,6 +148,43 @@ export function portfolio(s: AgmState, d: AgmData): PortfolioResult {
   return { dRev, dOP, dNI: dOP * (1 - t), I, sh0, sh1, dr, delay: Math.max(1, d.PFY - 2026) }
 }
 
+/** 2차전지 소재: improve, bring in a partner, or wind down. Value relative to losses running on. */
+export function battery(s: AgmState, d: AgmData, r: number): BatteryResult {
+  const t = d.TAX / 100
+  if (!d.BATCAP) return { util0: 0, util: 0, margin: 0, fixed: 0, op0: 0, opF: 0, beUtil: 0, vBase: 0, v: 0, dV: 0 }
+  const util0 = d.BATREV / d.BATCAP
+  const m0 = d.BATM / 100
+  const fixed = d.BATCAP * util0 * m0 - d.BATOP
+  const util = util0 + v(s, 'batU') / 100
+  const margin = m0 + v(s, 'batM') / 100
+  const opF = d.BATCAP * util * margin - fixed
+  const econ = d.BATECON / 100
+  const dly = Math.max(0, d.BATY - 2026)
+  const vBase = (econ * d.BATOP * (1 - t)) / r
+  let val: number
+  if (v(s, 'batExit') >= 1) {
+    val = econ * ((d.BATIC * v(s, 'batSalv')) / 100 - d.BATCLOSE)
+  } else {
+    const sell = v(s, 'batSell') / 100
+    const keep = econ * (1 - sell) * ((d.BATOP * (1 - t)) / r + ((opF - d.BATOP) * (1 - t)) / r / Math.pow(1 + r, dly))
+    val = keep + econ * sell * d.BATIC * (s.batPB ?? 1)
+  }
+  return { util0, util, margin, fixed, op0: d.BATOP, opF, beUtil: fixed / (d.BATCAP * margin), vBase, v: val, dV: val - vBase }
+}
+
+/** Shortening ramp-up: months × monthly design profit × utilization shortfall, after tax, at start-up. */
+export function rampUp(s: AgmState, d: AgmData, r: number): number {
+  const t = d.TAX / 100
+  const gap = (d.RUGAP ?? 0) / 100
+  const onsan = (((v(s, 'ruOn') * (d.RUON ?? 0)) / 12) * gap * (1 - t)) / (1 + r)
+  const start = Math.max(0, d.CY - 2026) + 1 + v(s, 'cdelay')
+  const cru =
+    ((((v(s, 'ruCru') * ((d.CI * v(s, 'croic')) / 100)) / 12) * gap * (1 - t) * (v(s, 'cshare') / 100) * (v(s, 'cprob') / 100)) / Math.pow(1 + r, start))
+  return onsan + cru
+}
+
+export const OZ_PER_TONNE = 32150.7466
+
 export function value(s: AgmState, d: AgmData): AgmResult {
   const pf = portfolio(s, d)
   const t = d.TAX / 100
@@ -145,6 +199,7 @@ export function value(s: AgmState, d: AgmData): AgmResult {
   NI += d.LEAKX * (v(s, 'leak') / 100) * (1 - t)
   NI += v(s, 'wc') * (d.RATE / 100) * (1 - t)
   NI += (d.PPIC ?? 0) * (v(s, 'pp') / 100) * (1 - t)
+  NI += ((((d.AGCAP ?? 0) * v(s, 'axAg')) / 100) * OZ_PER_TONNE * v(s, 'ag') * d.FX0) / 1e8 * (1 - t)
   const axOn = v(s, 'axR') + v(s, 'axC') + v(s, 'axE') + v(s, 'axU') > 0
   const axOP =
     (d.MV * v(s, 'axR')) / 100 + (d.CONS * v(s, 'axC')) / 100 + (d.PWR * v(s, 'axE')) / 100 + (d.SOP * v(s, 'axU')) / 100 - (axOn ? d.AXO : 0)
@@ -174,7 +229,11 @@ export function value(s: AgmState, d: AgmData): AgmResult {
   V -= xfer
   if (axOn) V -= d.AXC
   V += (v(s, 'invX') * (v(s, 'roicX') / 100 - r)) / r
-  return { perShare: (V * 1e8) / sh, axOP, ROE, NI, r, V, sh, cr, pf, pfNpv, roeT: (NI + pf.dNI) / (B + pf.I) }
+  const bat = battery(s, d, r)
+  V += bat.dV
+  const rampV = rampUp(s, d, r)
+  V += rampV
+  return { perShare: (V * 1e8) / sh, axOP, ROE, NI, r, V, sh, cr, pf, pfNpv, roeT: (NI + pf.dNI) / (B + pf.I), bat, rampV }
 }
 
 /** ROE the current price implies: P/B = 1 + (ROE − r)/(r − g). */

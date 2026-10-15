@@ -28,17 +28,19 @@ export function tone(v: number): 'pos' | 'neg' | '' {
 
 export const AGM_PAGES = [
   { to: 'agm', label: '개요·설계', end: true },
-  { to: 'agm/tree', label: '가치 동인 트리' },
-  { to: 'agm/engine', label: '밸류업 엔진' },
-  { to: 'agm/compare', label: '공정 비교' },
-  { to: 'agm/risks', label: '리스크 대장' },
-  { to: 'agm/pledges', label: '공약 카드' },
+  { to: 'agm/tree', label: '가치 구조' },
+  { to: 'agm/battery', label: '2차전지 진단' },
+  { to: 'agm/process', label: '공정 AI 실행안' },
+  { to: 'agm/engine', label: '자본배분 시뮬레이션' },
+  { to: 'agm/compare', label: '시나리오 비교' },
+  { to: 'agm/risks', label: '리스크' },
+  { to: 'agm/plan', label: 'KPI·실행 계획' },
 ]
 
 export function AgmTabs() {
   const { workspace } = useShell()
   return (
-    <nav className="tabs" aria-label="주총 밸류업 화면">
+    <nav className="tabs" aria-label="밸류업 엔진 화면">
       {AGM_PAGES.map((p) => (
         <NavLink key={p.to} to={`/w/${workspace.id}/${p.to}`} end={p.end} className="tab">
           {p.label}
@@ -56,7 +58,7 @@ export function AgmPage({ title, desc, actions, children }: { title: string; des
       <div className="page">
         <PageHeader eyebrow={<span className="mono">{workspace.code}</span>} title={title} />
         <Empty
-          title="주총 밸류업 모듈은 고려아연 워크스페이스에 있습니다"
+          title="밸류업 엔진 데모는 고려아연 워크스페이스에 있습니다"
           actions={
             <Link to="/w/kz/agm" className="btn primary">
               고려아연에서 열기 <ArrowUpRight size={13} />
@@ -73,7 +75,7 @@ export function AgmPage({ title, desc, actions, children }: { title: string; des
         eyebrow={
           <>
             <span className="mono">{workspace.code}</span>
-            <span>주총 밸류업 · {agmPack.target}</span>
+            <span>밸류업 엔진 · 고려아연 데모 · 공개정보만</span>
             <Chip tone="warn" title={agmPack.note}>
               프로토타입 입력 · 원문 대조 전
             </Chip>

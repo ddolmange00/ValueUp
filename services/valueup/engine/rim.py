@@ -65,6 +65,45 @@ def portfolio(s: State, d: Data) -> dict[str, float]:
             "delay": max(1, d["PFY"] - 2026)}
 
 
+OZ_PER_TONNE = 32150.7466
+
+
+def battery(s: State, d: Data, r: float) -> dict[str, float]:
+    """2차전지 소재: improve, bring in a partner, or wind down. Value relative to losses running on."""
+    t = d["TAX"] / 100
+    if not d.get("BATCAP"):
+        return {"util0": 0, "util": 0, "margin": 0, "fixed": 0, "op0": 0, "opF": 0, "beUtil": 0, "vBase": 0, "v": 0, "dV": 0}
+    util0 = d["BATREV"] / d["BATCAP"]
+    m0 = d["BATM"] / 100
+    fixed = d["BATCAP"] * util0 * m0 - d["BATOP"]
+    util = util0 + _v(s, "batU") / 100
+    margin = m0 + _v(s, "batM") / 100
+    op_f = d["BATCAP"] * util * margin - fixed
+    econ = d["BATECON"] / 100
+    dly = max(0, d["BATY"] - 2026)
+    v_base = econ * d["BATOP"] * (1 - t) / r
+    if _v(s, "batExit") >= 1:
+        val = econ * (d["BATIC"] * _v(s, "batSalv") / 100 - d["BATCLOSE"])
+    else:
+        sell = _v(s, "batSell") / 100
+        keep = econ * (1 - sell) * (d["BATOP"] * (1 - t) / r + (op_f - d["BATOP"]) * (1 - t) / r / (1 + r) ** dly)
+        pb = s.get("batPB")
+        val = keep + econ * sell * d["BATIC"] * (1 if pb is None else pb)
+    return {"util0": util0, "util": util, "margin": margin, "fixed": fixed, "op0": d["BATOP"], "opF": op_f,
+            "beUtil": fixed / (d["BATCAP"] * margin), "vBase": v_base, "v": val, "dV": val - v_base}
+
+
+def ramp_up(s: State, d: Data, r: float) -> float:
+    """Shortening ramp-up: months x monthly design profit x utilization shortfall, after tax, at start-up."""
+    t = d["TAX"] / 100
+    gap = d.get("RUGAP", 0) / 100
+    onsan = _v(s, "ruOn") * d.get("RUON", 0) / 12 * gap * (1 - t) / (1 + r)
+    start = max(0, d["CY"] - 2026) + 1 + _v(s, "cdelay")
+    cru = (_v(s, "ruCru") * (d["CI"] * _v(s, "croic") / 100) / 12 * gap * (1 - t)
+           * (_v(s, "cshare") / 100) * (_v(s, "cprob") / 100) / (1 + r) ** start)
+    return onsan + cru
+
+
 def value(s: State, d: Data) -> dict[str, Any]:
     pf = portfolio(s, d)
     t = d["TAX"] / 100
@@ -79,6 +118,7 @@ def value(s: State, d: Data) -> dict[str, Any]:
     NI += d["LEAKX"] * (_v(s, "leak") / 100) * (1 - t)
     NI += _v(s, "wc") * (d["RATE"] / 100) * (1 - t)
     NI += d.get("PPIC", 0) * (_v(s, "pp") / 100) * (1 - t)
+    NI += d.get("AGCAP", 0) * _v(s, "axAg") / 100 * OZ_PER_TONNE * _v(s, "ag") * d["FX0"] / 1e8 * (1 - t)
     ax_on = _v(s, "axR") + _v(s, "axC") + _v(s, "axE") + _v(s, "axU") > 0
     ax_op = (d["MV"] * _v(s, "axR") / 100 + d["CONS"] * _v(s, "axC") / 100 + d["PWR"] * _v(s, "axE") / 100
              + d["SOP"] * _v(s, "axU") / 100 - (d["AXO"] if ax_on else 0))
@@ -109,7 +149,11 @@ def value(s: State, d: Data) -> dict[str, Any]:
     if ax_on:
         V -= d["AXC"]
     V += _v(s, "invX") * (_v(s, "roicX") / 100 - r) / r
-    return {"perShare": V * 1e8 / sh, "axOP": ax_op, "ROE": roe, "NI": NI, "r": r, "V": V, "sh": sh, "cr": cr,
+    bat = battery(s, d, r)
+    V += bat["dV"]
+    ramp_v = ramp_up(s, d, r)
+    V += ramp_v
+    return {"bat": bat, "rampV": ramp_v, "perShare": V * 1e8 / sh, "axOP": ax_op, "ROE": roe, "NI": NI, "r": r, "V": V, "sh": sh, "cr": cr,
             "pf": pf, "pfNpv": pf_npv, "roeT": (NI + pf["dNI"]) / (B + pf["I"])}
 
 
