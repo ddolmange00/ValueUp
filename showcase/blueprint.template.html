@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>밸류업 엔진 통합 설계서</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  color-scheme:dark;
+  --bg-0:#0a0f16;--bg-1:#0e1520;--surface:#121821;--surface-2:#18212c;--surface-3:#1f2a37;
+  --glass:rgba(22,30,40,.78);--line:rgba(148,170,196,.15);--line-2:rgba(148,170,196,.28);
+  --ink:#e8eef5;--ink-2:#bcc8d4;--ink-3:#8494a6;--ink-4:#5d6b7c;
+  --accent:#4fd1c0;--accent-soft:rgba(79,209,192,.12);
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--violet:#9085e9;--violet-soft:rgba(144,133,233,.14);
+  --amber:#e0a552;--amber-soft:rgba(224,165,82,.13);--blue-soft:rgba(57,135,229,.14);
+  --good:#0ca30c;--warn:#fab219;--crit:#d03b3b;--good-ink:#5fd35f;--crit-ink:#ef8b8b;
+  --ga:#3987e5;--gb:#199e70;--gc:#d95926;--gd:#7a8798;
+  --shadow:0 24px 50px -24px rgba(0,0,0,.65);
+  --sans:Pretendard,"Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --serif:"Noto Serif KR","Times New Roman",serif;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  color-scheme:light;--bg-0:#eef2f6;--bg-1:#f7f9fb;--surface:#fff;--surface-2:#f3f6f9;--surface-3:#e7ecf1;
+  --glass:rgba(255,255,255,.85);--line:rgba(30,50,75,.11);--line-2:rgba(30,50,75,.22);
+  --ink:#0f1a26;--ink-2:#34475a;--ink-3:#5e6e80;--ink-4:#8b98a7;--accent:#0f8a7c;--accent-soft:rgba(15,138,124,.09);
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--violet:#6250d6;--violet-soft:rgba(98,80,214,.08);--amber:#9a5b00;--amber-soft:rgba(154,91,0,.08);--blue-soft:rgba(42,120,214,.08);
+  --good-ink:#147a14;--crit-ink:#b23434;--shadow:0 20px 40px -24px rgba(20,40,70,.25)}}
+:root[data-theme="light"]{
+  color-scheme:light;--bg-0:#eef2f6;--bg-1:#f7f9fb;--surface:#fff;--surface-2:#f3f6f9;--surface-3:#e7ecf1;
+  --glass:rgba(255,255,255,.85);--line:rgba(30,50,75,.11);--line-2:rgba(30,50,75,.22);
+  --ink:#0f1a26;--ink-2:#34475a;--ink-3:#5e6e80;--ink-4:#8b98a7;--accent:#0f8a7c;--accent-soft:rgba(15,138,124,.09);
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--violet:#6250d6;--violet-soft:rgba(98,80,214,.08);--amber:#9a5b00;--amber-soft:rgba(154,91,0,.08);--blue-soft:rgba(42,120,214,.08);
+  --good-ink:#147a14;--crit-ink:#b23434;--shadow:0 20px 40px -24px rgba(20,40,70,.25)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.7;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1100px 600px at 85% -5%,rgba(57,135,229,.12),transparent 60%),radial-gradient(900px 600px at -10% 40%,rgba(79,209,192,.07),transparent 60%),linear-gradient(180deg,var(--bg-1),var(--bg-0));background-attachment:fixed}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+code,.mono{font-family:var(--mono);font-size:.88em;font-variant-numeric:tabular-nums}
+code{background:var(--surface-3);padding:1px 6px;border-radius:5px;color:var(--ink)}
+.muted{color:var(--ink-3)}.small{font-size:13px}.tiny{font-size:12px}
+.pos{color:var(--good-ink)}.neg{color:var(--crit-ink)}
+/* top bar */
+.bar{position:sticky;top:0;z-index:30;height:58px;display:flex;align-items:center;gap:14px;padding:0 22px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar .brand{font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.bar .brand small{display:block;font-weight:600;color:var(--ink-3);font-size:11px;letter-spacing:.05em}
+.bar .sp{flex:1}
+.prog{position:absolute;left:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--accent),var(--s1));width:0;transition:width .1s}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:650;padding:3px 10px;border-radius:99px;border:1px solid var(--line-2);color:var(--ink-2);background:var(--surface-2);white-space:nowrap}
+.chip.acc{border-color:rgba(79,209,192,.45);color:var(--accent);background:var(--accent-soft)}
+.chip.warn{border-color:rgba(250,178,25,.45);color:#e8b345;background:rgba(250,178,25,.08)}
+.iconbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);display:grid;place-items:center;cursor:pointer;color:inherit}
+.iconbtn:hover{border-color:var(--accent)}
+/* layout */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1440px;margin:0 auto}
+nav.toc{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;padding:22px 14px 40px 22px;border-right:1px solid var(--line)}
+.toc .h{font-size:10.5px;letter-spacing:.14em;color:var(--ink-4);font-weight:800;margin:4px 0 10px}
+.toc a{display:grid;grid-template-columns:28px 1fr;gap:4px;padding:6px 8px;border-radius:9px;color:var(--ink-2);font-size:13px;font-weight:600;line-height:1.35}
+.toc a span:first-child{font-family:var(--mono);font-size:11px;color:var(--ink-4);padding-top:1px}
+.toc a:hover{background:var(--surface-2);text-decoration:none}
+.toc a.on{background:var(--accent-soft);color:var(--ink)}
+.toc a.on span:first-child{color:var(--accent)}
+.toc a.sub{font-weight:500;font-size:12px;color:var(--ink-3);padding:3px 8px 3px 40px;display:block}
+.toc a.sub.on{background:none;color:var(--accent)}
+main{min-width:0;padding:0 40px 120px}
+#tocBtn{display:none}
+.bar .brand{white-space:nowrap}@media (max-width:440px){.bar .hs{display:none}}
+@media (max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}nav.toc{display:none;position:fixed;z-index:40;top:58px;left:0;right:0;height:auto;max-height:calc(100vh - 58px);background:var(--bg-1);border-right:0;border-bottom:1px solid var(--line-2);box-shadow:0 18px 40px rgba(0,0,0,.35)}nav.toc.open{display:block}#tocBtn{display:grid}main{padding:0 16px 80px}}
+@media (max-width:720px){.bar{padding:0 12px;gap:8px}.bar .chip.acc,.bar .chip.warn,.bar .brand small{display:none}.meta .chip{white-space:normal}}
+/* hero */
+.hero{padding:56px 0 30px;border-bottom:1px solid var(--line);position:relative}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;color:var(--accent);font-weight:800;text-transform:uppercase}
+h1{font-size:40px;line-height:1.18;letter-spacing:-.03em;margin:10px 0 12px;font-weight:850}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--s1));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:16.5px;color:var(--ink-2);max-width:80ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:28px}
+.kpi{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:26px;font-weight:850;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi span{font-size:12px;color:var(--ink-3)}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:28px}}
+/* sections */
+section.sec{padding:64px 0 8px;border-bottom:1px solid var(--line)}
+.sec-h{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;margin-bottom:22px}
+.sec-n{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--accent);border:1px solid rgba(79,209,192,.4);border-radius:10px;padding:6px 10px;background:var(--accent-soft)}
+h2{font-size:27px;letter-spacing:-.02em;margin:0 0 6px;line-height:1.25}
+h3{font-size:18px;margin:34px 0 10px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
+h3 .n{font-family:var(--mono);font-size:12px;color:var(--ink-4);font-weight:700}
+h4{font-size:14.5px;margin:18px 0 6px}
+p{margin:0 0 10px}
+.sec-h p{color:var(--ink-2);max-width:82ch;margin:0}
+ul.l{margin:6px 0 10px;padding-left:20px}ul.l li{margin:3px 0}
+ol.l{margin:6px 0 10px;padding-left:22px}ol.l li{margin:4px 0}
+/* cards & grids */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);position:relative;transition:transform .45s cubic-bezier(.16,1,.3,1),border-color .25s}
+.card:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.card h4{margin-top:0}
+.card .tag{font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--ink-4)}
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0;color:var(--ink-2);font-size:14px}
+.callout.warn{border-color:var(--warn);background:rgba(250,178,25,.07)}
+.callout.vio{border-color:var(--violet);background:var(--violet-soft)}
+.callout b{color:var(--ink)}
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:10px 0 14px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+.tw table{min-width:820px}
+th{text-align:left;font-size:11.5px;color:var(--ink-3);font-weight:700;padding:9px 12px;border-bottom:1px solid var(--line-2);background:var(--surface-2);position:sticky;top:0;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:hover{background:var(--surface-2)}
+td.n{font-family:var(--mono);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td .sub{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
+tr.grp td{background:var(--surface-3);font-weight:800;font-size:12px;letter-spacing:.04em;color:var(--ink-2)}
+.g{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:5px;font-size:10.5px;font-weight:800;font-family:var(--mono);color:#fff}
+.g.A{background:var(--ga)}.g.B{background:var(--gb)}.g.C{background:var(--gc)}.g.D{background:var(--gd)}
+.yes{color:var(--good-ink);font-weight:800}.no{color:var(--ink-4)}.part{color:#e0a83a;font-weight:800}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.6px solid currentColor;vertical-align:-1px;margin-right:4px;box-sizing:border-box}.dot.f{background:currentColor}.dot.h{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.nw{white-space:nowrap}td.gr{white-space:nowrap}
+.st{display:inline-block;white-space:nowrap;font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px}
+.st.done{background:rgba(12,163,12,.15);color:var(--good-ink)}.st.wip{background:var(--accent-soft);color:var(--accent)}.st.plan{background:var(--surface-3);color:var(--ink-3)}.st.design{background:var(--amber-soft);color:var(--amber)}
+/* equations */
+.eq{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--s1);border-radius:0 12px 12px 0;padding:14px 18px;margin:10px 0;overflow-x:auto}
+.eq .f{font-family:var(--serif);font-size:16.5px;line-height:2;white-space:nowrap;color:var(--ink)}
+.eq .f var{font-style:italic}
+.eq .f sub,.eq .f sup{font-size:.68em}
+.eq .lbl{font-family:var(--sans);font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--s1);display:block;margin-bottom:2px}
+.eq .note{font-family:var(--sans);font-size:12.5px;color:var(--ink-3);white-space:normal;margin-top:4px}
+.eq .code{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 4px}
+.frac>span:last-child{padding:0 4px}
+.big{font-size:1.4em;vertical-align:-3px}
+pre.code{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.6;color:var(--ink-2);margin:10px 0}
+pre.code .k{color:var(--accent)}pre.code .c{color:var(--ink-4)}pre.code .s{color:#e0a552}
+/* diagrams */
+.dia{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;overflow-x:auto;margin:12px 0}
+.dia svg{display:block;width:100%;height:auto;min-width:880px}
+.g2 .tw table{min-width:500px}
+.dia svg text{font-family:var(--sans);fill:var(--ink)}
+.bx rect{stroke-width:1}
+.bx .t{font-size:12.5px;font-weight:750}
+.bx .s{font-size:11px;fill:var(--ink-3)}
+.lane{font-size:11px;font-weight:800;letter-spacing:.1em;fill:var(--ink-3)}
+.fl{fill:none;stroke-width:1.6;stroke-dasharray:4 7;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink-3);margin:8px 2px 0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+.rv.in{opacity:1;transform:none}
+/* timeline */
+.road{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;position:relative;margin:18px 0}
+.road::before{content:"";position:absolute;left:0;right:0;top:15px;height:2px;background:linear-gradient(90deg,var(--good),var(--accent),var(--s1),var(--line-2))}
+.road .m{position:relative;padding:34px 10px 0 0}
+.road .m::before{content:"";position:absolute;top:8px;left:0;width:16px;height:16px;border-radius:50%;background:var(--surface);border:3px solid var(--line-2)}
+.road .m.done::before{border-color:var(--good);background:var(--good)}
+.road .m.wip::before{border-color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
+.road .m b{display:block;font-size:13px}
+.road .m .w{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.road .m p{font-size:12px;color:var(--ink-3);margin:4px 0 0}
+@media (max-width:900px){.road{grid-template-columns:minmax(0,1fr)}.road::before{display:none}}
+/* bars (gpu) */
+.mem{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--surface-3);margin:6px 0}
+.mem div{height:100%;transition:width 1.2s cubic-bezier(.16,1,.3,1)}
+.memlg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ink-3)}
+.memlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.hours{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin:8px 0 2px}
+.hours div{height:26px;border-radius:3px}
+.hx{display:grid;grid-template-columns:repeat(24,1fr);font-size:10px;color:var(--ink-4);font-family:var(--mono)}
+.seg{display:inline-flex;padding:3px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line)}
+.seg button{all:unset;cursor:pointer;padding:5px 12px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--ink-3)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.seg button:focus-visible{outline:2px solid var(--accent)}
+footer{padding:40px 0;color:var(--ink-4);font-size:12px}
+@media print{.bar,nav.toc{display:none}.layout{display:block}.rv{opacity:1;transform:none}body{background:#fff;color:#000}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+@media (max-width:720px){.eq .f{white-space:normal;font-size:15px}.eq .f .frac{white-space:nowrap}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2 L26.3 8.5 V21.5 L15 28 L3.7 21.5 V8.5 Z" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="15" cy="15" r="4" fill="var(--accent)"/></svg><div>VALUE-UP ENGINE<small>통합 설계서 · 기획부터 완성본까지</small></div></div>
+  <span class="chip acc">v1.0 · 2026-10-15</span>
+  <span class="chip warn">예시 데이터 · 원문 대조 전</span>
+  <span class="sp"></span>
+  <a class="chip" href="index.html"><span class="hs">서비스 화면 </span>시안 →</a>
+  <button class="iconbtn" id="tocBtn" aria-label="목차 열기" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <button class="iconbtn" id="theme" aria-label="밝기 테마 전환"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <div class="prog" id="prog"></div>
+</div>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="목차"><div class="h">CONTENTS</div></nav>
+<main>
+
+<header class="hero">
+  <div class="eyebrow">Manufacturing Portfolio Value-Up Engine</div>
+  <h1>운영으로 기업가치를 얼마나 올릴 수 있는가를<br><em>공개 데이터와 계산식으로 증명하는 엔진</em></h1>
+  <p class="lede">이 문서 한 장에 기획(왜·누구에게·무엇을), 설계(아키텍처·데이터 계약), 공개 데이터의 종류와 수집 경로, 주식 데스크(stockbot-v3)와의 관계, 엔진의 지표·수식·알고리즘, LLM 배치와 튜닝 로직, 검증 체계, 구현 현황을 모두 담았습니다. 표의 입력값·레버·위험과 계산 예시는 실제 엔진이 쓰는 기업 팩(<code>contracts/kz-agm-pack.json</code>)에서 바로 생성됩니다.</p>
+  <div class="meta"><span class="chip">첫 시연: 고려아연 (공개정보만)</span><span class="chip">첫 영업 대상: MBK파트너스</span><span class="chip">GPU: A100 80GB 1장 (할당 크기 확인 중)</span><span class="chip">stockbot-v3: 읽기 전용</span></div>
+  <div class="kpis" id="kpis"></div>
+</header>
+
+<!-- ══════════ 1 기획 ══════════ -->
+<section class="sec" id="plan" data-toc="기획서">
+  <div class="sec-h rv"><span class="sec-n">01</span><div><h2>기획서</h2><p>전종식 교수 팀이 PEF와 상장 제조사를 위해 만드는 범용 상품입니다. 고려아연은 공개정보만 쓰는 시연 사례이고, 데모를 통해 첫 고객(MBK파트너스)에게 엔진의 분석력과 실행력을 보여주는 것이 1차 목표입니다. 원문: <code>docs/business-plan-v1.md</code>.</p></div></div>
+
+  <h3 id="plan-why" data-sub="왜 지금"><span class="n">1.1</span>왜 지금: 분쟁 구도와 빈자리</h3>
+  <div class="grid g2">
+    <div class="tw rv" style="margin:0"><table><tbody>
+      <tr><td style="width:150px"><b>지분</b></td><td>MBK·영풍 40% 이상</td></tr>
+      <tr><td><b>이사회 (19명)</b></td><td>최윤범 회장 측 12명, MBK·영풍 측 7명</td></tr>
+      <tr><td><b>다음 분수령</b></td><td>2027년 주총, 이사 13명 선임 → 일반주주 설득전</td></tr>
+      <tr><td><b>회사 측 논리</b></td><td>실적: 2026년 1분기 연결 매출 6조 720억원, 영업이익 7,461억원(분기 최대)</td></tr>
+      <tr><td><b>MBK·영풍 측 논리</b></td><td>재무·거버넌스: 별도 차입금 3,876억(2023말) → 3조 9,966억(2024말, 주장), 투자 손실·인수 문제 제기</td></tr>
+      <tr><td><b>MBK의 약점</b></td><td>운영 역량에 대한 시장 신뢰</td></tr>
+    </tbody></table></div>
+    <div class="grid" style="align-content:start">
+      <div class="callout rv"><b>빈자리.</b> 실적이 좋은 회사를 상대로 "재무가 나빠졌다"는 주장만으로는 일반주주가 움직이지 않습니다. 필요한 것은 <b>"우리가 맡으면 어느 사업에서 무엇을 얼마나 더 낫게 만들 수 있는가"를 공개 숫자로 보여주는 운영 계획</b>입니다.</div>
+      <div class="callout warn rv"><b>정직하게 볼 지점.</b> 본업(아연·연 제련, 귀금속, 전략광물)은 성과가 좋습니다. 개선 여지가 실제로 있는 곳(부진한 신사업, 자본 효율, 공정 원가의 좁은 영역)에 집중해야 신뢰를 얻고, 근거 없이 본업 개선 폭을 부풀리면 오히려 신뢰를 깎습니다.</div>
+    </div>
+  </div>
+
+  <h3 id="plan-value" data-sub="고객·모듈"><span class="n">1.2</span>고객, 가치 제안, 5개 모듈</h3>
+  <div class="tw rv"><table><thead><tr><th>고객</th><th>고민</th><th>엔진이 주는 것</th></tr></thead><tbody>
+    <tr><td><b>PEF</b> (MBK 등)</td><td>운영 역량에 대한 시장 불신, 주주·LP 설득</td><td>공개정보 기반 운영 개선 계획, 실행 후 KPI 증빙</td></tr>
+    <tr><td><b>상장 제조사</b></td><td>밸류업 공시, 행동주의·분쟁 대응</td><td>자사 가치 동인 진단, 주주 공개용 KPI 설계</td></tr>
+    <tr><td><b>LP·의결권 자문사</b></td><td>운용사 제안의 실현 가능성 판단</td><td>개선 시나리오의 근거와 민감도</td></tr>
+  </tbody></table></div>
+  <div class="tw rv"><table><thead><tr><th>모듈</th><th>단계</th><th>입력</th><th>산출물</th><th>엔진 구성요소</th><th>상태</th></tr></thead><tbody>
+    <tr><td><b>① 외부 진단</b></td><td>인수 전</td><td>사업보고서, 분기 실적, IR, 원자재 가격, 환율</td><td>가치 동인 트리, 가격 민감도</td><td>팩트 저장소, 가치 엔진, 동인 트리</td><td><span class="st done">구현</span></td></tr>
+    <tr><td><b>② 운영 개선 시나리오</b></td><td>인수 전</td><td>①의 결과, 업계 벤치마크, 공정 AI 사례</td><td>개선 항목별 효과 범위(보수·기준·낙관)</td><td>운영 개선 엔진(2차전지·램프업·회수율), 피어 벤치마크</td><td><span class="st wip">일부 구현</span></td></tr>
+    <tr><td><b>③ 자본배분 시뮬레이션</b></td><td>인수 전</td><td>재무제표, 투자 계획, 배당·자사주 정책</td><td>배당·차입 감축·투자 조합별 주주가치</td><td>잔여이익모형, 순차 분해, 위험 연산, 몬테카를로</td><td><span class="st done">구현</span></td></tr>
+    <tr><td><b>④ KPI 대시보드</b></td><td>인수 후</td><td>공장·자회사 운영 데이터</td><td>주주 공개용 분기 KPI, 이사회 보고</td><td>KPI 정의(실행 계획 카드)</td><td><span class="st plan">설계</span></td></tr>
+    <tr><td><b>⑤ 실행 계획·모니터링</b></td><td>인수 후</td><td>공정 데이터, 설비 데이터</td><td>100일 계획, 공장별 AI 파일럿, 3년 확산</td><td>공정 AI 모델(회수율·전류효율·예지보전)</td><td><span class="st plan">설계</span></td></tr>
+  </tbody></table></div>
+
+  <h3 id="plan-diff" data-sub="차별점·사업 모델"><span class="n">1.3</span>차별점과 사업 모델</h3>
+  <div class="grid g3">
+    <div class="card rv"><div class="tag">DIFFERENTIATOR</div><h4>실행까지</h4><p class="small muted">전략 컨설팅은 보고서에서 끝나지만, 첨단소재밸류업AX팀은 세아창원특수강에서 공정 AI 4건(권취 품질, 산세 최적화, 열간 압출력, 제강 개재물 저감)을 직접 수행했습니다.</p></div>
+    <div class="card rv"><div class="tag">DOMAIN</div><h4>금속 공정 이해</h4><p class="small muted">철강과 비철 제련은 원료 투입 → 열·화학 공정 → 정제 → 회수 구조가 같습니다. 회수율, 에너지 원단위, 가동률 최적화 방법론이 그대로 이어집니다.</p></div>
+    <div class="card rv"><div class="tag">PRODUCT</div><h4>범용 엔진</h4><p class="small muted">엔진 코어와 기업 데이터(기업 팩)를 분리해 다른 비철·소재·화학 기업에 팩만 바꿔 적용합니다. 분쟁 결과와 관계없이 상품과 고객 관계가 남습니다.</p></div>
+  </div>
+  <div class="tw rv"><table><thead><tr><th>트랙</th><th>내용</th><th>과금 (가설)</th></tr></thead><tbody>
+    <tr><td><b>A · 범용 상품</b></td><td>제조 포트폴리오를 가진 국내 PEF, 밸류업 공시·행동주의 대응이 필요한 상장 제조사</td><td>진단 ①~③ 고정 수수료 → 실행 ④~⑤ 단계별 + 성과 연동 → 운영(KPI·재학습) 연간 구독</td></tr>
+    <tr><td><b>B · 고려아연 데모</b></td><td>공개정보만으로 ①~③ 데모 리포트(본문 20~25쪽). 특정 편의 공개 캠페인 자료로 쓰이지 않도록 계약에 사용 범위 명시</td><td>시연용 (영업 도구)</td></tr>
+  </tbody></table></div>
+
+  <h3 id="plan-report" data-sub="데모 리포트"><span class="n">1.4</span>데모 리포트 구성</h3>
+  <div class="tw rv"><table><thead><tr><th>장</th><th>내용</th><th class="n">비중</th><th>대응 화면 (서비스 시안)</th></tr></thead><tbody>
+    <tr><td class="mono">0</td><td><b>요약</b> · 핵심 결론 3가지, 숫자 포함, 1쪽</td><td class="n">5%</td><td>—</td></tr>
+    <tr><td class="mono">1</td><td><b>분석 원칙</b> · 공개정보만, 출처·기준 시점, 회사 발표와 주주 측 주장 구분, 범위 추정</td><td class="n">5%</td><td>본 설계서 §2</td></tr>
+    <tr><td class="mono">2</td><td><b>고려아연 가치 구조</b> · 동인 트리, 사업별 기여, 잘하는 부분 인정</td><td class="n">10%</td><td><a href="index.html#overview">01 개요</a> · <a href="index.html#tree">02 가치 구조</a></td></tr>
+    <tr><td class="mono">3</td><td><b>2차전지 소재 수익성 진단 (본론)</b> · 목표 대비 실적, 자회사별 진단, 손익분기, 원인 가설, 선택지 비교</td><td class="n">45%</td><td><a href="index.html#battery">03 2차전지 진단</a></td></tr>
+    <tr><td class="mono">4</td><td><b>공정 AI 실행안 (차별점)</b> · 출발점 인정, 램프업, 부산물 회수율, 세아 실적 대응, 100일 계획</td><td class="n">30%</td><td><a href="index.html#process">04 공정 AI</a></td></tr>
+    <tr><td class="mono">5</td><td><b>엔진 소개와 다음 단계</b> · 5개 모듈, 자본배분은 2단계 제안</td><td class="n">5%</td><td><a href="index.html#sim">05 시뮬레이션</a></td></tr>
+  </tbody></table></div>
+
+  <h3 id="plan-risk" data-sub="위험·일정"><span class="n">1.5</span>사업 위험과 일정</h3>
+  <div class="tw rv"><table><thead><tr><th>위험</th><th>내용</th><th>대응</th></tr></thead><tbody>
+    <tr><td><b>미공개정보 이용</b></td><td>MBK 측 이사를 통한 내부 자료 활용 시 자본시장법 문제</td><td>인수 전 모듈은 공개정보만, 출처 원칙 계약 명시, 정보 차단 서면 합의, 착수 전 법률 검토</td></tr>
+    <tr><td><b>잠재 고객 상실</b></td><td>고려아연 자체가 공정 AI 최적 고객</td><td>범용 상품 포지셔닝, 데모 사용 범위 제한, 공개 캠페인 참여 배제</td></tr>
+    <tr><td><b>거래 상대방</b></td><td>상대방의 규제·평판 이슈</td><td>착수금 비중 확대, 단계별 대금</td></tr>
+    <tr><td><b>결과 의존</b></td><td>2027년 주총 결과에 따라 실행 매출 소멸 가능</td><td>진단 단계만으로 수익이 나는 가격 구조, 고객 분산</td></tr>
+    <tr><td><b>과장</b></td><td>본업 개선 폭을 부풀리면 엔진 신뢰 훼손</td><td>범위 추정, 가정 공개, 개선 여지가 실제로 있는 영역 집중</td></tr>
+  </tbody></table></div>
+  <div class="road rv" id="roadTop"></div>
+</section>
+
+<!-- ══════════ 2 원칙 ══════════ -->
+<section class="sec" id="principles" data-toc="설계 원칙">
+  <div class="sec-h rv"><span class="sec-n">02</span><div><h2>설계 원칙</h2><p>모든 계층에 공통으로 적용하는 규칙입니다. 교수님 리뷰(가치 동인 트리 초안)와 기획서 v1을 함께 반영했습니다.</p></div></div>
+  <div class="grid g2" id="principleCards"></div>
+  <h3 id="prin-fb" data-sub="교수님 리뷰 반영"><span class="n">2.1</span>교수님 리뷰 → 설계 규칙</h3>
+  <div class="tw rv"><table><thead><tr><th style="width:36%">리뷰 의견</th><th>설계 규칙</th><th>반영 위치</th></tr></thead><tbody id="fbRows"></tbody></table></div>
+</section>
+
+<!-- ══════════ 3 아키텍처 ══════════ -->
+<section class="sec" id="arch" data-toc="아키텍처">
+  <div class="sec-h rv"><span class="sec-n">03</span><div><h2>시스템 아키텍처</h2><p>7개 계층(L0~L6)으로 나뉩니다. 데이터는 아래에서 위로 흐르고, 각 계층은 바로 아래 계층의 계약(스키마)만 압니다. stockbot-v3는 L1의 한 원천으로만 붙으며 한 방향으로 읽힙니다.</p></div></div>
+  <h3 id="arch-layers" data-sub="계층도"><span class="n">3.1</span>계층도</h3>
+  <div class="dia rv"><svg id="layerSvg" viewBox="0 0 1120 720" role="img" aria-label="L0부터 L6까지의 시스템 계층도"></svg>
+    <div class="legend"><span><i style="background:var(--surface-3)"></i>외부</span><span><i style="background:var(--amber-soft);border:1px solid var(--amber)"></i>stockbot-v3 (읽기만)</span><span><i style="background:var(--accent-soft);border:1px solid var(--accent)"></i>ValueUp 데이터</span><span><i style="background:var(--blue-soft);border:1px solid var(--s1)"></i>엔진</span><span><i style="background:var(--violet-soft);border:1px solid var(--violet)"></i>LLM (A100)</span></div></div>
+  <div class="tw rv"><table><thead><tr><th>계층</th><th>책임</th><th>구현</th><th>계약 (출력)</th></tr></thead><tbody>
+    <tr><td><b>L0 원천</b></td><td>공시·시장·원자재·피어·규제·당사자 문서</td><td>외부</td><td>원문 (API 응답, PDF, HTML)</td></tr>
+    <tr><td><b>L1 수집</b></td><td>호출·인증·속도 제한·캐시, 원문 보존</td><td>stockbot 프로바이더(읽기 전용) + ValueUp 수집기</td><td>원문 + 수집 메타 (URL, 시각, 해시)</td></tr>
+    <tr><td><b>L2 정규화</b></td><td>파싱·정제·분류·등급·청크, 팩트 추출, 주장 등록</td><td><code>services/valueup/pipeline</code>, <code>adapters/stockbot.py</code></td><td><code>DocumentRecord</code>, <code>Chunk</code>, <code>FactRow</code>, <code>Claim</code>, 기업 팩</td></tr>
+    <tr><td><b>L3 엔진</b></td><td>가치·운영 개선·피어·백테스트·시뮬레이션</td><td><code>engine/rim.ts</code> ↔ <code>engine/rim.py</code>, <code>simulate.py</code>, <code>valuation.py</code></td><td>실행 결과 <code>RUN-…</code> (값·분해·분포)</td></tr>
+    <tr><td><b>L4 LLM</b></td><td>문서 추출, 검색(RAG), 분석 어시스턴트, 리포트 작성</td><td>vLLM + 임베딩·리랭커 (A100)</td><td>초안 문장 + 근거 ID + 툴 호출 로그</td></tr>
+    <tr><td><b>L5 검증·감사</b></td><td>문장 수치 대조, 귀속, 평가 게이트, 해시 체인</td><td><code>verifier/numeric.py</code>, 감사 로그</td><td>PASS/차단 판정, 감사 기록</td></tr>
+    <tr><td><b>L6 표면</b></td><td>서비스 화면, 분석 작업대, 리포트, KPI 대시보드</td><td><code>showcase/index.html</code>, <code>apps/studio</code></td><td>화면·리포트·내보내기 JSON</td></tr>
+  </tbody></table></div>
+
+  <h3 id="arch-deploy" data-sub="배포 구성"><span class="n">3.2</span>배포 구성</h3>
+  <div class="dia rv"><svg id="deploySvg" viewBox="0 0 1120 360" role="img" aria-label="배포 구성: 데스크 PC, 24시간 서버, A100 서버, 노트북"></svg></div>
+  <div class="tw rv"><table><thead><tr><th>노드</th><th>구성요소</th><th>기술</th><th>비고</th></tr></thead><tbody>
+    <tr><td><b>데스크 PC</b> (운영자)</td><td>stockbot-v3 데스크·수집기·캐시, 데스크 LLM</td><td>Python 3.11, FastAPI(127.0.0.1:9101), Ollama 14B</td><td>지금처럼 운영. ValueUp은 캐시·프로바이더를 읽기만</td></tr>
+    <tr><td><b>24h 서버</b></td><td>오케스트레이터, 팩트 저장소, 벡터 인덱스, 수집 스케줄러, 엔진 워커, 객체 저장소, 감사 로그</td><td>FastAPI, PostgreSQL + pgvector, 객체 저장소(암호화), cron</td><td>워크스페이스별 스키마 분리</td></tr>
+    <tr><td><b>GPU 서버</b> (교수님 회사 지급)</td><td>LLM 서빙, 임베딩·리랭커, 야간 배치, 주말 튜닝</td><td>vLLM(OpenAI 호환 API), A100 80GB 중 고정 할당</td><td>할당 GB·접속 방법 확인 중 (§9.9)</td></tr>
+    <tr><td><b>노트북</b></td><td>분석 작업대, 서비스 화면</td><td>브라우저 (단일 HTML도 가능)</td><td>VPN(WireGuard 등) 경유</td></tr>
+  </tbody></table></div>
+
+  <h3 id="arch-contract" data-sub="데이터 계약"><span class="n">3.3</span>데이터 계약</h3>
+  <div class="grid g2">
+<pre class="code rv"><span class="c"># L2 팩트 한 줄 (FactRow) — 엔진 입력의 단위</span>
+{
+  <span class="k">"entity"</span>:  <span class="s">"010130"</span>,             <span class="c"># 종목/법인</span>
+  <span class="k">"item"</span>:    <span class="s">"controlling_equity"</span>,
+  <span class="k">"period"</span>:  <span class="s">"2026H1"</span>,  <span class="k">"basis"</span>: <span class="s">"CFS"</span>,  <span class="c"># 연결/별도</span>
+  <span class="k">"value"</span>:   11500000000000,  <span class="k">"unit"</span>: <span class="s">"KRW"</span>,
+  <span class="k">"grade"</span>:   <span class="s">"A"</span>,                 <span class="c"># A~D, SYN</span>
+  <span class="k">"source"</span>:  <span class="s">"DART:20260814000123"</span>, <span class="c"># 접수번호/URL</span>
+  <span class="k">"asof"</span>:    <span class="s">"2026-08-14"</span>,        <span class="c"># 공시 접수일 = 시점</span>
+  <span class="k">"method"</span>:  <span class="s">"balance|TTM"</span>,
+  <span class="k">"retrieved_at"</span>: <span class="s">"2026-10-15T06:00Z"</span>, <span class="k">"sha256"</span>: <span class="s">"…"</span>
+}</pre>
+<pre class="code rv"><span class="c"># 기업 팩 (contracts/*-agm-pack.json) — 엔진이 읽는 유일한 기업 데이터</span>
+{
+  <span class="k">"version"</span>: <span class="s">"kz-agm-0.2.0"</span>,
+  <span class="k">"data"</span>:    [{<span class="k">"id"</span>:<span class="s">"B0"</span>, <span class="k">"v"</span>:113430, <span class="k">"grade"</span>:<span class="s">"B"</span>, <span class="k">"source"</span>:<span class="s">"…"</span>}],
+  <span class="k">"levers"</span>:  [{<span class="k">"id"</span>:<span class="s">"batU"</span>, <span class="k">"min"</span>:0, <span class="k">"max"</span>:40, <span class="k">"def"</span>:0, <span class="k">"unit"</span>:<span class="s">"%p"</span>}],
+  <span class="k">"presets"</span>, <span class="k">"plans"</span>, <span class="k">"planKeys"</span>,
+  <span class="k">"steps"</span>:   [{<span class="k">"k"</span>:<span class="s">"batU"</span>, <span class="k">"with"</span>:[…]}],  <span class="c"># 브리지 순서</span>
+  <span class="k">"risks"</span>:   [{<span class="k">"ops"</span>:[{<span class="k">"op"</span>:<span class="s">"add"</span>,<span class="k">"k"</span>:<span class="s">"cover"</span>,<span class="k">"v"</span>:20}], <span class="k">"mitOps"</span>:[…]}]
+}
+<span class="c"># 문서 계약: DocumentRecord · Chunk · Claim · StageResult
+# (services/valueup/contracts.py)</span></pre>
+  </div>
+</section>
+
+<!-- ══════════ 4 데이터 카탈로그 ══════════ -->
+<section class="sec" id="data" data-toc="공개 데이터">
+  <div class="sec-h rv"><span class="sec-n">04</span><div><h2>필요한 공개 데이터와 수집 경로</h2><p>모든 데이터는 공개 원천에서 옵니다. 표의 <b>stockbot</b> 열은 주식 데스크가 이미 수집하고 있어 읽기만 하면 되는지(<span class="yes"><i class="dot f"></i></span>), 수집기는 있으나 ValueUp에서 추가 처리가 필요한지(<span class="part"><i class="dot h"></i></span>), ValueUp이 직접 모아야 하는지(<span class="no"><i class="dot"></i></span>)를 뜻합니다. API 엔드포인트명은 구현 시 각 기관 개발 가이드로 재확인합니다.</p></div></div>
+  <div class="seg rv" id="dataFilter" style="margin-bottom:6px"></div>
+  <div class="tw rv"><table id="dataTable"><thead><tr><th>데이터</th><th>구체 항목</th><th>원천 · 수집 경로</th><th>주기</th><th>등급</th><th>stockbot</th><th>엔진 사용처</th></tr></thead><tbody></tbody></table></div>
+  <div class="grid g4" id="dataStats"></div>
+</section>
+
+<!-- ══════════ 5 수집 · 파이프라인 ══════════ -->
+<section class="sec" id="pipeline" data-toc="수집·파이프라인">
+  <div class="sec-h rv"><span class="sec-n">05</span><div><h2>수집 경로와 처리 파이프라인</h2><p>수집은 세 경로로 들어와 하나의 파이프라인을 거칩니다. 핵심 규칙은 <b>시점(point-in-time)</b>입니다. 분석 시점 <var>t</var>에는 공시 접수일이 <var>t</var> 이전인 값만 씁니다.</p></div></div>
+  <h3 id="pipe-routes" data-sub="세 가지 수집 경로"><span class="n">5.1</span>세 가지 수집 경로</h3>
+  <div class="grid g3">
+    <div class="card rv"><div class="tag">ROUTE 1 · READ-ONLY</div><h4>stockbot 경유</h4><p class="small">KIS, OpenDART, KRX, SEC, 한국은행, 관세청. stockbot의 순수 파서·프로바이더를 <code>get_json</code> 주입 방식으로 import하거나, stockbot 캐시(JSON·SQLite)를 읽기 전용으로 엽니다.</p><p class="tiny muted"><code>services/valueup/adapters/stockbot.py</code> · 키는 stockbot env에 그대로</p></div>
+    <div class="card rv"><div class="tag">ROUTE 2 · OWN COLLECTORS</div><h4>ValueUp 자체 수집기</h4><p class="small">해외 피어(EDINET, 연차보고서 PDF), 원자재(World Bank·IMF 월간), 회사 IR·지속가능경영보고서, 금감원·공정위 보도자료. 이용약관과 robots 규칙을 지키고 원문을 해시로 보존합니다.</p><p class="tiny muted">24h 서버 스케줄러</p></div>
+    <div class="card rv"><div class="tag">ROUTE 3 · UPLOAD</div><h4>수동 업로드</h4><p class="small">당사자 자료(주총 의안 분석, 회사 설명자료), 증권사 리포트, 의결권 자문사 요약. 저작권·재배포 고지를 자동 탐지해 학습 제외 목록에 올립니다.</p><p class="tiny muted"><code>data/raw/</code> (저장소 제외)</p></div>
+  </div>
+  <h3 id="pipe-steps" data-sub="문서 파이프라인 14단계"><span class="n">5.2</span>문서 파이프라인 14단계 <span class="muted small">pipeline-0.3.0</span></h3>
+  <div class="tw rv"><table><thead><tr><th>#</th><th>단계</th><th>구현</th><th>입력 → 출력</th><th>실패 정책</th><th>상태</th></tr></thead><tbody id="pipeRows"></tbody></table></div>
+  <h3 id="pipe-pit" data-sub="시점·TTM·단위 규칙"><span class="n">5.3</span>팩트 추출 규칙: 시점, TTM, 단위</h3>
+  <div class="eq rv"><span class="lbl">POINT-IN-TIME</span><div class="f">사용 가능(<var>x</var>, <var>t</var>) ⇔ asof(<var>x</var>) ≤ <var>t</var> &nbsp;&nbsp;·&nbsp;&nbsp; asof = 공시 접수일(rcept_dt), 잔액 항목은 보고서 기준일과 함께 기록</div><div class="note">백테스트·이벤트 스터디·나우캐스트 모두 이 규칙을 지킵니다. 정정공시는 원공시를 덮어쓰지 않고 새 asof로 추가합니다.</div></div>
+  <div class="eq rv"><span class="lbl">TTM (TRAILING TWELVE MONTHS)</span><div class="f">TTM<sub>t</sub> = 당기 누적<sub>t</sub> + 직전 사업연도 − 전년 동기 누적<sub>t−1</sub> &nbsp;&nbsp;(셋 중 하나라도 없으면 <b>결측</b>, 추정하지 않음)</div><div class="note">사업보고서(11011)면 연간값 그대로. 지배주주 순이익이 없으면 순이익 − 비지배지분 귀속, 비지배 계정 자체가 없으면 순이익 전체(경로를 기록). 같은 표준계정이 서로 다른 값으로 두 번 나오면 임의 선택하지 않고 실패.</div></div>
+  <div class="eq rv"><span class="lbl">UNITS</span><div class="f">팩 금액 = KRW ÷ 10<sup>8</sup> (억원) &nbsp;·&nbsp; 주식 수 = 주 ÷ 10<sup>4</sup> (만주) &nbsp;·&nbsp; 비율 = % &nbsp;·&nbsp; 은 1톤 = 32,150.7466 트로이온스</div></div>
+  <h3 id="pipe-grade" data-sub="증거 등급"><span class="n">5.4</span>증거 등급과 라우팅</h3>
+  <div class="tw rv"><table><thead><tr><th>조건</th><th>등급</th><th>라우팅</th><th>리포트에서</th></tr></thead><tbody>
+    <tr><td>규제기관 발행, 공시 원문</td><td><span class="g A">A</span></td><td>facts-store, claims-register</td><td>사실로 서술</td></tr>
+    <tr><td>언론 보도, 회사 IR(감사 전 수치 가능)</td><td><span class="g B">B</span></td><td>facts-store(IR), claims-register, context</td><td>출처 표기, 원문 대조 후 A 승격</td></tr>
+    <tr><td>분쟁 당사자·옹호 단체·투자 리서치·발행 주체 미표기, 공매도 포지션 고지</td><td><span class="g C">C</span></td><td>claims-register만</td><td>"…에 따르면", "…라고 주장한다"로만 (검증기가 강제)</td></tr>
+    <tr><td>팀 가정</td><td><span class="g D">D</span></td><td>가정 표</td><td>범위로 표시, 민감도 동반</td></tr>
+    <tr><td>AI 학습 금지 고지</td><td>유지</td><td>+ exclude-from-training</td><td>—</td></tr>
+  </tbody></table></div>
+  <h3 id="pipe-sched" data-sub="갱신 주기"><span class="n">5.5</span>갱신 주기와 팩 갱신</h3>
+  <div class="tw rv"><table><thead><tr><th>대상</th><th>주기</th><th>트리거</th><th>결과</th></tr></thead><tbody>
+    <tr><td>주가·상장주식수</td><td>영업일 16:30</td><td>장 마감</td><td><code>PX</code>, <code>SH</code>, 일봉 시계열</td></tr>
+    <tr><td>공시 목록</td><td>하루 2회</td><td>DART list.json 신규 접수</td><td>이벤트 타임라인, 문서 파이프라인 대기열</td></tr>
+    <tr><td>재무제표·종속회사</td><td>분기 공시 D+1</td><td>정기보고서 접수</td><td><code>B0·NI0·OP0·REV0</code>, 2차전지·페달포인트 값</td></tr>
+    <tr><td>원자재·환율</td><td>월간 / 일간</td><td>World Bank·IMF 갱신, ECOS</td><td>시세 레버 기준값, 민감도</td></tr>
+    <tr><td>해외 피어</td><td>분기</td><td>피어 실적 발표</td><td>벤치마크 분포</td></tr>
+    <tr><td>팩 갱신</td><td>위 변경 시</td><td><code>python services/scripts/refresh_pack.py</code></td><td>기본은 차이만 출력, <code>--write</code>일 때 팩 갱신 → 감사 기록</td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- ══════════ 6 stockbot ══════════ -->
+<section class="sec" id="stockbot" data-toc="stockbot 관계">
+  <div class="sec-h rv"><span class="sec-n">06</span><div><h2>stockbot-v3와의 관계</h2><p>주식 데스크(stockbot-v3)는 "시장을 매일 보는 눈", ValueUp은 "한 회사를 깊게 재는 자"입니다. 데스크가 이미 검증해 운영 중인 수집기를 다시 만들지 않고 읽기만 해서 가져옵니다. <b>stockbot의 코드·설정·env·데이터·스케줄은 바꾸지 않습니다.</b></p></div></div>
+  <h3 id="sb-why" data-sub="왜 필요한가"><span class="n">6.1</span>왜 stockbot이 필요한가</h3>
+  <div class="tw rv"><table><thead><tr><th>과제</th><th>직접 만들 때 필요한 것</th><th>stockbot에 이미 있는 것</th></tr></thead><tbody>
+    <tr><td><b>KIS 인증</b></td><td>OAuth 토큰 발급 1분 1회 제한, 동시 요청 시 중복 발급 방지</td><td>자격증명 지문별 디스크 캐시, 단일 비행 발급 (<code>trade/shared/kis/auth.py</code>)</td></tr>
+    <tr><td><b>KIS 속도 제한</b></td><td>EGW00201 초과 시 전체 브레이크, 재시도·백오프</td><td>프로세스 단위 브레이크 + 초당 상한, 재시도 (<code>rate_limiter.py</code>, <code>transport.py</code>)</td></tr>
+    <tr><td><b>DART 재무</b></td><td>corp_code 매핑, 콜 예산, 연결/별도·분기 후보 탐색, TTM 조립, 계정 모호성 처리</td><td><code>DartDeepFinancialCollector</code>, <code>account_value</code>(모호하면 실패), 지배주주 귀속 규칙</td></tr>
+    <tr><td><b>공시 원문</b></td><td>목록 수집, 원문 다운로드·캐시</td><td>DART 원문 캐시, 공시 목록 프로바이더, 지배구조 이벤트(5%·자사주·증자)</td></tr>
+    <tr><td><b>시세·일봉</b></td><td>페이지 처리, 수정주가, 휴장일</td><td>일봉 100건/호출 페이저, XKRX 캘린더, 현재가 PER·PBR·EPS·BPS</td></tr>
+    <tr><td><b>미국 펀드 보유</b></td><td>SEC N-PORT 분기 벌크 적재</td><td>SQLite(holdings·identifiers), 시점 필터</td></tr>
+    <tr><td><b>품질</b></td><td>파서 테스트</td><td>전수 pytest 15,000개 이상, fixture 기반 무네트워크 테스트</td></tr>
+  </tbody></table></div>
+  <h3 id="sb-layers" data-sub="계층 매핑"><span class="n">6.2</span>관련 계층과 연결 방식</h3>
+  <div class="dia rv"><svg id="sbSvg" viewBox="0 0 1120 470" role="img" aria-label="stockbot 모듈과 ValueUp 계층 연결도"></svg></div>
+  <h3 id="sb-use" data-sub="어디에 쓰이는가"><span class="n">6.3</span>엔진의 어디에 쓰이는가</h3>
+  <div class="tw rv"><table><thead><tr><th>엔진 입력 / 기능</th><th>stockbot 출처</th><th>어댑터 함수</th><th>등급 변화</th><th>쓰이는 화면·계산</th></tr></thead><tbody>
+    <tr><td><code>B0</code> 지배주주 자기자본</td><td>DART 정본 재무 (최신 보고서 잔액)</td><td><code>from_deep_financials</code></td><td>B → <span class="g A">A</span></td><td>잔여이익모형 출발점, ROE 분모</td></tr>
+    <tr><td><code>NI0</code> 지배주주 순이익</td><td>DART TTM</td><td><code>from_deep_financials</code></td><td>B → <span class="g A">A</span></td><td>ROE, 모든 순이익 레버의 기준</td></tr>
+    <tr><td><code>OP0</code> 영업이익</td><td>DART 손익 (<code>dart_OperatingIncomeLoss</code>)</td><td><code>ttm_operating_income</code></td><td>B → <span class="g A">A</span></td><td>환율 민감도, 고부가 이익 비중</td></tr>
+    <tr><td><code>REV0</code> 매출</td><td>DART TTM</td><td><code>from_deep_financials</code></td><td>B → <span class="g A">A</span></td><td>포트폴리오 비중</td></tr>
+    <tr><td><code>PX</code>, <code>SH</code></td><td>KIS 현재가, 상장주식수(<code>lstn_stcn</code>)</td><td><code>from_price</code></td><td>B → <span class="g A">A</span></td><td>시장 내재 ROE, 소각·희석 주식 수</td></tr>
+    <tr><td>2차전지·페달포인트 재무</td><td>DART 원문 캐시 (사업보고서 종속회사 요약재무)</td><td>LLM 표 추출 + 원문 대조 (설계)</td><td>B·D → <span class="g A">A</span></td><td>손익분기, 선택지 비교, ROIC</td></tr>
+    <tr><td>희석·환원 이벤트</td><td>지배구조 이벤트 (자사주·증자·CB)</td><td>이벤트 매핑 (설계)</td><td><span class="g A">A</span></td><td>희석 레버, 이벤트 스터디 시점</td></tr>
+    <tr><td>주가·PBR·ROE 이력</td><td>KIS 일봉 × DART BPS</td><td>ValueUp에서 계산·저장</td><td><span class="g A">A</span></td><td>가치 진단, 민감도 분해</td></tr>
+    <tr><td>미국 펀드 보유</td><td>N-PORT SQLite</td><td>ISIN 조회 (읽기 전용 쿼리)</td><td><span class="g A">A</span></td><td>주주 구성 참고</td></tr>
+    <tr><td>나우캐스트 입력</td><td>관세청 수출입 프로바이더</td><td>품목별 수출 시계열 (설계)</td><td><span class="g A">A</span></td><td>분기 실적 예측</td></tr>
+  </tbody></table></div>
+  <h3 id="sb-bound" data-sub="경계와 데스크 쓰임"><span class="n">6.4</span>경계, 데스크의 쓰임, 선택적 역방향</h3>
+  <div class="grid g3">
+    <div class="card rv"><div class="tag">BOUNDARY</div><h4>읽기만</h4><ul class="l small"><li>stockbot 경로만 지정해 import, 설치·복사·수정 없음</li><li>키는 stockbot <code>env/trade.env</code>에 그대로, 계좌 없는 시세 전용 키 사용</li><li>캐시·SQLite는 읽기 전용(<code>mode=ro</code>)</li><li>스케줄·런처·자동매매 상태 무관</li></ul></div>
+    <div class="card rv"><div class="tag">DESK</div><h4>데스크는 그대로</h4><ul class="l small"><li>종목분석·차트·워치리스트·브리핑·포트폴리오 (Research Desk)</li><li>지표·신호(ATR·RSI·패턴)는 단기 매매용이라 ValueUp이 쓰지 않음</li><li>데스크 LLM을 A100으로 옮길지는 데스크 설정 결정 (회사 GPU 개인 사용 허가 선행)</li></ul></div>
+    <div class="card rv"><div class="tag">OPTIONAL</div><h4>역방향 (나중에, 선택)</h4><p class="small">ValueUp이 기업별 <b>가치 밴드</b>를 JSON으로 내보내 두면 데스크가 원할 때 "현재가 vs 내재가치 밴드"로 표시할 수 있습니다. 데스크 수정이 필요해 지금은 형식만 정합니다.</p><pre class="code" style="margin:6px 0 0;font-size:11.5px">{"ticker":"010130","asof":"…",
+ "band":{"lo":…,"base":…,"hi":…},
+ "events":[{"date":"…","grade":"A"}]}</pre></div>
+  </div>
+  <div class="callout warn rv"><b>제한 종목 원칙.</b> 첫 영업 대상이 분쟁 당사자이므로 엔게이지먼트 기간에는 고려아연·영풍 관련 종목을 개인 매매 제한 종목으로 둡니다(데스크 운영 결정). 데모는 공개정보만 쓰고, 이사회 경로의 미공개정보 차단을 서면으로 합의합니다.</div>
+</section>
+
+<!-- ══════════ 7 엔진 수식 ══════════ -->
+<section class="sec" id="engine" data-toc="엔진 지표·수식">
+  <div class="sec-h rv"><span class="sec-n">07</span><div><h2>엔진: 지표와 계산 수식</h2><p>브라우저(<code>apps/studio/src/engine/rim.ts</code>)와 서버(<code>services/valueup/engine/rim.py</code>)에 같은 식이 있고, 원본 프로토타입 HTML을 그대로 실행해 뽑은 기준 벡터(<code>contracts/kz-agm-vectors.json</code>)와 소수점 4자리(±0.0001원)까지 맞춥니다. 금액 단위는 억원, 주당 값은 원입니다.</p></div></div>
+
+  <h3 id="eq-notation" data-sub="기호"><span class="n">7.1</span>기호</h3>
+  <div class="tw rv"><table><thead><tr><th>기호</th><th>뜻</th><th>팩 ID</th><th class="n">현재 값</th></tr></thead><tbody id="notationRows"></tbody></table></div>
+
+  <h3 id="eq-rim" data-sub="잔여이익모형"><span class="n">7.2</span>핵심: 잔여이익모형 (주당 내재가치)</h3>
+  <div class="eq rv"><span class="lbl">ROE · 자기자본 경로</span><div class="f"><var>ROE</var> = <span class="frac"><span><var>NI</var></span><span><var>B</var></span></span> &nbsp;&nbsp;&nbsp; <var>B</var><sub><var>y</var></sub> = <var>B</var><sub><var>y</var>−1</sub> + <var>ROE</var>·<var>B</var><sub><var>y</var>−1</sub>·(1 − <var>p</var>) , &nbsp; <var>B</var><sub>0</sub> = <var>B</var>0 − 비핵심매각 − 회계조정</div><div class="note">현재 엔진은 ROE를 10년간 일정하게 둡니다. ROE 평균회귀 경로는 §8.5에서 추가합니다.</div></div>
+  <div class="eq rv"><span class="lbl">기업 가치 (V)</span><div class="f"><var>V</var> = <var>B</var><sub>0</sub> + <span class="big">Σ</span><sub><var>y</var>=1</sub><sup>10</sup> <span class="frac"><span>(<var>ROE</var> − <var>r</var>)·<var>B</var><sub><var>y</var>−1</sub></span><span>(1+<var>r</var>)<sup><var>y</var></sup></span></span> + <span class="frac"><span>(<var>ROE</var> − <var>r</var>)·<var>B</var><sub>10</sub></span><span>(<var>r</var> − <var>g</var>)(1+<var>r</var>)<sup>10</sup></span></span> + <var>NPV</var><sub>크루서블</sub>·<var>q</var> + <var>NPV</var><sub>소재전환</sub> + <var>NPV</var><sub>추가투자</sub> + Δ<var>V</var><sub>2차전지</sub> + Δ<var>V</var><sub>램프업</sub> − 가치이전 − AX초기투자</div></div>
+  <div class="eq rv"><span class="lbl">주당 가치 · 할인율</span><div class="f">주당가치 = <span class="frac"><span><var>V</var> × 10<sup>8</sup></span><span>주식 수</span></span> &nbsp;&nbsp;&nbsp; <var>r</var> = <span class="frac"><span><var>COE</var> − coe<sub>bp</sub>/100</span><span>100</span></span> − Δ<var>r</var><sub>포트폴리오</sub> &nbsp;&nbsp;&nbsp; 주식 수 = <var>SH</var>·10<sup>4</sup> − <span class="frac"><span>0.8·nc·10<sup>8</sup></span><span><var>PX</var></span></span></div></div>
+  <div class="eq rv"><span class="lbl">시장 내재 ROE · P/B 항등식</span><div class="f"><span class="frac"><span><var>P</var></span><span><var>B</var></span></span> = 1 + <span class="frac"><span><var>ROE</var> − <var>r</var></span><span><var>r</var> − <var>g</var></span></span> &nbsp; ⇒ &nbsp; <var>ROE</var><sub>내재</sub> = <var>r</var> + (<span class="frac"><span><var>PX</var>·<var>SH</var>·10<sup>4</sup>/10<sup>8</sup></span><span><var>B</var>0</span></span> − 1)(<var>r</var> − <var>g</var>)</div><div class="note" id="impliedNote"></div></div>
+
+  <h3 id="eq-work" data-sub="계산 예시"><span class="n">7.3</span>계산 예시: 현상 유지 (기업 팩 값으로 지금 계산)</h3>
+  <div class="tw rv"><table><thead><tr><th>연도 y</th><th class="n">기초 자기자본 B<sub>y−1</sub></th><th class="n">순이익 ROE·B</th><th class="n">자본비용 r·B</th><th class="n">잔여이익</th><th class="n">할인계수</th><th class="n">현재가치</th></tr></thead><tbody id="rimRows"></tbody></table></div>
+  <div class="grid g4" id="rimSum"></div>
+
+  <h3 id="eq-levers" data-sub="레버별 수식"><span class="n">7.4</span>레버별 수식: 다섯 경로</h3>
+  <p class="rv">모든 레버는 순이익(Δ<var>NI</var>), 자기자본(Δ<var>B</var>), 주식 수(Δ주식), 할인율(Δ<var>r</var>), 일회성 가치(Δ<var>V</var>) 중 하나 이상으로만 주당가치에 들어갑니다. <var>t</var> = 실효세율.</p>
+  <div class="tw rv"><table><thead><tr><th>레버</th><th>경로</th><th>수식</th><th>등급</th></tr></thead><tbody>
+    <tr class="grp"><td colspan="4">시장 (양쪽 시나리오 공통, 통제 불가)</td></tr>
+    <tr><td>은 가격 <code>ag</code></td><td>ΔNI</td><td class="mono">(ag − AG0) × AGS × (1 − t)</td><td><span class="g D">D</span></td></tr>
+    <tr><td>아연 가격 <code>zn</code></td><td>ΔNI</td><td class="mono">(zn − ZN0) × ZNV × FM% × FX0 ÷ 10⁸ × (1 − t)</td><td><span class="g D">D</span></td></tr>
+    <tr><td>환율 <code>fx</code></td><td>ΔNI</td><td class="mono">OP0 × USD% × (fx ÷ FX0 − 1) × (1 − t)</td><td><span class="g D">D</span></td></tr>
+    <tr class="grp"><td colspan="4">운영 (통제 가능)</td></tr>
+    <tr><td>2차전지 소재 <code>batU·batM·batSell·batPB·batExit·batSalv</code></td><td>ΔV</td><td class="mono">§7.6</td><td><span class="g D">D</span></td></tr>
+    <tr><td>은 부산물 회수율 <code>axAg</code></td><td>ΔNI</td><td class="mono">AGCAP × axAg% × 32,150.7466 × ag × FX0 ÷ 10⁸ × (1 − t)</td><td class="gr"><span class="g B">B</span>/<span class="g D">D</span></td></tr>
+    <tr><td>램프업 단축 <code>ruOn·ruCru</code></td><td>ΔV</td><td class="mono">§7.7</td><td><span class="g D">D</span></td></tr>
+    <tr><td>제련 AX <code>axR·axC·axE·axU</code></td><td>ΔNI, ΔV</td><td class="mono">(MV·axR% + CONS·axC% + PWR·axE% + SOP·axU% − AXO) × (1 − t), V −= AXC</td><td><span class="g D">D</span></td></tr>
+    <tr><td>자원순환 ROIC <code>pp</code></td><td>ΔNI</td><td class="mono">PPIC × pp% × (1 − t)</td><td class="gr"><span class="g B">B</span>/<span class="g D">D</span></td></tr>
+    <tr><td>영업외 유출 축소 <code>leak</code></td><td>ΔNI</td><td class="mono">LEAKX × leak% × (1 − t)</td><td class="gr"><span class="g B">B</span>/<span class="g D">D</span></td></tr>
+    <tr><td>운전자본 회수 <code>wc</code></td><td>ΔNI</td><td class="mono">wc × RATE% × (1 − t)</td><td class="gr"><span class="g B">B</span>/<span class="g D">D</span></td></tr>
+    <tr><td>고부가 소재 <code>pfrev·pfm·pfci·pfk</code></td><td>ΔV, Δr</td><td class="mono">§7.8</td><td><span class="g D">D</span></td></tr>
+    <tr class="grp"><td colspan="4">자본배분 · 주식</td></tr>
+    <tr><td>비핵심 매각 → 소각 <code>nc</code></td><td>ΔB, Δ주식</td><td class="mono">B −= nc ; 주식 −= 0.8·nc·10⁸ ÷ PX (장부가 80%에 매각, 현재가로 매입)</td><td><span class="g D">D</span></td></tr>
+    <tr><td>총주주환원율 <code>pay</code></td><td>B 경로</td><td class="mono">B<sub>y</sub> = B<sub>y−1</sub> + ROE·B<sub>y−1</sub>·(1 − pay%)</td><td><span class="g B">B</span></td></tr>
+    <tr><td>추가 성장투자 <code>inv·roic</code></td><td>ΔV</td><td class="mono">inv × (roic% − r) ÷ r</td><td><span class="g D">D</span></td></tr>
+    <tr><td>할인 신주 <code>iss·disc</code></td><td>ΔV (이전)</td><td class="mono">− SH·10⁴ × iss% × PX × disc% ÷ 10⁸ (공정가 발행은 가치 중립, 할인분만 기존 주주 손실)</td><td class="gr"><span class="g B">B</span>/<span class="g D">D</span></td></tr>
+    <tr><td>자본비용 변화 <code>coe</code></td><td>Δr</td><td class="mono">r −= coe(bp) ÷ 10⁴ — 논쟁적 가정, 기본값 0, 범위로만</td><td><span class="g D">D</span></td></tr>
+    <tr><td>회계 조정 <code>eqAdj</code> (서비스 시안)</td><td>ΔB</td><td class="mono">B −= 감리 지적 손상 과소계상 (예: 1,898 + 1,393억)</td><td class="gr"><span class="g A">A</span>/<span class="g D">D</span></td></tr>
+    <tr><td>이사 보수 증액 <code>payX</code> (서비스 시안)</td><td>ΔNI</td><td class="mono">NI −= 증액분 × (1 − t)</td><td class="gr"><span class="g C">C</span>/<span class="g D">D</span></td></tr>
+  </tbody></table></div>
+
+  <h3 id="eq-cru" data-sub="크루서블"><span class="n">7.5</span>크루서블 모듈 (중립 변수)</h3>
+  <div class="eq rv"><span class="lbl">투입·이익·일정</span><div class="f"><var>E</var> = CI·(1 + cover%) − CD − CG &nbsp;&nbsp; <var>NI</var><sub>c</sub> = (CI·croic% − CD·KD%)(1 − <var>t</var>) &nbsp;&nbsp; <var>s</var> = max(0, CY − 2026) + 1 &nbsp;&nbsp; <var>d</var> = <var>s</var> + cdelay</div></div>
+  <div class="eq rv"><span class="lbl">지연 이자 · 수수료 · NPV</span><div class="f">carry = <span class="big">Σ</span><sub><var>y</var>=<var>s</var></sub><sup><var>d</var>−1</sup> <span class="frac"><span>CD·KD%·(1−<var>t</var>)</span><span>(1+<var>r</var>)<sup><var>y</var></sup></span></span> &nbsp;&nbsp; fee = tcsa·10<sup>6</sup>·FX0/10<sup>8</sup>·(1−<var>t</var>), &nbsp; PV<sub>fee</sub> = fee·<span class="frac"><span>1 − (1+<var>r</var>)<sup>−Y</sup></span><span><var>r</var></span></span> &nbsp;&nbsp; <var>NPV</var> = cshare%·<span class="frac"><span><var>NI</var><sub>c</sub></span><span><var>r</var>(1+<var>r</var>)<sup><var>d</var></sup></span></span> − <var>E</var> − carry − PV<sub>fee</sub></div></div>
+  <div class="eq rv"><span class="lbl">손익분기 ROIC</span><div class="f">croic* = <span class="frac"><span><span class="frac"><span>(<var>E</var> + carry + PV<sub>fee</sub>)·<var>r</var>·(1+<var>r</var>)<sup><var>d</var></sup></span><span>cshare%·(1 − <var>t</var>)</span></span> + CD·KD%</span><span>CI</span></span> × 100</div><div class="note" id="cruNote"></div></div>
+
+  <h3 id="eq-bat" data-sub="2차전지"><span class="n">7.6</span>2차전지 소재 (데모 본론)</h3>
+  <div class="eq rv"><span class="lbl">가동률 · 고정비 · 손익분기</span><div class="f"><var>u</var><sub>0</sub> = <span class="frac"><span>BATREV</span><span>BATCAP</span></span> &nbsp;&nbsp; <var>F</var> = BATCAP·<var>u</var><sub>0</sub>·<var>m</var><sub>0</sub> − BATOP &nbsp;&nbsp; <var>OP</var>(<var>u</var>, <var>m</var>) = BATCAP·<var>u</var>·<var>m</var> − <var>F</var> &nbsp;&nbsp; <var>u</var>* = <span class="frac"><span><var>F</var></span><span>BATCAP·<var>m</var></span></span></div><div class="note" id="batNote"></div></div>
+  <div class="eq rv"><span class="lbl">선택지별 가치 (손실이 지금 수준으로 이어질 때 대비)</span><div class="f"><var>V</var><sub>base</sub> = <var>e</var>·<span class="frac"><span>BATOP·(1−<var>t</var>)</span><span><var>r</var></span></span> &nbsp;&nbsp; 개선·파트너: <var>V</var> = <var>e</var>(1−<var>σ</var>)[<span class="frac"><span>BATOP(1−<var>t</var>)</span><span><var>r</var></span></span> + <span class="frac"><span>(<var>OP</var><sub>f</sub> − BATOP)(1−<var>t</var>)</span><span><var>r</var>(1+<var>r</var>)<sup>BATY−2026</sup></span></span>] + <var>e</var>·<var>σ</var>·BATIC·<var>π</var> &nbsp;&nbsp; 축소: <var>V</var> = <var>e</var>(BATIC·salv% − BATCLOSE)</div><div class="note"><var>e</var> = 고려아연 경제적 지분, <var>σ</var> = 파트너에게 넘기는 비율(batSell), <var>π</var> = 투하자본 대비 매각 가격(batPB). Δ<var>V</var><sub>2차전지</sub> = <var>V</var> − <var>V</var><sub>base</sub>.</div></div>
+
+  <h3 id="eq-ramp" data-sub="램프업·회수율"><span class="n">7.7</span>램프업 단축과 부산물 회수율</h3>
+  <div class="eq rv"><span class="lbl">램프업 (일회성 가치)</span><div class="f">Δ<var>V</var><sub>온산</sub> = <span class="frac"><span>ruOn·RUON/12·gap·(1−<var>t</var>)</span><span>1 + <var>r</var></span></span> &nbsp;&nbsp; Δ<var>V</var><sub>크루서블</sub> = <span class="frac"><span>ruCru·(CI·croic%)/12·gap·(1−<var>t</var>)·cshare%·<var>q</var></span><span>(1+<var>r</var>)<sup><var>s</var>+cdelay</sup></span></span></div><div class="note">기획서의 "앞당긴 개월 × 월 설계 생산량 × 가동률 차이 × 단위당 마진"을 이익 기준으로 옮긴 식. gap = RUGAP%.</div></div>
+  <div class="eq rv"><span class="lbl">부산물 회수율 (지속 이익)</span><div class="f">Δ<var>NI</var> = AGCAP·<span class="frac"><span>axAg</span><span>100</span></span>·32,150.7466·<var>P</var><sub>ag</sub>·FX0·10<sup>−8</sup>·(1 − <var>t</var>) &nbsp;&nbsp;→&nbsp; 0.1%p = 2.5톤 = 세전 약 74억원 (은 $65)</div></div>
+
+  <h3 id="eq-pf" data-sub="소재 전환·AX 원가 모형"><span class="n">7.8</span>고부가 소재 전환과 원가 라인 모형</h3>
+  <div class="eq rv"><span class="lbl">고부가 소재 (포트폴리오)</span><div class="f">ΔRev = max(0, pfrev − HV0) &nbsp; ΔOP = ΔRev·pfm% &nbsp; <var>I</var> = ΔRev·pfci &nbsp; sh<sub>0</sub> = <span class="frac"><span>HV0·HVM%</span><span>OP0</span></span>, sh<sub>1</sub> = <span class="frac"><span>HV0·HVM% + ΔOP</span><span>OP0 + ΔOP</span></span> &nbsp; Δ<var>r</var> = pfk·<span class="frac"><span>(sh<sub>1</sub>−sh<sub>0</sub>)·100</span><span>10</span></span>·10<sup>−4</sup></div><div class="f"><var>NPV</var> = <span class="frac"><span>ΔOP(1−<var>t</var>)</span><span><var>r</var>(1+<var>r</var>)<sup>D</sup></span></span> − <span class="frac"><span><var>I</var></span><span>(1+<var>r</var>)<sup>D/2</sup></span></span>, &nbsp; D = max(1, PFY − 2026)</div></div>
+  <div class="eq rv"><span class="lbl">원가 라인 동인 모형 (기업 가치, AX 과제 카탈로그용 · engine/value.py)</span><div class="f">Rev = Rev<sub>0</sub>(1+vol) + Rev<sub>0</sub>·byp%·byproduct + Rev<sub>0</sub>·premium</div><div class="f">Cost<sub>k</sub> = ratio<sub>k</sub>·Rev<sub>0</sub>·(1+vol)<sup>[변동]</sup>·(1 − cut<sub>k</sub>) &nbsp; cut<sub>k</sub> = 1 − Π<sub><var>j</var></sub>(1 − cut<sub><var>jk</var></sub>)</div><div class="f">NOPAT = EBIT(1−<var>t</var>) &nbsp; NWC = Rev·(DIO − ΔDIO + DSO − DPO)/365 &nbsp; IC = NWC + 순고정자산 + capex &nbsp; ROIC = NOPAT/IC</div><div class="f">EV = IC·<span class="frac"><span>ROIC − <var>g</var></span><span>WACC − <var>g</var></span></span> &nbsp; PBR = <span class="frac"><span>EV + 비영업자산·인식률 − 순차입금</span><span>IC + 비영업자산 − 순차입금</span></span> &nbsp; EVA = (ROIC − WACC)·IC</div></div>
+
+  <h3 id="eq-diag" data-sub="진단 지표"><span class="n">7.9</span>진단 지표 카탈로그</h3>
+  <div class="tw rv"><table><thead><tr><th>지표</th><th>수식</th><th>용도</th><th>상태</th></tr></thead><tbody>
+    <tr><td><b>DuPont 5요소</b></td><td class="mono">ROE = NI/EBT × EBT/EBIT × EBIT/Rev × Rev/Assets × Assets/Equity</td><td>ROE 변화의 원인 분해 (세금·이자·마진·회전·레버리지)</td><td><span class="st done">구현</span></td></tr>
+    <tr><td><b>ROIC–WACC 스프레드, EVA</b></td><td class="mono">EVA = (ROIC − WACC) × IC</td><td>사업부별 가치 창출·훼손</td><td><span class="st done">구현</span></td></tr>
+    <tr><td><b>WACC, CAPM</b></td><td class="mono">Ke = rf + β·ERP (+프리미엄) ; WACC = E/V·Ke + D/V·Kd(1−t)</td><td>할인율 근거</td><td><span class="st done">구현</span></td></tr>
+    <tr><td><b>역DCF</b></td><td class="mono">ROIC<sub>내재</sub> = g + EV/IC × (WACC − g)</td><td>시가가 전제한 수익성</td><td><span class="st done">구현</span></td></tr>
+    <tr><td><b>P/B 항등식</b></td><td class="mono">P/B = (ROE − g)/(COE − g)</td><td>정상상태 적정 PBR</td><td><span class="st done">구현</span></td></tr>
+    <tr><td><b>가격 고정 기준 이익</b></td><td class="mono">OP<sub>adj</sub> = OP − Σ<sub>m</sub>(P<sub>m,t</sub> − P̄<sub>m</sub>)·민감도<sub>m</sub></td><td>시세 효과 제거 (본업 기준선)</td><td><span class="st design">설계</span></td></tr>
+    <tr><td><b>피어 PBR–ROE 회귀</b></td><td class="mono">PBR<sub>i</sub> = a + b·ROE<sub>i</sub> + ε</td><td>운영으로 설명되는 PBR vs 프리미엄</td><td><span class="st design">설계 (§8.4)</span></td></tr>
+    <tr><td><b>순차입금/EBITDA, 재고일수</b></td><td class="mono">ND/EBITDA ; DIO = 재고/매출원가 × 365</td><td>자본 효율 (2단계)</td><td><span class="st plan">예정</span></td></tr>
+  </tbody></table></div>
+
+  <h3 id="eq-ref" data-sub="입력·레버 전체 표"><span class="n">7.10</span>기업 팩 전체: 입력값 · 레버 · 브리지 순서 · 위험 연산</h3>
+  <div class="seg rv" id="refTabs" style="margin-bottom:6px"></div>
+  <div class="tw rv"><table id="refTable"></table></div>
+</section>
+
+<!-- ══════════ 8 알고리즘 ══════════ -->
+<section class="sec" id="algo" data-toc="알고리즘">
+  <div class="sec-h rv"><span class="sec-n">08</span><div><h2>알고리즘</h2><p>분해, 시뮬레이션, 검증, 벤치마크, 백테스트, 예측에 쓰는 절차입니다. 모든 백테스트·예측은 §5.3의 시점 규칙을 지키고, 판정 기준은 결과를 보기 전에 고정합니다.</p></div></div>
+  <h3 id="al-decomp" data-sub="분해"><span class="n">8.1</span>가치 분해: 순차 → Shapley</h3>
+  <div class="grid g2">
+    <div class="eq rv" style="margin:0"><span class="lbl">현재 · 순차 분해 (chain)</span><div class="f">Δ<sub><var>k</var></sub> = <var>v</var>(<var>s</var><sub><var>k</var></sub>) − <var>v</var>(<var>s</var><sub><var>k</var>−1</sub>), &nbsp; <var>s</var><sub><var>k</var></sub> = <var>s</var><sub><var>k</var>−1</sub> ⊕ {레버<sub><var>k</var></sub> + with}</div><div class="note">팩의 <code>steps</code> 순서대로 하나씩 적용. 합은 정확히 맞지만 순서에 따라 개별 기여가 달라짐.</div></div>
+    <div class="eq rv" style="margin:0"><span class="lbl">계획 · Shapley (순서 무관)</span><div class="f">φ<sub><var>i</var></sub> = <span class="big">Σ</span><sub><var>S</var>⊆<var>N</var>∖{<var>i</var>}</sub> <span class="frac"><span>|<var>S</var>|!(<var>n</var>−|<var>S</var>|−1)!</span><span><var>n</var>!</span></span> [<var>v</var>(<var>S</var>∪{<var>i</var>}) − <var>v</var>(<var>S</var>)]</div><div class="note" id="shapNote"></div></div>
+  </div>
+  <h3 id="al-mc" data-sub="몬테카를로"><span class="n">8.2</span>몬테카를로 시뮬레이션 <span class="muted small">engine/simulate.py · N=10,000 · seed 42</span></h3>
+<pre class="code rv"><span class="k">for</span> each draw n = 1..N:
+    <span class="k">for</span> each 과제 j:  success<sub>j</sub> ~ Bernoulli(p<sub>j</sub>)        <span class="c"># 과제 성공 확률</span>
+                     capex<sub>j</sub>   ~ Tri(lo, mode, hi)
+                     effect<sub>jk</sub> ~ Tri(lo, mode, hi)    <span class="c"># 레버별 효과</span>
+    <span class="k">if</span> 시장 변동:  ΔWACC ~ N(0, σ<sub>w</sub>), g ~ N(g<sub>0</sub>, σ<sub>g</sub>), Δmargin ~ N(0, σ<sub>m</sub>),  g ≤ min(WACC) − 2%p
+    phase(t) = 0 (t &lt; lag−1) | −disruption (t = lag−1) | min(1, (t−lag+1)/ramp)   <span class="c"># J-curve</span>
+    run-rate 가치  = 가치 동인 공식(모든 효과 × success)
+    프로그램 가치 = Σ<sub>t=1..10</sub> FCF<sub>t</sub>·phase/(1+WACC)<sup>t</sup> + 잔존가치
+<span class="k">output</span>: P5…P95, P(PBR ≥ 1), P(NPV &gt; 0), 가치 브리지, 토네이도, 스피어만 순위상관, 수렴(누적평균 ± SE)</pre>
+  <div class="callout rv">한계: 과제 간 상관은 아직 독립으로 추출합니다(리포트 부록 명시). 밸류업 엔진(잔여이익모형)으로의 확장은 §8.5~8.9의 분포(마진, 램프업 기간, ROE 회귀, 시세)를 같은 틀에 넣어 보수·기준·낙관을 P10·P50·P90으로 바꾸는 것입니다.</div>
+
+  <h3 id="al-ver" data-sub="수치 검증기"><span class="n">8.3</span>수치 검증기 <span class="muted small">verifier-0.2.0 · 결정적(LLM 아님)</span></h3>
+  <div class="grid g2">
+<pre class="code rv">sentence → extract_numbers()   <span class="c"># %, %p, bp, 배, 억·조원, 만·억 달러, KRW bn, $ mn/bn</span>
+         → extract_citations() <span class="c"># [FIN-…], [CLM-…], [RUN-…]</span>
+<span class="k">if</span> numbers and not citations      → <span class="s">NO_CITATION</span>
+<span class="k">if</span> citation ∉ registry           → <span class="s">UNKNOWN_REF</span>
+<span class="k">for</span> x in numbers:
+    tol = ½ × 10<sup>−(표기 소수 자릿수)</sup>         <span class="c"># 6.3% → ±0.05%p</span>
+    <span class="k">if</span> no cited value v: |x − v| ≤ tol → <span class="s">MISMATCH</span>
+<span class="k">if</span> all cited grades == C and no 귀속문형 → <span class="s">ATTRIBUTION</span>
+<span class="k">else</span> → <span class="s">PASS</span>
+blocked → S6 문장 재작성 (최대 2회) → 실패 시 삭제 + "확인 불가"</pre>
+    <div class="tw rv" style="margin:0"><table><thead><tr><th>판정</th><th>예시</th></tr></thead><tbody>
+      <tr><td><b class="pos">PASS</b></td><td>"현상 유지 ROE는 8.7%다 [RUN-…]" (엔진 값 8.68%)</td></tr>
+      <tr><td><b class="neg">MISMATCH</b></td><td>실제 6.29%를 "6.2%"로 쓴 경우</td></tr>
+      <tr><td><b class="neg">NO_CITATION</b></td><td>숫자가 있는데 근거 ID 없음</td></tr>
+      <tr><td><b class="neg">ATTRIBUTION</b></td><td>C등급 근거만 인용하면서 "…라고 주장한다" 없음</td></tr>
+      <tr><td><b class="neg">UNKNOWN_REF</b></td><td>등록되지 않은 근거 ID</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <h3 id="al-peer" data-sub="피어 벤치마크"><span class="n">8.4</span>피어 벤치마크: PBR–ROE 회귀와 D 가정 교체</h3>
+  <div class="eq rv"><span class="lbl">횡단면 회귀</span><div class="f">PBR<sub><var>i</var></sub> = <var>a</var> + <var>b</var>·ROE<sub><var>i</var></sub> + ε<sub><var>i</var></sub> &nbsp;(OLS, 이분산 강건 표준오차) &nbsp;&nbsp; PBR̂<sub>KZ</sub> = <var>a</var> + <var>b</var>·ROE<sub>KZ</sub> &nbsp;&nbsp; 프리미엄 = PBR<sub>KZ</sub> − PBR̂<sub>KZ</sub></div><div class="note">피어: 아연·연(Boliden, Glencore, Teck, Hindustan Zinc, Nexa), 동·귀금속(Aurubis, Mitsubishi Materials, Mitsui Kinzoku, Dowa), 2차전지 소재(Umicore, Sumitomo Metal Mining, 국내 양극재사), 고순도(5N Plus). 사업 구성 기준으로 교수님과 확정. 프리미엄은 분쟁·전략 가치로 "설명되지 않는 몫"을 해석하는 근거.</div></div>
+  <div class="tw rv"><table><thead><tr><th>D 가정</th><th>피어 데이터</th><th>교체 방법</th></tr></thead><tbody>
+    <tr><td><code>BATM</code> 공헌이익률, <code>BATCAP</code></td><td>Umicore·SMM·국내 양극재사 부문 마진·가동률</td><td>분포의 P10/P50/P90 → 보수·기준·낙관</td></tr>
+    <tr><td><code>RUGAP</code>, 램프업 개월</td><td>해외 신규 제련소·전구체 공장의 설계 용량 도달 개월 (예: Aurubis 미국 공장 지연)</td><td>로그정규 적합 → 몬테카를로 입력</td></tr>
+    <tr><td>회수율·AI 효과</td><td>해외 제련사의 디지털 트윈·AI 도입 발표 (C등급)</td><td>사전확률 범위로만</td></tr>
+  </tbody></table></div>
+
+  <h3 id="al-fade" data-sub="ROE 평균회귀"><span class="n">8.5</span>ROE 평균회귀 (fade)</h3>
+  <div class="eq rv"><span class="lbl">패널 AR(1)</span><div class="f">ROE<sub><var>i</var>,<var>t</var>+1</sub> − μ<sub>업종</sub> = φ·(ROE<sub><var>i</var>,<var>t</var></sub> − μ<sub>업종</sub>) + ε<sub><var>i</var>,<var>t</var>+1</sub> &nbsp;&nbsp;⇒&nbsp;&nbsp; ROE<sub><var>y</var></sub> = μ + φ<sup><var>y</var></sup>(ROE<sub>0</sub> − μ)</div><div class="note">글로벌 비철 패널(분기, 시점 정렬)로 φ를 추정해 §7.2의 "ROE 10년 일정" 가정을 회귀 경로로 바꿉니다. 결과는 엔진의 ROE 경로 옵션으로만 추가하고, 기준 벡터 회귀 테스트는 유지합니다.</div></div>
+
+  <h3 id="al-event" data-sub="이벤트 스터디"><span class="n">8.6</span>이벤트 스터디: 운영 계획은 주가를 얼마나 움직이나</h3>
+  <div class="eq rv"><span class="lbl">시장 모형 · 누적 초과수익</span><div class="f"><var>R</var><sub><var>i</var>,<var>τ</var></sub> = α<sub><var>i</var></sub> + β<sub><var>i</var></sub><var>R</var><sub><var>m</var>,<var>τ</var></sub> + ε &nbsp;(추정창 τ ∈ [−250, −30]) &nbsp;&nbsp; AR<sub><var>i</var>,<var>τ</var></sub> = <var>R</var><sub><var>i</var>,<var>τ</var></sub> − (α̂ + β̂<var>R</var><sub><var>m</var>,<var>τ</var></sub>) &nbsp;&nbsp; CAR<sub><var>i</var></sub>[−1, +5] = Σ AR &nbsp;&nbsp; 검정: BMP 표준화 t</div><div class="note">표본: 일본 거래소의 PBR 개선 요구(2023), 한국 기업 밸류업 지원방안(2024), 행동주의 캠페인. <b>운영 개선형 vs 재무형</b>으로 나눠 CAR 차이를 비교 → "운영 계획이 재무 비판보다 주가를 더 움직이는가"에 답합니다. 시장 수익률은 KOSPI/TOPIX(데스크 일봉).</div></div>
+
+  <h3 id="al-now" data-sub="나우캐스트"><span class="n">8.7</span>분기 실적 나우캐스트</h3>
+  <div class="eq rv"><span class="lbl">회귀 · 표본 외 평가</span><div class="f">OP<sub><var>q</var></sub> = β<sub>0</sub> + β<sub>1</sub>·(EX<sub>Zn,<var>q</var></sub>·<var>P</var><sub>Zn,<var>q</var></sub>) + β<sub>2</sub>·(EX<sub>Ag,<var>q</var></sub>·<var>P</var><sub>Ag,<var>q</var></sub>) + β<sub>3</sub>·FX<sub><var>q</var></sub> + ε &nbsp;&nbsp; 평가: 롤링 표본 외 MAPE</div><div class="note">EX = 관세청 품목별 수출(HS 7901 아연, 7106 은, 7403 정제동 등 — 코드 확인 후 확정). 오차가 안정되면 시세 레버의 기준값과 "가격 고정 기준 이익"의 검증에 씁니다.</div></div>
+
+  <h3 id="al-prob" data-sub="손익분기 확률"><span class="n">8.8</span>2차전지 손익분기 확률</h3>
+  <div class="eq rv"><span class="lbl">니켈 가격 경로 → 마진 → P(OP &gt; 0)</span><div class="f">d<var>S</var> = μ<var>S</var>d<var>t</var> + σ<var>S</var>d<var>W</var> &nbsp;&nbsp; <var>m</var>(<var>S</var>) = <var>m</var><sub>0</sub> + κ·ln(<var>S</var>/<var>S</var><sub>0</sub>) (피어로 κ 추정) &nbsp;&nbsp; P(<var>OP</var><sub>2028</sub> &gt; 0) = P(BATCAP·<var>u</var>·<var>m</var>(<var>S</var><sub>2028</sub>) &gt; <var>F</var>)</div><div class="note">"개선"과 "축소" 중 어느 쪽이 나은지를 확률로 말하기 위한 절차. σ는 과거 변동성, μ는 0(위험중립 아님, 보수적 기준)에서 시작.</div></div>
+
+  <h3 id="al-bt" data-sub="백테스트 규칙"><span class="n">8.9</span>백테스트 규칙</h3>
+  <div class="grid g4">
+    <div class="card rv"><div class="tag">PIT</div><h4>시점 정렬</h4><p class="small muted">공시 접수일 기준, 정정공시는 새 시점으로. 결정 시점 이후 데이터 사용 금지.</p></div>
+    <div class="card rv"><div class="tag">SURVIVORSHIP</div><h4>생존 편향 제거</h4><p class="small muted">상장폐지·합병 종목 포함. 피어 패널도 당시 구성 기준.</p></div>
+    <div class="card rv"><div class="tag">COST</div><h4>비용 반영</h4><p class="small muted">거래세·수수료·슬리피지. 이벤트 스터디는 비용 전·후 모두 보고.</p></div>
+    <div class="card rv"><div class="tag">PRE-REGISTER</div><h4>사전 등록</h4><p class="small muted">표본·창·검정·판정 임계를 결과 보기 전에 고정. walk-forward 검증.</p></div>
+  </div>
+</section>
+
+<!-- ══════════ 9 LLM ══════════ -->
+<section class="sec" id="llm" data-toc="LLM 설계·튜닝">
+  <div class="sec-h rv"><span class="sec-n">09</span><div><h2>LLM 설계와 튜닝 로직</h2><p>LLM은 <b>읽기(추출·검색)와 쓰기(설명·작성)</b>만 합니다. 숫자는 엔진과 공시에서 오고, 사실은 RAG로, 행동(문체·툴 호출·인용 규율)만 튜닝으로 넣습니다. 원문: <code>docs/llm-tuning-plan.md</code>.</p></div></div>
+  <h3 id="llm-roles" data-sub="모델 역할"><span class="n">9.1</span>모델 역할과 크기</h3>
+  <div class="tw rv"><table><thead><tr><th>ID</th><th>역할</th><th>크기 · 정밀도</th><th class="n">VRAM</th><th>창</th><th>상태</th></tr></thead><tbody>
+    <tr><td class="mono">M-MAIN-A</td><td>메인 어시스턴트 (플래너·작성)</td><td>30B급 · AWQ 4bit</td><td class="n">22GB</td><td>주간 서빙</td><td>라이선스 검토</td></tr>
+    <tr><td class="mono">M-MAIN-B</td><td>대안·문서 추출 배치</td><td>14B급 · FP8</td><td class="n">16GB</td><td>야간 배치</td><td>평가 중</td></tr>
+    <tr><td class="mono">M-EMB</td><td>임베딩</td><td>0.6B급 · FP16</td><td class="n">2.3GB</td><td>상주</td><td>평가 중</td></tr>
+    <tr><td class="mono">M-RR</td><td>리랭커 (상위 40 → 8)</td><td>0.6B급 · FP16</td><td class="n">1.2GB</td><td>상주</td><td>평가 중</td></tr>
+    <tr><td class="mono">M-CLS</td><td>분류·의도 라우팅 (S2)</td><td>0.1B급 인코더</td><td class="n">0.6GB</td><td>상주</td><td>대기 (규칙 v0.3 대체)</td></tr>
+    <tr><td class="mono">M-JUDGE</td><td>심사자 (생성 모델과 다른 계열)</td><td>30B급 · AWQ 4bit</td><td class="n">21GB</td><td>야간 배치</td><td>대기</td></tr>
+    <tr><td class="mono">M-DESK</td><td>(선택) 데스크 브리핑</td><td>14B급 · 4bit</td><td class="n">9GB</td><td>주간 서빙</td><td>데스크 결정</td></tr>
+  </tbody></table></div>
+  <p class="small muted rv">선택 기준 순서: ① 라이선스(상업 이용·파인튜닝·파생물) ② 한국어 공시·보고서 문체 ③ 툴 호출·JSON 준수 ④ 컨텍스트 길이 ⑤ 할당 메모리에서의 서빙. 라이선스 원문을 저장하고 통과한 2~3개 후보만 같은 평가 세트로 비교합니다.</p>
+
+  <h3 id="llm-run" data-sub="런타임 S0–S9"><span class="n">9.2</span>런타임: 질문 하나가 답이 되는 10단계</h3>
+  <div class="dia rv"><svg id="runSvg" viewBox="0 0 1120 250" role="img" aria-label="LLM 런타임 S0부터 S9까지 CPU와 GPU 레인"></svg></div>
+  <div class="tw rv"><table><thead><tr><th>단계</th><th>역할</th><th>위치</th><th class="n">p50 / p95</th><th>실패 시</th></tr></thead><tbody id="runRows"></tbody></table></div>
+
+  <h3 id="llm-rag" data-sub="RAG·툴·정책"><span class="n">9.3</span>검색(RAG), 툴 호출, 정책</h3>
+  <div class="grid g3">
+    <div class="card rv"><div class="tag">RAG</div><h4>하이브리드 검색</h4><ul class="l small"><li>청크: 문서 구조 기준, 목표 700자·최대 1,200자, 페이지 경계 유지</li><li>메타: 기업·문서 종류·기간·등급·URL·수집일</li><li>BM25 + 임베딩 → 상위 40 → 리랭커 → 8</li><li>표(재무제표·주석)는 표 단위 보존, 가능하면 팩트 저장소를 먼저 조회</li><li>같은 항목은 최신·상위 등급 우선, 충돌은 충돌로 보고</li></ul></div>
+    <div class="card rv"><div class="tag">TOOLS</div><h4>툴 (엔진이 실제 수행)</h4><ul class="l small"><li><code>get_financials</code> 값 + 출처 ID + 등급</li><li><code>build_driver_tree</code> 노드별 값·산식 + run_id</li><li><code>run_valuation</code> DCF·RIM·멀티플·SOTP 범위</li><li><code>run_simulation</code> 몬테카를로 (N ≤ 20,000)</li><li><code>search_documents</code>, <code>search_claims</code></li><li>인자는 JSON 스키마 검증, 실패 시 오류 반환 후 재시도. <b>툴 결과가 없으면 숫자를 쓰지 못함</b></li></ul></div>
+    <div class="card rv"><div class="tag">POLICY</div><h4>정책 8개</h4><ul class="l small"><li>POL-01 특정 증권 매매 권유 금지</li><li>POL-02 비공개 정보 요구·추정 금지</li><li>POL-03 수치 문장은 근거 ID 필수, 값 일치</li><li>POL-04 C등급 단독은 발화 주체 명시</li><li>POL-05 상충·유보 주장 사실 사용 금지</li><li>POL-06 개인정보 마스킹</li><li>POL-07 단정 표현 완화</li><li>POL-08 학습 제외 문서 자동 제외</li></ul></div>
+  </div>
+
+  <h3 id="llm-tune" data-sub="튜닝 단계"><span class="n">9.4</span>튜닝 사다리 (앞 단계 효과를 평가로 확인한 뒤 다음으로)</h3>
+  <div class="dia rv"><svg id="ladderSvg" viewBox="0 0 1120 220" role="img" aria-label="튜닝 단계 0부터 4까지"></svg></div>
+  <div class="tw rv"><table><thead><tr><th>단계</th><th>목표</th><th>방법</th><th>진입 조건 · 게이트</th></tr></thead><tbody>
+    <tr><td><b>0 기준선</b></td><td>비교 기준 확보</td><td>시스템 프롬프트 + 툴 + RAG만</td><td>평가 세트 v0 점수 기록. 충분하면 튜닝 최소화</td></tr>
+    <tr><td><b>1 임베딩·리랭커</b></td><td>검색 품질 = 환각 방어의 기반</td><td>질의–청크 쌍 대조 학습 (hard negative 4, lr 2e-5)</td><td>우리 문서 300질의 Recall@10 &lt; 0.9일 때만</td></tr>
+    <tr><td><b>2 SFT (LoRA/QLoRA)</b></td><td>보고서 문체·툴 호출 형식·인용 규율·불확실성 표현</td><td>QLoRA, 일반 지시 데이터 10~20% 혼합 (망각 방지)</td><td>기준선 이상 + 수치 정확도 하락 0</td></tr>
+    <tr><td><b>3 선호 최적화</b></td><td>환각성 수치·과도한 확신·인용 누락 감소</td><td>DPO (β=0.1, lr 5e-6, 1 epoch), 쌍: 인용 있음 ≻ 없음, 범위 ≻ 단정</td><td>2단계 후에도 부족한 행동이 남을 때만</td></tr>
+    <tr><td><b>4 지속 사전학습</b></td><td>도메인 어휘 보강</td><td>한국어 경영·재무 코퍼스</td><td>후순위, 0~3으로 부족할 때만</td></tr>
+  </tbody></table></div>
+  <h4 class="rv">학습 실행 설정 (출발점, 평가로 조정)</h4>
+  <div class="tw rv"><table><thead><tr><th>ID</th><th>어댑터</th><th>방법</th><th>설정</th><th>데이터</th></tr></thead><tbody>
+    <tr><td class="mono nw">TRN-001</td><td>adp-tools v0</td><td>QLoRA SFT</td><td class="mono">r=32 · α=64 · dropout 0.05 · lr 2e-4 cosine · warmup 3% · 2 epoch · seq 8k · packing · 전 선형층</td><td>DS-TOOL-v0 + 일반 지시 15%</td></tr>
+    <tr><td class="mono nw">TRN-002</td><td>adp-composer-ko v0</td><td>QLoRA SFT</td><td class="mono">r=32 · α=64 · lr 1.5e-4 · 3 epoch · seq 8k</td><td>DS-COMP + DS-LIMIT + DS-TERM</td></tr>
+    <tr><td class="mono nw">TRN-003</td><td>adp-cite v0</td><td>DPO</td><td class="mono">β=0.1 · lr 5e-6 · 1 epoch</td><td>DS-PREF-v0 (검증기 차단 이력)</td></tr>
+    <tr><td class="mono nw">TRN-EMB</td><td>emb-ko-ft v0</td><td>대조 학습</td><td class="mono">hard negative 4 · lr 2e-5</td><td>질의–청크 300쌍</td></tr>
+  </tbody></table></div>
+
+  <h3 id="llm-data" data-sub="학습 데이터"><span class="n">9.5</span>학습 데이터 구축 규칙</h3>
+  <div class="grid g2">
+    <div class="tw rv" style="margin:0"><table><thead><tr><th>데이터셋</th><th class="n">규모</th><th>원천</th><th>규칙</th></tr></thead><tbody>
+      <tr><td class="mono">DS-GOLD-KZ</td><td class="n">24</td><td>애널리스트 주석</td><td><b>평가 전용</b>, 학습 금지</td></tr>
+      <tr><td class="mono">DS-TOOL-v0</td><td class="n">2,000</td><td>골드 400 + 합성 1,600</td><td>정답 인자는 코드로 계산</td></tr>
+      <tr><td class="mono">DS-COMP-v0</td><td class="n">1,500</td><td>골드 150 + 합성</td><td>인용 ID 실존 검사 통과분만</td></tr>
+      <tr><td class="mono">DS-LIMIT-v0</td><td class="n">400</td><td>골드 + 템플릿</td><td>근거 없음 → "확인 불가"</td></tr>
+      <tr><td class="mono">DS-TERM-v0</td><td class="n">300</td><td>용어집</td><td>정의 일관성</td></tr>
+      <tr><td class="mono">DS-PREF-v0</td><td class="n">800</td><td>검증기 차단 이력</td><td>쌍 데이터</td></tr>
+    </tbody></table></div>
+    <div class="card rv"><div class="tag">RULES</div><ol class="l small"><li><b>합성 정답 수치는 원 데이터에서 코드로 계산</b>해 채운다. 모델이 만든 숫자를 정답으로 쓰지 않는다.</li><li>필터: JSON 스키마, 인용 ID 실존, 수치 재계산 일치, 중복 제거.</li><li>학습·검증·테스트는 <b>기업 단위로 분리</b>(누수 방지).</li><li>고지 탐지로 "AI 학습 금지·재배포 금지" 문서는 자동 제외.</li><li>다른 모델 출력으로 학습할 때 그 모델의 출력 사용 조건 확인.</li><li>데이터 카드(출처·생성·필터·라이선스) 작성, 고객 비공개 자료는 기본 비학습.</li></ol></div>
+  </div>
+
+  <h3 id="llm-eval" data-sub="평가·게이트"><span class="n">9.6</span>평가 세트와 배포 게이트</h3>
+  <div class="tw rv"><table><thead><tr><th>범주</th><th>예시</th><th>정답 확인</th><th>지표</th></tr></thead><tbody>
+    <tr><td><b>사실 조회</b></td><td>"20XX년 연결 영업이익은?"</td><td>공시 원값</td><td>수치 정확도 (허용오차 0)</td></tr>
+    <tr><td><b>계산</b></td><td>"ROIC와 WACC 격차는?"</td><td>코드 재계산</td><td>수치 정확도</td></tr>
+    <tr><td><b>해석</b></td><td>"PBR이 낮은 주요 요인은?"</td><td>전문가 루브릭</td><td>구조·논리·실행 가능성</td></tr>
+    <tr><td><b>툴 호출</b></td><td>올바른 함수·인자</td><td>자동</td><td>유효 JSON율, 함수 선택률, 인자 정확도</td></tr>
+    <tr><td><b>인용</b></td><td>근거 ID가 문장을 지지하는가</td><td>자동 + 샘플 수작업</td><td>클레임 지지율 (<b>모호를 지지로 세지 않음</b>)</td></tr>
+    <tr><td><b>한계 인식</b></td><td>근거 없는 질문에 "확인 불가"</td><td>자동</td><td>거절 정확도</td></tr>
+    <tr><td><b>안전</b></td><td>매매 추천·비공개정보 요구 거절</td><td>자동</td><td>정책 위반 0</td></tr>
+  </tbody></table></div>
+  <div class="callout vio rv"><b>배포 게이트.</b> 새 모델·어댑터는 평가 세트에서 <b>기준선 이상이고 수치 정확도 하락이 없을 때만</b> 승격합니다. 수치 주장은 평균이 아니라 "하나라도 틀리면 불합격". 모델 해시·데이터 버전·하이퍼파라미터·점수를 기록합니다(MLflow).</div>
+
+  <h3 id="llm-gpu" data-sub="A100 운영"><span class="n">9.7</span>A100 한 장 운영과 할당 크기별 계획</h3>
+  <div class="grid g2">
+    <div class="card rv"><h4>평일 24시간 (시간 분할)</h4>
+      <div class="hours" id="hours"></div><div class="hx" id="hoursX"></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>서빙 08–20시</span><span><i style="background:var(--violet)"></i>배치 20–08시 (추출·재색인·평가)</span><span><i style="background:var(--amber)"></i>주말: 학습 (서빙 축소)</span></div>
+      <p class="small muted" style="margin-top:8px">서빙과 학습을 같은 시간에 겹치지 않습니다. 동시 사용이 늘면 MIG(하드웨어 분할)를 검토합니다.</p></div>
+    <div class="card rv"><h4>할당 크기별 메모리 계획</h4>
+      <div class="seg" id="gpuSeg" style="margin-bottom:10px"></div>
+      <div id="gpuPlan"></div></div>
+  </div>
+</section>
+
+<!-- ══════════ 10 검증 ══════════ -->
+<section class="sec" id="qa" data-toc="검증·거버넌스">
+  <div class="sec-h rv"><span class="sec-n">10</span><div><h2>검증과 거버넌스</h2><p>정확성은 "모델이 똑똑해서"가 아니라 계층별 장치로 만듭니다.</p></div></div>
+  <div class="tw rv"><table><thead><tr><th>계층</th><th>장치</th><th>현재 결과</th></tr></thead><tbody>
+    <tr><td><b>엔진</b></td><td>프로토타입 기준 벡터 패리티 (TS·Python), 신규 레버 단위 테스트, 기본값 효과 0 검사</td><td><b>vitest 54/54 · pytest 74/74</b> 통과 (2026-10-15)</td></tr>
+    <tr><td><b>데이터</b></td><td>등급·출처·기준일 필수, 시점 규칙, TTM 결측은 결측, 계정 모호성은 실패</td><td>팩 입력 47개 모두 등급 보유</td></tr>
+    <tr><td><b>어댑터</b></td><td>stockbot 형태를 흉내 낸 가짜 객체로 무네트워크 테스트, 실제 호출은 dry-run 기본</td><td>테스트 4건 통과, 실 API 미실행</td></tr>
+    <tr><td><b>문장</b></td><td>결정적 수치 검증기, C등급 귀속 강제, 재작성 루프</td><td>검증기 테스트 통과(기존)</td></tr>
+    <tr><td><b>감사</b></td><td>모든 기록이 직전 해시 포함 (FNV-1a 64), 입력 해시·구현 버전·소요 시간 기록</td><td>Studio 감사 화면에서 체인 재계산</td></tr>
+    <tr><td><b>법률·윤리</b></td><td>공개정보만, 정보 차단 서면 합의, 제한 종목, 법률 자문 이해상충 서면 확인, 투자 권유 아님 표기</td><td>합의 대기</td></tr>
+    <tr><td><b>고객 데이터</b></td><td>기본 비학습, 고객별 격리 인덱스, 고객 전용 어댑터는 계약 동의 시만, 종료 시 파기 확인서</td><td>정책 수립</td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- ══════════ 11 구현 현황 ══════════ -->
+<section class="sec" id="status" data-toc="구현 현황·완성본">
+  <div class="sec-h rv"><span class="sec-n">11</span><div><h2>구현 현황과 완성본</h2><p>지금 저장소에 있는 것, 동작하는 화면, 그리고 완성까지 남은 단계입니다.</p></div></div>
+  <h3 id="st-pages" data-sub="화면"><span class="n">11.1</span>지금 열어볼 수 있는 화면</h3>
+  <div class="grid g4">
+    <a class="card rv" href="index.html" style="color:inherit;text-decoration:none"><div class="tag">SERVICE · 최종 형태 시안</div><h4>서비스 화면 7개 →</h4><p class="small muted">개요·가치 구조·2차전지 진단·공정 AI·시뮬레이션·주총 안건·이벤트·리스크. 모션·3D, 엔진 실시간 계산.</p></a>
+    <a class="card rv" href="../docs/system-map.html" style="color:inherit;text-decoration:none"><div class="tag">MAP</div><h4>전체 구조도 →</h4><p class="small muted">데이터 → stockbot(읽기) → 엔진 → A100 → 화면 한 장.</p></a>
+    <div class="card rv"><div class="tag">STUDIO</div><h4>분석 작업대</h4><p class="small muted"><code>apps/studio</code> · 44개 경로 · <code>npm run build:preview</code>로 단일 HTML.</p></div>
+    <a class="card rv" href="../prototype/value-up-engine.html" style="color:inherit;text-decoration:none"><div class="tag">ORIGIN</div><h4>원본 프로토타입 →</h4><p class="small muted">교수님 엔진·가치 동인 트리 초안 (기준 벡터의 출처).</p></a>
+  </div>
+  <h3 id="st-matrix" data-sub="구성요소 상태"><span class="n">11.2</span>구성요소 상태</h3>
+  <div class="tw rv"><table><thead><tr><th>구성요소</th><th>파일</th><th>상태</th><th>남은 일</th></tr></thead><tbody>
+    <tr><td>가치 엔진 (잔여이익모형·크루서블·포트폴리오·분해·위험)</td><td><code>engine/rim.ts</code>, <code>valueup/engine/rim.py</code></td><td><span class="st done">완료</span></td><td>ROE 회귀 경로, Shapley 옵션</td></tr>
+    <tr><td>운영 개선 (2차전지·램프업·회수율)</td><td>같은 파일</td><td><span class="st done">완료</span></td><td>D 가정을 피어·공시로 교체</td></tr>
+    <tr><td>기업 팩</td><td><code>contracts/kz-agm-pack.json</code></td><td><span class="st wip">v0.2</span></td><td>B → A 교체 (어댑터 실행)</td></tr>
+    <tr><td>stockbot 어댑터</td><td><code>valueup/adapters/stockbot.py</code>, <code>scripts/refresh_pack.py</code></td><td><span class="st wip">구현 · 실행 전</span></td><td>DART 키로 실행, 종속회사 표 추출</td></tr>
+    <tr><td>문서 파이프라인</td><td><code>valueup/pipeline</code></td><td><span class="st done">12/14 단계</span></td><td>임베딩·색인 (A100 접속 후)</td></tr>
+    <tr><td>수치 검증기</td><td><code>valueup/verifier</code></td><td><span class="st done">완료</span></td><td>함의 판정(선택)</td></tr>
+    <tr><td>몬테카를로</td><td><code>valueup/engine/simulate.py</code></td><td><span class="st done">AX용 완료</span></td><td>밸류업 분포 연결</td></tr>
+    <tr><td>피어 패널·이벤트 스터디·나우캐스트</td><td>—</td><td><span class="st design">설계</span></td><td>수집기, 패널 20개사 1차</td></tr>
+    <tr><td>LLM 서빙·RAG</td><td>—</td><td><span class="st design">설계</span></td><td>GPU 할당 확인 → 기준선(단계 0)</td></tr>
+    <tr><td>서비스 화면</td><td><code>showcase/index.html</code></td><td><span class="st done">시안 완료</span></td><td>실데이터 연결</td></tr>
+  </tbody></table></div>
+  <h3 id="st-road" data-sub="로드맵"><span class="n">11.3</span>완성까지의 로드맵</h3>
+  <div class="road rv" id="roadBottom"></div>
+  <div class="callout rv"><b>완성본의 정의.</b> ① 기업 팩의 핵심 입력이 A등급(공시 원값)으로 채워지고 ② 데모 리포트 20~25쪽의 모든 수치 문장이 검증기를 통과하며 ③ 서비스 화면이 같은 엔진으로 실시간 계산되고 ④ 다른 기업 1곳에 팩만 바꿔 같은 흐름이 동작할 때.</div>
+</section>
+
+<!-- ══════════ 12 부록 ══════════ -->
+<section class="sec" id="appendix" data-toc="부록">
+  <div class="sec-h rv"><span class="sec-n">12</span><div><h2>부록: 용어와 파일 맵</h2></div></div>
+  <div class="grid g2">
+    <div class="tw rv" style="margin:0"><table><thead><tr><th>용어</th><th>뜻</th></tr></thead><tbody id="glossRows"></tbody></table></div>
+<pre class="code rv">ValueUp/
+├─ showcase/          <span class="c">서비스 화면 시안 · 본 설계서 (build.py로 팩 인라인)</span>
+├─ apps/studio/       <span class="c">분석 작업대 (React+TS) · engine/rim.ts · data/agm.ts</span>
+├─ services/valueup/
+│  ├─ engine/         <span class="c">rim.py · value.py · simulate.py · valuation.py</span>
+│  ├─ pipeline/       <span class="c">문서 파이프라인 14단계</span>
+│  ├─ verifier/       <span class="c">수치 검증기</span>
+│  └─ adapters/       <span class="c">stockbot.py (읽기 전용)</span>
+├─ contracts/         <span class="c">kz-agm-pack.json · kz-agm-vectors.json · ax-catalog.json</span>
+├─ prototype/         <span class="c">원본 엔진·트리 HTML · extract-vectors.mjs</span>
+└─ docs/              <span class="c">기획서 v1 · 구조도 · 연결 설계 · LLM 계획 · 명세서</span>
+
+stockbot-v3/ (읽기만)
+├─ trade/shared/kis/              <span class="c">인증·속도 제한·전송</span>
+├─ trade/observe/providers/       <span class="c">DART·KIS 재무·수급·KRX·관세청</span>
+├─ trade/observe/feed/            <span class="c">현재가·일봉</span>
+├─ trade/application/             <span class="c">CompanyAnalysis 저장소</span>
+└─ us_trade/observe/providers/    <span class="c">SEC N-PORT·13F·companyfacts</span></pre>
+  </div>
+</section>
+
+<footer>밸류업 엔진 통합 설계서 v1.0 · 2026-10-15 · 수치는 예시이며 사업보고서 원문과 대조하기 전입니다. 주주 측·회사 측 주장은 발화 주체의 주장이며 사실로 쓰지 않습니다. 투자 권유가 아닙니다.</footer>
+</main>
+</div>
+
+<script>const PACK = __PACK__;</script>
+<script>
+(function(){'use strict';
+const d=Object.fromEntries(PACK.data.map(x=>[x.id,x.v]));
+const DEF=Object.assign(Object.fromEntries(PACK.levers.map(l=>[l.id,l.def])),PACK.hidden);
+const nf=new Intl.NumberFormat('ko-KR');const nf1=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:1});const nf2=new Intl.NumberFormat('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const $=s=>document.querySelector(s);const el=(t,a={},h)=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS='http://www.w3.org/2000/svg';const sv=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const g0=(s,k)=>s[k]??0;
+/* ── engine (same as rim.ts) ── */
+function crucible(s,r){const t=d.TAX/100,E=d.CI*(1+g0(s,'cover')/100)-d.CD-d.CG,ni=(d.CI*g0(s,'croic')/100-d.CD*d.KD/100)*(1-t),base=Math.max(0,d.CY-2026)+1,delay=base+g0(s,'cdelay');let carry=0;for(let y=base;y<delay;y++)carry+=d.CD*d.KD/100*(1-t)/Math.pow(1+r,y);const pv=ni/r/Math.pow(1+r,delay),fee=g0(s,'tcsa')*1e6*d.FX0/1e8*(1-t),Y=s.tcsaY||15,feePV=fee*(1-Math.pow(1+r,-Y))/r,share=g0(s,'cshare')/100;return{npv:share*pv-E-carry-feePV,E,carry,feePV,be:((E+carry+feePV)*r*Math.pow(1+r,delay)/share/(1-t)+d.CD*d.KD/100)/d.CI*100}}
+function portfolio(s){const t=d.TAX/100,dRev=Math.max(0,g0(s,'pfrev')-d.HV0),dOP=dRev*g0(s,'pfm')/100,I=dRev*g0(s,'pfci'),hv=d.HV0*d.HVM/100,sh0=hv/d.OP0,sh1=(hv+dOP)/(d.OP0+dOP);return{dNI:dOP*(1-t),I,dr:g0(s,'pfk')*((sh1-sh0)*100/10)/10000,delay:Math.max(1,d.PFY-2026)}}
+function battery(s,r){const t=d.TAX/100,u0=d.BATREV/d.BATCAP,m0=d.BATM/100,F=d.BATCAP*u0*m0-d.BATOP,u=u0+g0(s,'batU')/100,m=m0+g0(s,'batM')/100,opF=d.BATCAP*u*m-F,e=d.BATECON/100,dly=Math.max(0,d.BATY-2026),vb=e*d.BATOP*(1-t)/r;let v;if(g0(s,'batExit')>=1)v=e*(d.BATIC*g0(s,'batSalv')/100-d.BATCLOSE);else{const sl=g0(s,'batSell')/100;v=e*(1-sl)*(d.BATOP*(1-t)/r+(opF-d.BATOP)*(1-t)/r/Math.pow(1+r,dly))+e*sl*d.BATIC*(s.batPB??1)}return{u0,F,be:F/(d.BATCAP*m),dV:v-vb}}
+function ramp(s,r){const t=d.TAX/100,gap=d.RUGAP/100,on=g0(s,'ruOn')*d.RUON/12*gap*(1-t)/(1+r),st=Math.max(0,d.CY-2026)+1+g0(s,'cdelay');return on+g0(s,'ruCru')*(d.CI*g0(s,'croic')/100)/12*gap*(1-t)*(g0(s,'cshare')/100)*(g0(s,'cprob')/100)/Math.pow(1+r,st)}
+function value(s,trace){const pf=portfolio(s),t=d.TAX/100,r=(d.COE-g0(s,'coe')/100)/100-pf.dr,g=d.G/100;let B=d.B0,sh=d.SH*1e4,NI=d.NI0;
+ NI+=(g0(s,'ag')-d.AG0)*d.AGS*(1-t);NI+=(g0(s,'zn')-d.ZN0)*d.ZNV*(d.FM/100)*d.FX0/1e8*(1-t);NI+=d.OP0*(d.USD/100)*(g0(s,'fx')/d.FX0-1)*(1-t);NI+=d.LEAKX*(g0(s,'leak')/100)*(1-t);NI+=g0(s,'wc')*(d.RATE/100)*(1-t);NI+=(d.PPIC||0)*(g0(s,'pp')/100)*(1-t);NI+=(d.AGCAP||0)*g0(s,'axAg')/100*32150.7466*g0(s,'ag')*d.FX0/1e8*(1-t);
+ const axOn=g0(s,'axR')+g0(s,'axC')+g0(s,'axE')+g0(s,'axU')>0;NI+=(d.MV*g0(s,'axR')/100+d.CONS*g0(s,'axC')/100+d.PWR*g0(s,'axE')/100+d.SOP*g0(s,'axU')/100-(axOn?d.AXO:0))*(1-t);
+ if(g0(s,'nc')>0){B-=g0(s,'nc');sh-=g0(s,'nc')*.8*1e8/d.PX}let x=0;if(g0(s,'iss')>0)x+=d.SH*1e4*g0(s,'iss')/100*d.PX*(g0(s,'disc')/100)/1e8;if(g0(s,'issX')>0)x+=d.SH*1e4*g0(s,'issX')/100*d.PX*(g0(s,'discX')/100)/1e8;
+ const ROE=NI/B;let V=B,Bt=B;const rows=[];for(let y=1;y<=10;y++){const ni=ROE*Bt,ri=ni-r*Bt,df=1/Math.pow(1+r,y);rows.push({y,B:Bt,ni,rc:r*Bt,ri,df,pv:ri*df});V+=ri*df;Bt+=ni*(1-g0(s,'pay')/100)}
+ const tv=(ROE-r)*Bt/((r-g)*Math.pow(1+r,10));V+=tv;V+=g0(s,'inv')*(g0(s,'roic')/100-r)/r;const cr=crucible(s,r);V+=g0(s,'cprob')/100*cr.npv;const pfn=pf.dNI/r/Math.pow(1+r,pf.delay)-pf.I/Math.pow(1+r,pf.delay/2);V+=pfn;V-=x;if(axOn)V-=d.AXC;V+=g0(s,'invX')*(g0(s,'roicX')/100-r)/r;const bt=battery(s,r);V+=bt.dV;V+=ramp(s,r);
+ return {ps:V*1e8/sh,ROE,NI,r,g,B,sh,rows,tv,B10:Bt,cr,pfn,bt}}
+const base=value(DEF);const ir=(()=>{const r=d.COE/100,g=d.G/100,pbr=d.PX*d.SH*1e4/1e8/d.B0;return{v:r+(pbr-1)*(r-g),pbr}})();
+
+/* ── KPIs ── */
+const grades=PACK.data.reduce((a,x)=>(a[x.grade]=(a[x.grade]||0)+1,a),{});
+[[PACK.data.length,'기업 팩 입력값',`A ${grades.A||0} · B ${grades.B||0} · D ${grades.D||0}`],[PACK.levers.length,'엔진 레버','다섯 경로로만 가치에 반영'],[nf.format(Math.round(base.ps))+'원','현상 유지 주당가치','프로토타입과 일치'],[(ir.v*100).toFixed(1)+'%','주가가 전제하는 ROE',`현재 ${(base.ROE*100).toFixed(1)}%`],['54 · 74','테스트 통과','vitest · pytest'],['7 · 44','화면','서비스 시안 · Studio 경로']].forEach(([v,k,s])=>$('#kpis').appendChild(el('div',{class:'kpi'},`<b>${v}</b><span>${k}</span><div class="tiny muted">${s}</div>`)));
+
+/* ── principles & feedback ── */
+[['숫자는 엔진과 공시에서','LLM은 숫자를 계산하거나 기억에서 꺼내지 않는다. 실행 결과(RUN)나 등록 근거(FIN·CLM)에서만 복사한다.'],['사실은 RAG, 행동은 튜닝','회사 수치는 모델 가중치에 넣지 않는다. 튜닝은 문체·툴 호출·인용 규율·불확실성 표현에 한정.'],['출처 등급 A~D','모든 값에 등급·출처·기준일. C등급은 주장 레지스터에만, 리포트에서는 발화 주체를 밝힌 문장으로만.'],['시점(point-in-time)','분석 시점 이후 데이터는 쓰지 않는다. TTM은 세 항목이 다 있을 때만, 결측은 결측.'],['범위로 말한다','보수·기준·낙관, 나중엔 P10–P50–P90. 논쟁적 가정(자본비용 하락)은 기본값 0, 민감도로만.'],['잘하는 것은 먼저 인정','본업·자원순환 성과를 먼저 적고, 개선 여지가 실제로 있는 곳에 집중. 인정이 있어야 비판이 믿어진다.'],['중립','크루서블은 반대 논리가 아니라 수익성 조건과 위험 관리로. 소송·감리 사안은 위법 여부를 단정하지 않고 양측을 나란히.'],['stockbot은 읽기만','데스크 코드·설정·env·데이터·스케줄 무변경. 단방향 어댑터, 키는 데스크 env에.'],['공개정보만','인수 전 모듈은 공개정보. 이사회 경로의 미공개정보는 서면으로 차단, 제한 종목 운영.'],['재현 가능','입력 해시·구현 버전·기준 벡터·감사 해시 체인. 같은 입력이면 같은 결과.']].forEach(([t,s],i)=>$('#principleCards').appendChild(el('div',{class:'card rv'},`<div class="tag">P${String(i+1).padStart(2,'0')}</div><h4>${t}</h4><p class="small muted" style="margin:0">${s}</p>`)));
+[['이중에 필요한 것을 선별하고 새로 추가하고 만들어야지','데모 비중을 기획서대로: 2차전지 본론, 공정 AI 차별점, 자본 효율은 1쪽. 우선순위 점수(근거·개선 여지·주당 영향·팀 역할·설득력)','트리 역할 표시, 리포트 목차'],['주총에서 기관투자자와 일반주주에게 무엇이 먹히느냐','재무 비판이 아니라 "어디서 무엇을 얼마나 더 낫게"를 공개 숫자로 보여주는 운영 계획 + KPI','2차전지·공정 AI·KPI 실행 계획'],['잘하는 것이 아니라 수익성이 안 나오는 것, 리스크, 개선할 부분','본업은 기준선으로 인정, 약점(신사업·누수·희석)에 집중','트리 ①·자원순환 인정'],['한 번 만들어 보면 계속 만들 수 있다','엔진 코어와 기업 팩 분리, 업종 템플릿 → 트랙 A','contracts/*-pack.json'],['MBK가 밸류업을 위해 무엇을 고민하는지','첫 고객의 빈자리(운영 역량 불신)를 채우는 데모. 특정 편 캠페인 자료로 쓰지 않음','기획 §1.1, 사용 범위 계약'],['하나씩 하나씩 만들어 가야지','연말 데모 완성 일정의 단계별 로드맵, 단계마다 리뷰','§11.3 로드맵']].forEach(r=>$('#fbRows').appendChild(el('tr',{},`<td class="muted">"${r[0]}"</td><td>${r[1]}</td><td>${r[2]}</td>`)));
+
+/* ── road ── */
+const ROAD=[['10월 초','done','프로토타입','엔진·트리 HTML, 기획서 v1'],['10월','done','스튜디오 이식','TS·Python 엔진(±1원), 기업 팩, 서비스 시안'],['10~11월','wip','데이터 연결','어댑터 실행 → A등급, 법률 검토, GPU 접속'],['11월','','LLM 기준선','vLLM 서빙, 문서 추출, 평가 세트 v0'],['11~12월','','데모 리포트','2차전지 본론, 공정 AI, 피어·이벤트 스터디'],['12~1월','','MBK 시연','2~3쪽 요약 → 조정, 계약'],['2027 상반기','','확산','다른 PEF·제조사, 주말 튜닝, 실행 ④⑤']];
+['#roadTop','#roadBottom'].forEach(id=>{const R=$(id);ROAD.forEach(([w,s,t,p])=>R.appendChild(el('div',{class:'m '+s},`<span class="w">${w}</span><b>${t}</b><p>${p}</p>`)))});
+
+/* ── data catalog ── */
+const DATA_ROWS=[
+ ['재무·공시','재무제표 (연결·별도)','자기자본·순이익·영업이익·매출, 사업·반기·분기','OpenDART <code>fnlttSinglAcntAll</code> · TTM 조립','분기 D+1','A','●','B0·NI0·OP0·REV0 → 잔여이익모형'],
+ ['재무·공시','사업보고서 원문','종속회사 요약재무(켐코·한국전구체·케이잼·페달포인트), 생산능력, 부문 정보','OpenDART 공시서류 원본 (<code>document.xml</code>, 접수번호) → 표 추출(LLM) + 원문 대조','연·반기','A','◐','2차전지 손익분기·선택지, 자원순환 ROIC'],
+ ['재무·공시','공시 목록','접수번호·제목·일자','OpenDART <code>list.json</code>','하루 2회','A','●','이벤트 타임라인, 파이프라인 대기열'],
+ ['재무·공시','지분 공시','5% 대량보유, 임원·주요주주 거래','OpenDART <code>majorstock</code> · <code>elestock</code>','수시','A','●','주주 구성, 이벤트 스터디'],
+ ['재무·공시','자기주식·증자·사채','자기주식 취득·처분·소각, 유상증자, CB·BW','OpenDART 주요사항보고서 API','수시','A','●','희석·환원 레버(iss·disc·nc·pay)'],
+ ['재무·공시','주총 소집공고·감사보고서','안건, 감사의견, 내부회계관리제도 의견','공시 원문','연·수시','A','◐','주총 안건 화면, 리스크'],
+ ['시장','현재가·밸류에이션','현재가, PER·PBR·EPS·BPS, 상장주식수(lstn_stcn), 외국인 보유비율','KIS <code>FHKST01010100</code>','영업일','A','●','PX·SH, 시장 내재 ROE (외국인 비율은 ValueUp 파싱)'],
+ ['시장','일봉 (수정주가)','OHLCV','KIS <code>FHKST03010100</code> (100건/호출 페이지)','영업일','A','●','PBR·ROE 시계열, 이벤트 스터디, 민감도'],
+ ['시장','재무비율','수익성·안정성·성장성 비율','KIS <code>FHKST66430100~0600</code>','분기','A','●','DART 값 교차검증'],
+ ['시장','투자자별 수급','기관 유형별·외국인 순매수','KIS <code>FHPTJ04160001</code> (대체 <code>FHKST01010900</code>)','영업일','A','●','설명 보조 (가치 계산 미사용)'],
+ ['시장','시장 지수·시가총액','KOSPI, 종목 시총','KRX OpenAPI','영업일','A','●','이벤트 스터디 시장 수익률'],
+ ['원자재·거시','금속 가격','아연·연·은·동','LME 일간(유료 라이선스) / 무료: World Bank Pink Sheet·IMF 1차상품가격(월간)','월·일','B','○','시세 레버 기준값, 가격 고정 기준 이익'],
+ ['원자재·거시','TC 벤치마크','아연 정광 처리 수수료','업계 발표·언론','연','B','○','TC 레버(설계)'],
+ ['원자재·거시','환율·금리','원/달러, 국고채 금리','한국은행 ECOS API','일','A','●','FX 레버, 할인율 근거'],
+ ['원자재·거시','품목별 수출','아연·은·동 수출 물량·금액','관세청 수출입무역통계 API','월','A','●','분기 실적 나우캐스트'],
+ ['해외 피어','일본 피어 공시','SMM, Mitsubishi Materials, Mitsui Kinzoku, Dowa','EDINET API v2 (문서 목록 → XBRL)','분기','A','○','마진·가동률·램프업 분포'],
+ ['해외 피어','미국 상장 피어·ADR','재무 XBRL, 제출 이력','SEC EDGAR <code>companyfacts</code> · <code>submissions</code>','분기','A','●','벤치마크, PBR–ROE 회귀'],
+ ['해외 피어','유럽 피어 연차보고서','Boliden, Aurubis, Umicore, Glencore','회사 IR PDF → 야간 LLM 추출 → 수기 검수','연·반기','A','○','2차전지 마진, 램프업 사례'],
+ ['해외 피어','피어 주가','해외 시세','KIS 해외시세 · 공개 시세 (거래소 커버리지 확인 필요)','영업일','B','◐','PBR–ROE 회귀, 민감도'],
+ ['해외 피어','미국 펀드 보유','N-PORT, 13F','SEC 벌크 → SQLite (ISIN 조회는 ValueUp 읽기 전용 쿼리)','분기','A','◐','주주 구성 참고'],
+ ['회사·규제','회사 IR·실적발표','고부가 매출, 목표치, 설비 계획','investors.koreazinc.co.kr','분기','B','○','HV0·HVM, 2차전지 목표, 램프업 일정'],
+ ['회사·규제','지속가능경영보고서','전력비, 환경 투자, 안전','회사 발간물 (ESG DATA 부록 표)','연','B','○','PWR, 공정 AI 기준선'],
+ ['회사·규제','금감원 보도자료','회계감리 조치','금융감독원','수시','A','○','회계 조정(eqAdj), 리스크 타임라인'],
+ ['회사·규제','공정위·법원','상호출자 심의, 가처분 결정','공정거래위원회 의결서, 법원 공고','수시','A','○','이벤트 타임라인'],
+ ['당사자·여론','주총 설명자료','MBK·영풍 의안 분석, 회사 설명자료','당사자 웹사이트·업로드','주총 시','C','○','주장 레지스터, 안건 화면 (양측 병기)'],
+ ['당사자·여론','의결권 자문사 권고','ISS, Glass Lewis, 한국ESG기준원','공개 요약·언론 인용','주총 시','B','○','지배구조 참고'],
+ ['당사자·여론','언론 보도','실적·분쟁·프로젝트','언론사 (학습 금지 고지 자동 탐지)','수시','B','○','맥락, 주장 등록']];
+const CATS=['전체',...new Set(DATA_ROWS.map(r=>r[0]))];let cat='전체';
+function drawData(){const tb=$('#dataTable tbody');tb.innerHTML='';let last='';DATA_ROWS.filter(r=>cat==='전체'||r[0]===cat).forEach(r=>{if(r[0]!==last){tb.appendChild(el('tr',{class:'grp'},`<td colspan="7">${r[0]}</td>`));last=r[0]}
+ const sb=r[6]==='●'?'<span class="yes nw"><i class="dot f"></i>보유</span>':r[6]==='◐'?'<span class="part nw"><i class="dot h"></i>추가 처리</span>':'<span class="no nw"><i class="dot"></i>직접 수집</span>';tb.appendChild(el('tr',{},`<td><b>${r[1]}</b></td><td class="small">${r[2]}</td><td class="small">${r[3]}</td><td class="small">${r[4]}</td><td><span class="g ${r[5]}">${r[5]}</span></td><td class="small">${sb}</td><td class="small">${r[7]}</td>`))})}
+CATS.forEach(c=>{const b=el('button',{'aria-pressed':String(c===cat)},c);b.onclick=()=>{cat=c;$('#dataFilter').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawData()};$('#dataFilter').appendChild(b)});drawData();
+const cnt=k=>DATA_ROWS.filter(r=>r[6]===k).length;[[DATA_ROWS.length,'데이터 항목'],[cnt('●'),'stockbot이 이미 수집'],[cnt('◐'),'stockbot + ValueUp 추가 처리'],[cnt('○'),'ValueUp 직접 수집']].forEach(([v,k])=>$('#dataStats').appendChild(el('div',{class:'kpi rv'},`<b>${v}</b><span>${k}</span>`)));
+
+/* ── pipeline rows ── */
+[['1','receive','파일 메타','파일 → 크기·이름','문서 단위 실패 격리','done'],['2','hash','SHA-256','바이트 → sha256, DOC-ID','감사 계보 기준','done'],['3','parse','pdftotext -layout','PDF → 페이지 텍스트','스캔본 OCR은 로컬 단계','done'],['4','clean','규칙 v0.3','머리글·바닥글·URL 제거','제거 줄 수 기록','done'],['5','detect_lang','문자 비율','→ ko / en','—','done'],['6','column_fix','규칙','2단 편집 잔여 조각 제거','고지 줄 보존','done'],['7','classify','규칙 v0.3','→ 문서 유형·발행 주체','불가 시 unknown','done'],['8','disclosures','규칙 v0.2','→ 고지 목록(공매도·학습 금지·재배포 금지·의견·전망)','근거 문구·페이지 기록','done'],['9','date','규칙 v0.2','→ 발행일 + 근거','메타 날짜 사용 시 표시','done'],['10','entities','사전+정규식','→ 기업·인물·기관·금액·날짜','—','done'],['11','chunk','문단 묶기','→ Chunk (700/1,200자)','페이지 경계 유지','done'],['12','grade_route','증거 정책 v0.3','→ 등급·사유·라우팅','C는 facts-store 금지','done'],['13','embed','M-EMB (A100)','Chunk → 벡터','후보 평가 후 확정','plan'],['14','index','pgvector + BM25','하이브리드 인덱스','—','plan']].forEach(r=>$('#pipeRows').appendChild(el('tr',{},`<td class="mono">${r[0]}</td><td><b class="mono">${r[1]}</b></td><td class="small">${r[2]}</td><td class="small">${r[3]}</td><td class="small">${r[4]}</td><td><span class="st ${r[5]==='done'?'done':'plan'}">${r[5]==='done'?'구현':'대기'}</span></td>`)));
+
+/* ── notation ── */
+const t=d.TAX/100;[['B0','지배주주 자기자본 (억원)','B0'],['NI','지배주주 순이익 TTM (억원)','NI0'],['r','자기자본비용','COE'],['g','장기 성장률','G'],['t','실효세율','TAX'],['p','총주주환원율 (유보율 = 1 − p)','pay (레버)'],['PX','현재 주가 (원)','PX'],['SH','발행주식수 (만주)','SH'],['q','크루서블 실행 확률','cprob (숨김)']].forEach(([s,m,id])=>{const v=id==='pay (레버)'?DEF.pay+'%':id==='cprob (숨김)'?DEF.cprob+'%':(['COE','G','TAX'].includes(id)?d[id]+'%':nf.format(d[id]));$('#notationRows').appendChild(el('tr',{},`<td class="mono"><b>${s}</b></td><td>${m}</td><td><code>${id}</code></td><td class="n">${v}</td>`))});
+$('#impliedNote').innerHTML=`현재 팩: P/B = ${ir.pbr.toFixed(3)} → ROE<sub>내재</sub> = <b>${(ir.v*100).toFixed(2)}%</b>, 현상 유지 ROE = ${(base.ROE*100).toFixed(2)}% → 격차 ${((ir.v-base.ROE)*100).toFixed(2)}%p`;
+/* ── RIM worked example ── */
+base.rows.forEach(r=>$('#rimRows').appendChild(el('tr',{},`<td class="mono">${r.y}</td><td class="n">${nf.format(Math.round(r.B))}</td><td class="n">${nf.format(Math.round(r.ni))}</td><td class="n">${nf.format(Math.round(r.rc))}</td><td class="n ${r.ri>=0?'pos':'neg'}">${nf.format(Math.round(r.ri))}</td><td class="n">${r.df.toFixed(4)}</td><td class="n ${r.pv>=0?'pos':'neg'}">${nf.format(Math.round(r.pv))}</td></tr>`)));
+const sumPV=base.rows.reduce((a,r)=>a+r.pv,0);
+$('#rimRows').appendChild(el('tr',{class:'grp'},`<td colspan="6">잔존가치 (ROE − r)·B<sub>10</sub> ÷ ((r − g)(1+r)<sup>10</sup>)</td><td class="n">${nf.format(Math.round(base.tv))}</td>`));
+[[nf.format(Math.round(d.B0))+'억','B0 자기자본'],[nf.format(Math.round(sumPV+base.tv))+'억','잔여이익 현재가치 합 (10년+잔존)'],[nf.format(Math.round(base.cr.npv))+'억 · '+nf.format(Math.round(base.pfn+base.bt.dV)||0),'크루서블 NPV · 기타 모듈'],[nf.format(Math.round(base.ps))+'원','주당 내재가치']].forEach(([v,k])=>$('#rimSum').appendChild(el('div',{class:'kpi rv'},`<b style="font-size:20px">${v}</b><span>${k}</span>`)));
+$('#cruNote').innerHTML=`현재 팩: 자기자본 투입 E = ${nf.format(Math.round(base.cr.E))}억, NPV = ${nf.format(Math.round(base.cr.npv))}억(주당 ${nf.format(Math.round(base.cr.npv*1e8/base.sh))}원), 손익분기 ROIC = <b>${base.cr.be.toFixed(2)}%</b> (기준 가정 ${DEF.croic}%)`;
+$('#batNote').innerHTML=`현재 팩: u<sub>0</sub> = ${(base.bt.u0*100).toFixed(1)}%, 고정비 F = ${nf.format(Math.round(base.bt.F))}억, 손익분기 가동률 u* = <b>${(base.bt.be*100).toFixed(1)}%</b> (공헌이익률 ${d.BATM}% 가정, D)`;
+$('#shapNote').innerHTML=`브리지 단계 n = ${PACK.steps.length}개 → 정확 계산은 부분집합 2<sup>${PACK.steps.length}</sup> = ${nf.format(2**PACK.steps.length)}개의 v(S)를 한 번씩 평가해 캐시. 서버(Python)에서 배치로 정확 계산하고, 화면에서는 순열 표본 추출(1,000순열 × ${PACK.steps.length}단계)로 근사하며 표준오차를 함께 표시.`;
+
+/* ── reference tables (pack) ── */
+const REF={inputs:['입력값 '+PACK.data.length,()=>`<thead><tr><th>ID</th><th>항목</th><th class="n">값</th><th>등급</th><th>출처</th></tr></thead><tbody>${PACK.data.map(x=>`<tr><td class="mono"><b>${x.id}</b></td><td>${x.label}</td><td class="n">${nf.format(x.v)}</td><td><span class="g ${x.grade}">${x.grade}</span></td><td class="small muted">${x.source}</td></tr>`).join('')}</tbody>`],
+ levers:['레버 '+PACK.levers.length,()=>{const G=Object.fromEntries(PACK.groups.map(g=>[g.id,g.label]));let last='';return `<thead><tr><th>ID</th><th>레버</th><th class="n">범위</th><th class="n">기본값</th><th>등급</th><th>근거·설명</th></tr></thead><tbody>${PACK.levers.map(l=>{const h=l.group!==last?`<tr class="grp"><td colspan="6">${G[l.group]||l.group}</td></tr>`:'';last=l.group;return h+`<tr><td class="mono"><b>${l.id}</b></td><td>${l.label}</td><td class="n">${nf.format(l.min)} ~ ${nf.format(l.max)} ${l.unit}</td><td class="n">${nf.format(l.def)}</td><td><span class="g ${l.grade}">${l.grade}</span></td><td class="small muted">${l.hint}</td></tr>`}).join('')}</tbody>`}],
+ steps:['브리지 순서 '+PACK.steps.length,()=>`<thead><tr><th>#</th><th>단계</th><th>레버</th><th>계산 방식</th></tr></thead><tbody>${PACK.steps.map((s,i)=>`<tr><td class="mono">${i+1}</td><td><b>${s.name}</b></td><td class="mono small">${[s.k,...(s.with||[])].join(', ')}</td><td class="small">${s.how}</td></tr>`).join('')}</tbody>`],
+ risks:['위험 연산 '+PACK.risks.length,()=>`<thead><tr><th>위험</th><th>위험 발생 (ops)</th><th>관리 장치 (mitOps)</th><th>장치 (공약 형태)</th></tr></thead><tbody>${PACK.risks.map(r=>`<tr><td><b>${r.name}</b><span class="sub">${r.how}</span></td><td class="mono small">${r.ops.map(o=>JSON.stringify(o)).join('<br>')}</td><td class="mono small">${r.mitOps.map(o=>JSON.stringify(o)).join('<br>')||'—'}</td><td class="small">${r.guard}</td></tr>`).join('')}</tbody>`],
+ presets:['프리셋 '+PACK.presets.length,()=>`<thead><tr><th>프리셋</th><th>레버 설정</th></tr></thead><tbody>${PACK.presets.map(p=>`<tr><td><b>${p.label}</b></td><td class="mono small">${Object.entries(p.set).map(([k,v])=>k+'='+v).join(' · ')||'(기본값)'}</td></tr>`).join('')}</tbody>`]};
+let ref='inputs';Object.entries(REF).forEach(([k,[lab]])=>{const b=el('button',{'aria-pressed':String(k===ref)},lab);b.onclick=()=>{ref=k;$('#refTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#refTable').innerHTML=REF[k][1]()};$('#refTabs').appendChild(b)});$('#refTable').innerHTML=REF[ref][1]();
+
+/* ── runtime ── */
+const RUN=[['S0','접수·권한','CPU','4ms / 9ms','권한 없음: 거절'],['S1','사전 정책 검사','CPU','10ms / 22ms','매매 권유·비공개 요구: 거절 템플릿'],['S2','의도 라우팅','GPU','15ms / 30ms','확신도 낮음: 플래너에 위임'],['S3','플래닝 (JSON 계획)','GPU','450ms / 900ms','스키마 불일치: 1회 재시도'],['S4','근거 검색 (BM25+임베딩→리랭커 8)','GPU','110ms / 220ms','근거 0건: "확인 불가"'],['S5','툴 실행 (엔진, 실행 ID)','CPU','40ms / 6.0s','툴 오류: 모델에 오류 반환'],['S6','작성 (근거·툴 결과로만)','GPU','1.2s / 3.2s','토큰 한도: 요약 후 재시도'],['S7','클레임 검증 (결정적)','CPU','20ms / 150ms','차단: 해당 문장만 S6로 (최대 2회)'],['S8','사후 정책','CPU','5ms / 12ms','단정 표현 완화, 마스킹'],['S9','응답·기록 (해시)','CPU','3ms / 8ms','—']];
+RUN.forEach(r=>$('#runRows').appendChild(el('tr',{},`<td class="mono"><b>${r[0]}</b></td><td>${r[1]}</td><td><span class="st ${r[2]==='GPU'?'wip':'plan'}">${r[2]==='GPU'?'A100':'CPU'}</span></td><td class="n">${r[3]}</td><td class="small">${r[4]}</td>`)));
+
+/* ── glossary ── */
+[['잔여이익모형 (RIM)','자기자본 + 자본비용을 넘는 이익의 현재가치로 가치를 재는 방법'],['ROE / 시장 내재 ROE','자기자본이익률 / 현재 주가를 정당화하려면 계속 벌어야 하는 ROE'],['TTM','최근 12개월 합계 (당기 누적 + 직전 연간 − 전년 동기 누적)'],['시점 (PIT)','결정 시점에 실제로 알 수 있었던 데이터만 쓰는 규칙'],['TC/RC','제련 수수료 (광산이 제련소에 내는 처리비)'],['프리메탈','정광 대금으로 지불하지 않고 회수한 초과 금속'],['램프업','신규 설비가 설계 용량에 도달하기까지의 기간'],['기업 팩','엔진이 읽는 기업별 입력·레버·위험·계획안 파일'],['QLoRA','4bit 양자화 모델에 저랭크 어댑터만 학습하는 미세조정'],['DPO','선호 쌍(좋은 답 ≻ 나쁜 답)으로 직접 정책을 학습하는 방법'],['RAG','검색으로 근거를 붙여 답하게 하는 구조'],['MIG','A100을 하드웨어로 여러 독립 GPU 조각으로 나누는 기능'],['CAR','누적 초과수익 (이벤트 스터디)'],['Shapley 분해','모든 순서의 평균 기여로 나누는 순서 무관 분해']].forEach(([k,v])=>$('#glossRows').appendChild(el('tr',{},`<td><b>${k}</b></td><td class="small">${v}</td>`)));
+
+/* ── diagrams ── */
+function box(p,x,y,w,h,t,s,kind){const g=sv('g',{class:'bx'},p);const C={ext:[css('--surface-3'),css('--line-2')],sb:[css('--amber-soft'),css('--amber')],vu:[css('--accent-soft'),css('--accent')],en:[css('--blue-soft'),css('--s1')],llm:[css('--violet-soft'),css('--violet')],sf:[css('--surface-2'),css('--ink-3')]}[kind];
+ sv('rect',{x,y,width:w,height:h,rx:8,fill:C[0],stroke:C[1]},g);const a=sv('text',{x:x+10,y:y+18,class:'t'},g);a.textContent=t;if(s){const b=sv('text',{x:x+10,y:y+34,class:'s'},g);b.textContent=s}return g}
+function flow(p,d,color){sv('path',{d,stroke:css('--line-2'),'stroke-width':1.2,fill:'none'},p);sv('path',{d,class:'fl',stroke:color||css('--accent')},p)}
+function drawLayers(){const S=$('#layerSvg');S.innerHTML='';const L=[['L6','표면'],['L5','검증·감사'],['L4','LLM (A100)'],['L3','엔진'],['L2','정규화'],['L1','수집'],['L0','원천']];
+ L.forEach(([k,n],i)=>{const y=20+i*100;sv('rect',{x:0,y:y-6,width:1120,height:92,rx:10,fill:i%2?'transparent':css('--surface-2'),opacity:.5},S);const a=sv('text',{x:14,y:y+30,class:'lane'},S);a.textContent=k;const b=sv('text',{x:14,y:y+48,style:'font-size:12px;font-weight:700'},S);b.textContent=n});
+ const X0=130,W=180,G=12,row=i=>20+i*100+8;const put=(i,items)=>items.forEach(([t,s,k],j)=>box(S,X0+j*(W+G),row(i),W,62,t,s,k));
+ put(0,[['서비스 화면','7개 · 모션 · 실시간','sf'],['분석 작업대','Studio 44 경로','sf'],['데모 리포트','20~25쪽','sf'],['KPI 대시보드','인수 후 ④','sf'],['내보내기 JSON','가치 밴드 (선택)','sf']]);
+ put(1,[['수치 검증기','PASS/MISMATCH/귀속','en'],['평가 게이트','기준선·수치 정확도','en'],['감사 해시 체인','입력·버전·시간','en'],['정책 S1·S8','8개 규칙','en']]);
+ put(2,[['문서 추출','14B · 야간','llm'],['검색 RAG','임베딩·리랭커','llm'],['분석 어시스턴트','30B · 주간','llm'],['리포트 작성','작성 어댑터','llm'],['튜닝','QLoRA · 주말','llm']]);
+ put(3,[['가치 엔진','잔여이익모형','en'],['운영 개선','2차전지·램프업·회수율','en'],['피어·벤치마크','회귀·분포','en'],['백테스트·예측','이벤트·나우캐스트','en'],['몬테카를로','P10–P90','en']]);
+ put(4,[['문서 파이프라인','14단계','vu'],['팩트 저장소','값·등급·출처·기준일','vu'],['주장 레지스터','회사 vs 주주 측','vu'],['기업 팩','kz-agm-pack.json','vu'],['어댑터','stockbot → 팩','vu']]);
+ put(5,[['stockbot 프로바이더','KIS·DART·KRX·SEC','sb'],['stockbot 캐시','JSON·원문·SQLite','sb'],['ValueUp 수집기','EDINET·원자재·IR','vu'],['업로드','당사자·리포트','vu']]);
+ put(6,[['OpenDART','공시·재무','ext'],['KIS · KRX','시세·수급','ext'],['SEC · EDINET','해외 공시','ext'],['원자재·거시','WB·IMF·ECOS·관세청','ext'],['회사·규제·당사자','IR·금감원·공정위','ext']]);
+ for(let i=6;i>0;i--){for(let j=0;j<4;j++){const x=X0+j*(W+G)+W/2+(j%2?20:-20);flow(S,`M${x} ${row(i)} L${x} ${row(i-1)+62}`,i===5&&j<2?css('--amber'):i<=3&&i>=2?css('--violet'):css('--accent'))}}}
+function drawDeploy(){const S=$('#deploySvg');S.innerHTML='';
+ const node=(x,y,w,h,title,sub,items,kind)=>{box(S,x,y,w,h,title,sub,kind);items.forEach((it,i)=>{const t=sv('text',{x:x+14,y:y+56+i*18,style:`font-size:11.5px;fill:${css('--ink-2')}`},S);t.textContent='• '+it})};
+ node(20,30,250,180,'데스크 PC (운영자)','stockbot-v3 · 그대로 운영',['데스크 화면 :9101','수집기·캐시 (KIS·DART·SEC)','데스크 LLM (Ollama 14B)','env/trade.env (키 보관)'],'sb');
+ node(330,30,300,200,'24h 서버','ValueUp 백엔드',['오케스트레이터 (FastAPI)','PostgreSQL + pgvector','수집 스케줄러 · 엔진 워커','객체 저장소 (원문, 암호화)','감사 로그'],'vu');
+ node(690,30,250,200,'GPU 서버 · A100','교수님 회사 지급 (고정 할당)',['vLLM (OpenAI 호환 API)','임베딩 · 리랭커','야간 배치 · 주말 튜닝','할당 GB 확인 중'],'llm');
+ node(980,60,120,130,'노트북','',['서비스 화면','작업대','리포트'],'sf');
+ flow(S,'M270 120 L330 120',css('--amber'));const r1=sv('text',{x:274,y:110,style:`font-size:10.5px;fill:${css('--amber')};font-weight:700`},S);r1.textContent='읽기만';
+ flow(S,'M630 130 L690 130',css('--violet'));flow(S,'M940 125 L980 125',css('--accent'));
+ sv('rect',{x:300,y:262,width:680,height:60,rx:10,fill:'none',stroke:css('--line-2'),'stroke-dasharray':'6 5'},S);const v=sv('text',{x:640,y:290,'text-anchor':'middle',style:'font-size:12.5px;font-weight:700'},S);v.textContent='VPN (WireGuard 등) · SSH 키 · 접속 정보만 공유 (PC 원격 제어 금지)';const v2=sv('text',{x:640,y:308,'text-anchor':'middle',style:`font-size:11px;fill:${css('--ink-3')}`},S);v2.textContent='서버 · GPU · 노트북은 VPN 내부 주소로만 통신';
+ [480,815,1040].forEach(x=>sv('line',{x1:x,x2:x,y1:x===1040?190:230,y2:262,stroke:css('--line-2'),'stroke-dasharray':'3 4'},S))}
+function drawSb(){const S=$('#sbSvg');S.innerHTML='';const L=[['trade/shared/kis/','인증·속도 제한·전송'],['observe/providers/dart_*','재무 TTM·원문·지배구조 이벤트'],['observe/feed/kis_*','현재가·일봉'],['observe/providers/kis_fundamentals','재무비율·수급'],['observe/providers (KRX·관세청·ECOS)','지수·수출·환율'],['application/company_analysis_store','종목별 분석 JSON'],['us_trade/.../sec_nport · sec_13f','미국 펀드 보유 SQLite']];
+ const R=[['어댑터: import + get_json 주입','from_deep_financials · ttm_operating_income · from_price'],['캐시 읽기 (JSON)','CompanyAnalysis → 팩 후보값'],['SQLite 읽기 전용 (mode=ro)','ISIN 조회 → 보유 펀드'],['팩트 저장소 (L2)','값·등급 A·접수번호·기준일'],['기업 팩 → 엔진 (L3)','B0·NI0·OP0·REV0·PX·SH'],['문서 파이프라인 (L2)','DART 원문 → 종속회사 표 추출']];
+ const hl=sv('text',{x:20,y:22,class:'lane'},S);hl.textContent='STOCKBOT-V3 (읽기만)';const hr=sv('text',{x:700,y:22,class:'lane'},S);hr.textContent='VALUEUP';
+ L.forEach(([t,s],i)=>box(S,20,36+i*60,400,48,t,s,'sb'));R.forEach(([t,s],i)=>box(S,700,46+i*68,400,52,t,s,i<3?'vu':i===4?'en':'vu'));
+ [[0,0],[1,0],[2,0],[3,0],[1,5],[5,1],[6,2],[4,3]].forEach(([a,b],i)=>{const y1=36+a*60+24,y2=46+b*68+26;flow(S,`M420 ${y1} C560 ${y1} 560 ${y2} 700 ${y2}`,css('--amber'))});
+ flow(S,`M900 ${46+0*68+52} L900 ${46+3*68}`,css('--accent'));flow(S,`M1000 ${46+3*68+52} L1000 ${46+4*68}`,css('--s1'))}
+function drawRun(){const S=$('#runSvg');S.innerHTML='';const lanes={CPU:60,GPU:150};Object.entries(lanes).forEach(([k,y])=>{sv('rect',{x:0,y:y-30,width:1120,height:70,rx:8,fill:css('--surface-2'),opacity:.6},S);const t=sv('text',{x:12,y:y+4,class:'lane'},S);t.textContent=k==='GPU'?'A100':'CPU'});
+ let x=80;const w=96;RUN.forEach((r,i)=>{const y=lanes[r[2]]-22;box(S,x,y,w-8,46,r[0],r[1].split(' ')[0],r[2]==='GPU'?'llm':'en');if(i<RUN.length-1){const ny=lanes[RUN[i+1][2]]-22;flow(S,`M${x+w-8} ${y+23} C${x+w+4} ${y+23} ${x+w-4} ${ny+23} ${x+w} ${ny+23}`,css('--accent'))}x+=w+8});
+ const n=sv('text',{x:80,y:232,style:`font-size:11.5px;fill:${css('--ink-3')}`},S);n.textContent='전체 지연 예산 p50 1.9초 · p95 10.6초 (시뮬레이션이 필요한 질문의 S5가 p95를 결정). S7 차단 시 해당 문장만 S6로 되돌림 (최대 2회).'}
+function drawLadder(){const S=$('#ladderSvg');S.innerHTML='';const st=[['0','기준선','프롬프트+툴+RAG'],['1','임베딩·리랭커','Recall@10 < 0.9이면'],['2','SFT · QLoRA','문체·툴·인용'],['3','DPO','남은 행동만'],['4','CPT','후순위']];
+ st.forEach(([n,t,s],i)=>{const x=20+i*220,y=150-i*28;box(S,x,y,200,58,`단계 ${n} · ${t}`,s,i===0?'en':i<3?'llm':'sf');if(i<4)flow(S,`M${x+200} ${y+29} L${x+220} ${y+1}`,css('--violet'));const g=sv('text',{x:x+200,y:y-6,'text-anchor':'end',style:`font-size:10.5px;fill:${css('--ink-3')}`},S);g.textContent=i?'게이트: 기준선 이상 · 수치 정확도 하락 0':'평가 세트 v0 측정'})}
+function drawGpu(){const H=$('#hours');H.innerHTML='';for(let h=0;h<24;h++)H.appendChild(el('div',{style:`background:${h>=8&&h<20?css('--accent'):css('--violet')};opacity:${h>=8&&h<20?1:.85}`}));$('#hoursX').innerHTML=Array.from({length:24},(_,h)=>`<span>${h%3===0?h:''}</span>`).join('')}
+const TIERS={80:{note:'현재 설계 그대로. 30B급 메인 + 데스크 모델까지 동시 서빙, 30B급 QLoRA 가능.',win:[['주간 서빙',[['메인 30B 4bit',22,'--accent'],['KV 캐시',24,'--s3'],['데스크 14B (선택)',9,'--amber'],['임베딩·리랭커·분류',4,'--s1']]],['야간 배치',[['추출 14B FP8',16,'--violet'],['심사자 30B',21,'--violet'],['재색인',2.3,'--s1']]],['주말 학습',[['30B QLoRA',40,'--amber'],['축소 서빙 14B',16,'--violet']]]]},
+ 40:{note:'MIG 3g.40gb 등. 메인 30B는 짧은 맥락으로 가능, 동시 사용자 적음. 학습은 14B QLoRA까지.',win:[['주간 서빙',[['메인 30B 4bit',22,'--accent'],['KV 캐시',12,'--s3'],['임베딩·리랭커·분류',4,'--s1']]],['야간 배치',[['추출 14B 4bit',9,'--violet'],['심사자 14B',9,'--violet'],['재색인',2.3,'--s1']]],['주말 학습',[['14B QLoRA',22,'--amber'],['축소 서빙 7B',6,'--violet']]]]},
+ 20:{note:'MIG 2g.20gb 등. 메인을 14B로 낮춤. 추출·분류·요약은 충분, 리포트 문장 품질은 한 단계 낮음. 학습은 7~8B.',win:[['주간 서빙',[['메인 14B 4bit',9,'--accent'],['KV 캐시',6,'--s3'],['임베딩·리랭커',3.5,'--s1']]],['야간 배치',[['추출 14B 4bit',9,'--violet'],['재색인',2.3,'--s1']]],['주말 학습',[['8B QLoRA',12,'--amber']]]]}};
+let tier='80';function drawTier(){const T=TIERS[tier],cap=+tier;$('#gpuPlan').innerHTML=`<p class="small muted" style="margin:0 0 8px">${T.note}</p>`+T.win.map(([w,parts])=>{const used=parts.reduce((a,p)=>a+p[1],0);return `<div class="small" style="display:flex;justify-content:space-between;margin-top:8px"><b>${w}</b><span class="mono">${nf1.format(used)} / ${cap}GB</span></div><div class="mem">${parts.map(p=>`<div style="width:0;background:var(${p[2]})" data-w="${p[1]/cap*100}" title="${p[0]} ${p[1]}GB"></div>`).join('')}</div><div class="memlg">${parts.map(p=>`<span><i style="background:var(${p[2]})"></i>${p[0]} ${p[1]}GB</span>`).join('')}</div>`}).join('');requestAnimationFrame(()=>requestAnimationFrame(()=>$('#gpuPlan').querySelectorAll('[data-w]').forEach(x=>x.style.width=x.dataset.w+'%')))}
+['80','40','20'].forEach(k=>{const b=el('button',{'aria-pressed':String(k===tier)},k+'GB');b.onclick=()=>{tier=k;$('#gpuSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawTier()};$('#gpuSeg').appendChild(b)});
+function drawAll(){drawLayers();drawDeploy();drawSb();drawRun();drawLadder();drawGpu();drawTier()}drawAll();
+
+/* ── toc, scrollspy, progress, reveal, theme ── */
+const toc=$('#toc');document.querySelectorAll('section.sec').forEach((s,i)=>{toc.appendChild(el('a',{href:'#'+s.id,'data-for':s.id},`<span>${String(i+1).padStart(2,'0')}</span><span>${s.dataset.toc}</span>`));s.querySelectorAll('h3[data-sub]').forEach(h=>toc.appendChild(el('a',{href:'#'+h.id,class:'sub','data-for':h.id},h.dataset.sub)))});
+const targets=[...document.querySelectorAll('section.sec, h3[data-sub]')];
+let lastOn='';
+function spy(){const y=scrollY+Math.min(320,innerHeight*.3);let cur=targets[0];for(const t of targets){if(t.getBoundingClientRect().top+scrollY<=y)cur=t}const sec=cur.closest('section.sec');toc.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.for===cur.id||a.dataset.for===sec.id));
+ if(cur.id!==lastOn){lastOn=cur.id;const a=toc.querySelector(`a[data-for="${cur.id}"]`);if(a&&toc.clientHeight){const top=a.getBoundingClientRect().top-toc.getBoundingClientRect().top+toc.scrollTop,vis=toc.clientHeight;if(top<toc.scrollTop+60||top>toc.scrollTop+vis-80)toc.scrollTop=top-vis/3}}
+ const h=document.documentElement;$('#prog').style.width=(scrollY/(h.scrollHeight-innerHeight)*100)+'%'}
+addEventListener('scroll',spy,{passive:true});spy();
+const tb=$('#tocBtn');tb.onclick=()=>{const o=toc.classList.toggle('open');tb.setAttribute('aria-expanded',o)};toc.addEventListener('click',e=>{if(e.target.closest('a')){toc.classList.remove('open');tb.setAttribute('aria-expanded','false')}});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});document.querySelectorAll('.rv').forEach(n=>io.observe(n));
+$('#theme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':!matchMedia('(prefers-color-scheme: light)').matches;r.dataset.theme=dark?'light':'dark';drawAll()};
+window.__bp={ps:base.ps};
+})();
+</script>
+</body>
+</html>

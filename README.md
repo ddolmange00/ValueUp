@@ -53,6 +53,11 @@ npm run build:preview                               # dist-preview/index.html (�
 - 모든 수치는 출처 등급(A 공시·규제기관, B 언론·IR, C 이해관계 출처, D 팀 가정, SYN 합성)을 가진다. C등급 수치는 주장으로만 등록한다.
 - `DEMO-S1`은 합성 데이터로 만든 시연 워크스페이스이며 실존 기업과 무관하다.
 
-## 서비스 화면 시안
+## 설계서와 서비스 화면 시안
 
-`showcase/index.html` — 최종 서비스 형태의 단독 HTML(모션·3D, 예시 데이터). 엔진은 `contracts/kz-agm-pack.json`을 인라인해 브라우저에서 계산한다. 수정은 `showcase/template.html`에서 하고 `python3 showcase/build.py`로 다시 만든다.
+| 파일 | 내용 |
+|---|---|
+| [`showcase/blueprint.html`](showcase/blueprint.html) | **통합 설계서 (한 페이지)**: 기획서, 설계 원칙, L0~L6 아키텍처, 공개 데이터 27종과 수집 경로, stockbot 관계(필요성·계층 매핑·쓰임), 엔진 수식, 알고리즘, LLM 런타임·튜닝 로직, 검증, 구현 현황 |
+| [`showcase/index.html`](showcase/index.html) | 최종 서비스 형태의 화면 시안(모션·3D, 예시 데이터) |
+
+두 파일 모두 `contracts/kz-agm-pack.json`을 인라인해 브라우저에서 엔진을 계산하는 단독 HTML이다. 수정은 `showcase/template.html`, `showcase/blueprint.template.html`에서 하고 `python3 showcase/build.py`로 다시 만든다.
