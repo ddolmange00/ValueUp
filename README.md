@@ -1,9 +1,50 @@
 # ValueUp
 
-기업 밸류업 엔진. 첫 적용 대상은 고려아연(2027년 3월 정기주총).
+제조 기업의 기존 강점에 AX(AI 전환)를 접목했을 때 기업가치(ROIC, PBR, PER)가 어떻게 달라지는지를 근거와 함께 정량화하는 컨설팅 시스템. 첫 대상은 고려아연이며, 교수님과 진행하는 기업가치 제고 연구와 함께 개발한다.
 
-- `prototype/value-up-engine.html` — 밸류업 엔진 프로토타입 (잔여이익모형, 레버, 공정 비교, 위험 시나리오)
-- `prototype/driver-tree.html` — 고려아연 가치 동인 트리 초안
-- `docs/engine-redesign-plan.md` — 피드백 반영 재설계 계획 (동인 선별, MBK 관점, 주총 메시지, 재사용 구조, 로드맵)
+산출물은 경영 개선 분석이며 투자 권유가 아니다. 의뢰자와 목적은 모든 산출물에 표시한다.
 
-프로토타입은 브라우저에서 바로 열면 됩니다.
+## 구성
+
+| 경로 | 내용 |
+|---|---|
+| `apps/studio` | ValueUp Studio 웹 앱(React + TypeScript). 데이터 입력부터 진단·시나리오·리포트·감사, LLM 런타임·평가·튜닝·인프라 화면까지 |
+| `services/valueup/pipeline` | 문서 파이프라인: 해시, 파싱, 정제, 분류, 고지 탐지, 개체, 청크, 증거 등급·라우팅 |
+| `services/valueup/engine` | 가치 동인 모형, 몬테카를로 시뮬레이션, 가치평가 도구 |
+| `services/valueup/verifier` | 리포트 문장의 수치·인용·귀속 검증기 |
+| `services/annotations` | 주장 골드 주석(평가 전용) |
+| `contracts` | 엔진 입력·과제 카탈로그·Python/TS 패리티 테스트 벡터 |
+| `prototype` | 주총 밸류업 엔진·가치 동인 트리 원본 프로토타입(단일 HTML) |
+| `docs` | 설계 문서 |
+
+## 빠른 시작
+
+```bash
+# 계산 엔진·파이프라인
+cd services && pip install -e '.[dev]' && python -m pytest -q
+
+# 스튜디오
+cd apps/studio && npm install && npm run dev        # http://localhost:5173
+npm run build:preview                               # dist-preview/index.html (단일 파일)
+```
+
+## 문서
+
+| 문서 | 내용 |
+|---|---|
+| [`docs/engine-redesign-plan.md`](docs/engine-redesign-plan.md) | **주총 밸류업 엔진 재설계**: 교수님 피드백, 동인 선별, MBK 관점, 공약 카드, 스튜디오 구현 방식 |
+| [`docs/system-specification.md`](docs/system-specification.md) | **서비스 기능·개발 명세서**: 설계 근거, 차별성, 정확성 장치, 기능·분석 방법론·AI 엔진·개발 명세, 구현 현황 |
+| [`docs/service-design.md`](docs/service-design.md) | 마스터 설계: 완성 형태, 워크플로, 아키텍처, 모듈, 데이터, 거버넌스 |
+| [`docs/studio-screens.md`](docs/studio-screens.md) | 스튜디오 화면 36개 경로 명세와 출처 표시 규칙 |
+| [`docs/pipeline-spec.md`](docs/pipeline-spec.md) | 문서 파이프라인·계산 엔진·검증기·LLM 런타임 명세와 실행 결과 |
+| [`docs/local-session-plan.md`](docs/local-session-plan.md) | 로컬 세션(A100 ×2) 작업 순서와 완료 기준 |
+| [`docs/knowledge-base.md`](docs/knowledge-base.md) | 용어, 프레임워크, 분석 기법, 문헌 |
+| [`docs/llm-tuning-plan.md`](docs/llm-tuning-plan.md) | 로컬 LLM 선택·튜닝·평가 |
+| [`docs/feasibility-and-demo-plan.md`](docs/feasibility-and-demo-plan.md) | 공개 데이터 가능성 평가, 인프라, 데모 계획 |
+| [`docs/value-up-research-outline.md`](docs/value-up-research-outline.md) | 연구 설계 |
+
+## 데이터 원칙
+
+- 원본 자료는 `data/raw/`에 두고 저장소에 넣지 않는다(gitignore).
+- 모든 수치는 출처 등급(A 공시·규제기관, B 언론·IR, C 이해관계 출처, D 팀 가정, SYN 합성)을 가진다. C등급 수치는 주장으로만 등록한다.
+- `DEMO-S1`은 합성 데이터로 만든 시연 워크스페이스이며 실존 기업과 무관하다.

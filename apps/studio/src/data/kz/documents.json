@@ -1,0 +1,957 @@
+[
+ {
+  "id": "DOC-C1E473",
+  "sha256": "c1e4732e5ae488e8beaa8f8e1884e319e23279148e8ff37705be600a7c8ad607",
+  "file_name": "TMC_Korea_Zinc_will_join_a_long_series_of_blue-chip_investors_that_have_been_burned_by_Nautilus___Iceberg_Research.pdf",
+  "title": "$TMC Korea Zinc will join a long series of blue-chip investors that have been burned by Nautilus",
+  "publisher": "Iceberg Research",
+  "publisher_type": "research",
+  "doc_type": "research",
+  "lang": "en",
+  "published_at": "2025-06-26",
+  "published_at_source": "URL 경로 일자",
+  "retrieved_at": "2026-10-08T10:32:38Z",
+  "source_url": "https://iceberg-research.com/2025/06/26/koreazinc/",
+  "pages": 8,
+  "bytes": 808796,
+  "chars": 18171,
+  "boilerplate_lines_removed": 19,
+  "grade": "C",
+  "grade_reasons": [
+   "출처 도메인 iceberg-research.com",
+   "투자 리서치: 발행자 포지션 확인 필요",
+   "발행자 공매도 포지션 고지",
+   "발행자 스스로 의견임을 명시",
+   "수치는 사실로 쓰지 않고 주장으로만 등록"
+  ],
+  "routing": [
+   "claims-register"
+  ],
+  "disclosures": [
+   {
+    "kind": "not_advice",
+    "label": "투자 조언 아님 고지",
+    "evidence": "…ction or other matter. This material is not (and may not be construed to be) legal, tax, investment, financial, or other advice. You should…",
+    "page": 6,
+    "effect": "권고 문장은 근거로 사용하지 않음"
+   },
+   {
+    "kind": "forward_looking",
+    "label": "예측 진술 포함 고지",
+    "evidence": "…escribed herein. This material contains forward-looking statements. Forward-looking statements are stateme…",
+    "page": 6,
+    "effect": "예측 문장은 '예측'으로 분류해 검증 대상에서 분리"
+   },
+   {
+    "kind": "short_position",
+    "label": "발행자 공매도 포지션 보유 고지",
+    "evidence": "…ultants, clients, and/or third-parties) has a short position in the securities (and/or options, swap…",
+    "page": 7,
+    "effect": "등급 C 고정. 투자 판단 문장은 '의견'으로만 분류"
+   },
+   {
+    "kind": "opinion_not_fact",
+    "label": "의견이며 사실 진술이 아님을 명시",
+    "evidence": "…ort and all statements contained herein are the opinion of Iceberg and are not statements of fact. You can publicly access any piece of e…",
+    "page": 7,
+    "effect": "모든 문장을 '의견' 기본값으로 분류"
+   },
+   {
+    "kind": "republication_prohibited",
+    "label": "무단 전재·재배포 금지",
+    "evidence": "…search (https://iceberg-research.com/). All Rights Reserved · Legal Disclaimer (https://iceberg-res…",
+    "page": 8,
+    "effect": "원문 재배포 금지. 요지와 짧은 인용만 사용"
+   }
+  ],
+  "entities": [
+   {
+    "kind": "ORG",
+    "value": "TMC",
+    "count": 25
+   },
+   {
+    "kind": "ORG",
+    "value": "Nautilus",
+    "count": 14
+   },
+   {
+    "kind": "ORG",
+    "value": "고려아연",
+    "count": 9
+   },
+   {
+    "kind": "ORG",
+    "value": "Energy Vault",
+    "count": 3
+   },
+   {
+    "kind": "ORG",
+    "value": "NOAA",
+    "count": 2
+   },
+   {
+    "kind": "ORG",
+    "value": "국제해저기구",
+    "count": 1
+   },
+   {
+    "kind": "DATE",
+    "value": "May 20",
+    "count": 2
+   },
+   {
+    "kind": "MONEY",
+    "value": "$11bn",
+    "count": 1
+   },
+   {
+    "kind": "MONEY",
+    "value": "$25mn",
+    "count": 1
+   },
+   {
+    "kind": "MONEY",
+    "value": "$50mn",
+    "count": 1
+   },
+   {
+    "kind": "MONEY",
+    "value": "$5mn",
+    "count": 1
+   },
+   {
+    "kind": "MONEY",
+    "value": "$60mn",
+    "count": 1
+   }
+  ],
+  "chunks": 34,
+  "stages": [
+   {
+    "stage": "receive",
+    "status": "ok",
+    "ms": 0.02,
+    "impl": "fs-stat",
+    "detail": "808,796 bytes"
+   },
+   {
+    "stage": "hash",
+    "status": "ok",
+    "ms": 2.91,
+    "impl": "sha256",
+    "detail": "c1e4732e5ae488e8…"
+   },
+   {
+    "stage": "parse",
+    "status": "ok",
+    "ms": 49.93,
+    "impl": "poppler-pdftotext-layout",
+    "detail": "8 pages"
+   },
+   {
+    "stage": "clean",
+    "status": "ok",
+    "ms": 1.37,
+    "impl": "rules-clean-v0.3",
+    "detail": "boilerplate 19 lines"
+   },
+   {
+    "stage": "detect_lang",
+    "status": "ok",
+    "ms": 3.33,
+    "impl": "hangul-latin-ratio",
+    "detail": "en"
+   },
+   {
+    "stage": "column_fix",
+    "status": "ok",
+    "ms": 5.02,
+    "impl": "rules-tail-hangul",
+    "detail": "0 lines fixed"
+   },
+   {
+    "stage": "classify",
+    "status": "ok",
+    "ms": 0.08,
+    "impl": "rules-classify-v0.3",
+    "detail": "research / research"
+   },
+   {
+    "stage": "disclosures",
+    "status": "ok",
+    "ms": 2.05,
+    "impl": "rules-disclosure-v0.2",
+    "detail": "5 found"
+   },
+   {
+    "stage": "date",
+    "status": "ok",
+    "ms": 0.08,
+    "impl": "rules-date-v0.2",
+    "detail": "2025-06-26"
+   },
+   {
+    "stage": "entities",
+    "status": "ok",
+    "ms": 10.68,
+    "impl": "gazetteer+regex-v0.2",
+    "detail": "12 kinds"
+   },
+   {
+    "stage": "chunk",
+    "status": "ok",
+    "ms": 0.33,
+    "impl": "paragraph-pack-v0.2 (target 700 chars)",
+    "detail": "34 chunks"
+   },
+   {
+    "stage": "grade_route",
+    "status": "ok",
+    "ms": 0.04,
+    "impl": "evidence-policy-v0.3",
+    "detail": "grade C"
+   },
+   {
+    "stage": "embed",
+    "status": "pending",
+    "ms": 0.0,
+    "impl": "GPU0 · 임베딩 모델(평가 후 확정)",
+    "detail": "로컬 GPU 서버에서 실행"
+   },
+   {
+    "stage": "index",
+    "status": "pending",
+    "ms": 0.0,
+    "impl": "pgvector + BM25",
+    "detail": "로컬 GPU 서버에서 실행"
+   }
+  ],
+  "title_ko": "[Iceberg Research] TMC 투자, Nautilus 투자자 손실 전례 반복 우려",
+  "summary_ko": "심해 채굴 기업 TMC에 대한 투자 리스크를 전신 Nautilus의 실패 사례와 배터리 화학 변화(LFP 확산)로 설명한다. 발행자는 다룬 증권(TMC)에 공매도 포지션을 보유할 수 있다고 고지한다.",
+  "counterpart": "회사 측 입장 미수집",
+  "claims": 4
+ },
+ {
+  "id": "DOC-974F77",
+  "sha256": "974f77d21c38654c4a1d1adae946f575fec59124d452e68ff21922c102036ab7",
+  "file_name": "Statement_Allegations_of_Self-Dealing_Over_KRW_100_Billion_of_Korea_Zinc_Funds_Deployed_Following_Chairman_Choi_Yun-birms_Personal_Investments.pdf",
+  "title": "Allegations of Self-Dealing: Over KRW 100 Billion of Korea Zinc Funds Deployed Following Chairman Choi Yun-birm’s Personal Investments Recent media reports have revealed a recurring pattern in which K",
+  "publisher": "발행 주체 미표기",
+  "publisher_type": "unknown",
+  "doc_type": "statement",
+  "lang": "en",
+  "published_at": "2026-03-17",
+  "published_at_source": "파일 메타데이터 작성일(추정)",
+  "retrieved_at": null,
+  "source_url": null,
+  "pages": 2,
+  "bytes": 102215,
+  "chars": 3988,
+  "boilerplate_lines_removed": 0,
+  "grade": "C",
+  "grade_reasons": [
+   "성명서 형식",
+   "본문에 발행 주체 표기 없음",
+   "발행 주체 미표기",
+   "수치는 사실로 쓰지 않고 주장으로만 등록"
+  ],
+  "routing": [
+   "claims-register"
+  ],
+  "disclosures": [],
+  "entities": [
+   {
+    "kind": "ORG",
+    "value": "고려아연",
+    "count": 9
+   },
+   {
+    "kind": "ORG",
+    "value": "원아시아파트너스",
+    "count": 1
+   },
+   {
+    "kind": "MONEY",
+    "value": "KRW 20 billion",
+    "count": 2
+   },
+   {
+    "kind": "MONEY",
+    "value": "KRW 80 billion",
+    "count": 2
+   },
+   {
+    "kind": "MONEY",
+    "value": "KRW 1 billion",
+    "count": 1
+   },
+   {
+    "kind": "MONEY",
+    "value": "KRW 100 Billion",
+    "count": 1
+   },
+   {
+    "kind": "MONEY",
+    "value": "KRW 100 billion",
+    "count": 1
+   },
+   {
+    "kind": "MONEY",
+    "value": "KRW 32 billion",
+    "count": 1
+   }
+  ],
+  "chunks": 7,
+  "stages": [
+   {
+    "stage": "receive",
+    "status": "ok",
+    "ms": 0.04,
+    "impl": "fs-stat",
+    "detail": "102,215 bytes"
+   },
+   {
+    "stage": "hash",
+    "status": "ok",
+    "ms": 0.65,
+    "impl": "sha256",
+    "detail": "974f77d21c38654c…"
+   },
+   {
+    "stage": "parse",
+    "status": "ok",
+    "ms": 17.09,
+    "impl": "poppler-pdftotext-layout",
+    "detail": "2 pages"
+   },
+   {
+    "stage": "clean",
+    "status": "ok",
+    "ms": 0.29,
+    "impl": "rules-clean-v0.3",
+    "detail": "boilerplate 0 lines"
+   },
+   {
+    "stage": "detect_lang",
+    "status": "ok",
+    "ms": 0.79,
+    "impl": "hangul-latin-ratio",
+    "detail": "en"
+   },
+   {
+    "stage": "column_fix",
+    "status": "ok",
+    "ms": 1.22,
+    "impl": "rules-tail-hangul",
+    "detail": "0 lines fixed"
+   },
+   {
+    "stage": "classify",
+    "status": "ok",
+    "ms": 0.09,
+    "impl": "rules-classify-v0.3",
+    "detail": "statement / unknown"
+   },
+   {
+    "stage": "disclosures",
+    "status": "ok",
+    "ms": 0.54,
+    "impl": "rules-disclosure-v0.2",
+    "detail": "0 found"
+   },
+   {
+    "stage": "date",
+    "status": "ok",
+    "ms": 0.02,
+    "impl": "rules-date-v0.2",
+    "detail": "none"
+   },
+   {
+    "stage": "entities",
+    "status": "ok",
+    "ms": 2.18,
+    "impl": "gazetteer+regex-v0.2",
+    "detail": "8 kinds"
+   },
+   {
+    "stage": "chunk",
+    "status": "ok",
+    "ms": 0.1,
+    "impl": "paragraph-pack-v0.2 (target 700 chars)",
+    "detail": "7 chunks"
+   },
+   {
+    "stage": "grade_route",
+    "status": "ok",
+    "ms": 0.02,
+    "impl": "evidence-policy-v0.3",
+    "detail": "grade C"
+   },
+   {
+    "stage": "embed",
+    "status": "pending",
+    "ms": 0.0,
+    "impl": "GPU0 · 임베딩 모델(평가 후 확정)",
+    "detail": "로컬 GPU 서버에서 실행"
+   },
+   {
+    "stage": "index",
+    "status": "pending",
+    "ms": 0.0,
+    "impl": "pgvector + BM25",
+    "detail": "로컬 GPU 서버에서 실행"
+   }
+  ],
+  "title_ko": "[성명서] 회장 개인 투자 이후 회사 자금 1,000억원 이상 투입 의혹",
+  "summary_ko": "회장 개인 투자 뒤 같은 대상에 회사 자금이 들어간 사례(엔터테인먼트 4개사, Chohocomnet)를 묶어 이해상충·자기거래 의혹을 제기한다. 언론 보도와 공시를 근거로 든다고 밝히지만 발행 주체 표기가 없다.",
+  "counterpart": "회사 측 입장 미수집",
+  "claims": 5
+ },
+ {
+  "id": "DOC-CA130B",
+  "sha256": "ca130b50932c5b12474b8f859fa20b01a183da85e78c32da0caf726402c74c16",
+  "file_name": "Statement_NPS_Withholds_Support_for_Reappointment_of_Korea_Zinc_Chairman_Yun-birm_Choi.pdf",
+  "title": "NPS Withholds Support for Reappointment of Korea Zinc Chairman Yun-birm Choi Cites governance and shareholder value concerns; backs none of management’s nominees The National Pension Service’s (NPS) S",
+  "publisher": "영풍·MBK파트너스",
+  "publisher_type": "party",
+  "doc_type": "statement",
+  "lang": "en",
+  "published_at": "2026-03-20",
+  "published_at_source": "파일 메타데이터 작성일(추정)",
+  "retrieved_at": null,
+  "source_url": null,
+  "pages": 2,
+  "bytes": 81036,
+  "chars": 3577,
+  "boilerplate_lines_removed": 0,
+  "grade": "C",
+  "grade_reasons": [
+   "성명서 형식",
+   "본문 서명: 'MBK Partners and Young Poong believe…'",
+   "분쟁 당사자 발행",
+   "수치는 사실로 쓰지 않고 주장으로만 등록"
+  ],
+  "routing": [
+   "claims-register"
+  ],
+  "disclosures": [],
+  "entities": [
+   {
+    "kind": "ORG",
+    "value": "국민연금",
+    "count": 7
+   },
+   {
+    "kind": "ORG",
+    "value": "고려아연",
+    "count": 5
+   },
+   {
+    "kind": "ORG",
+    "value": "MBK파트너스",
+    "count": 4
+   },
+   {
+    "kind": "ORG",
+    "value": "영풍",
+    "count": 3
+   },
+   {
+    "kind": "ORG",
+    "value": "한국ESG기준원",
+    "count": 2
+   },
+   {
+    "kind": "ORG",
+    "value": "ISS",
+    "count": 1
+   }
+  ],
+  "chunks": 6,
+  "stages": [
+   {
+    "stage": "receive",
+    "status": "ok",
+    "ms": 0.03,
+    "impl": "fs-stat",
+    "detail": "81,036 bytes"
+   },
+   {
+    "stage": "hash",
+    "status": "ok",
+    "ms": 0.52,
+    "impl": "sha256",
+    "detail": "ca130b50932c5b12…"
+   },
+   {
+    "stage": "parse",
+    "status": "ok",
+    "ms": 16.05,
+    "impl": "poppler-pdftotext-layout",
+    "detail": "2 pages"
+   },
+   {
+    "stage": "clean",
+    "status": "ok",
+    "ms": 0.16,
+    "impl": "rules-clean-v0.3",
+    "detail": "boilerplate 0 lines"
+   },
+   {
+    "stage": "detect_lang",
+    "status": "ok",
+    "ms": 0.31,
+    "impl": "hangul-latin-ratio",
+    "detail": "en"
+   },
+   {
+    "stage": "column_fix",
+    "status": "ok",
+    "ms": 0.55,
+    "impl": "rules-tail-hangul",
+    "detail": "0 lines fixed"
+   },
+   {
+    "stage": "classify",
+    "status": "ok",
+    "ms": 0.04,
+    "impl": "rules-classify-v0.3",
+    "detail": "statement / party"
+   },
+   {
+    "stage": "disclosures",
+    "status": "ok",
+    "ms": 0.22,
+    "impl": "rules-disclosure-v0.2",
+    "detail": "0 found"
+   },
+   {
+    "stage": "date",
+    "status": "ok",
+    "ms": 0.01,
+    "impl": "rules-date-v0.2",
+    "detail": "none"
+   },
+   {
+    "stage": "entities",
+    "status": "ok",
+    "ms": 0.88,
+    "impl": "gazetteer+regex-v0.2",
+    "detail": "6 kinds"
+   },
+   {
+    "stage": "chunk",
+    "status": "ok",
+    "ms": 0.05,
+    "impl": "paragraph-pack-v0.2 (target 700 chars)",
+    "detail": "6 chunks"
+   },
+   {
+    "stage": "grade_route",
+    "status": "ok",
+    "ms": 0.01,
+    "impl": "evidence-policy-v0.3",
+    "detail": "grade C"
+   },
+   {
+    "stage": "embed",
+    "status": "pending",
+    "ms": 0.0,
+    "impl": "GPU0 · 임베딩 모델(평가 후 확정)",
+    "detail": "로컬 GPU 서버에서 실행"
+   },
+   {
+    "stage": "index",
+    "status": "pending",
+    "ms": 0.0,
+    "impl": "pgvector + BM25",
+    "detail": "로컬 GPU 서버에서 실행"
+   }
+  ],
+  "title_ko": "[성명서] 국민연금, 최윤범 회장 재선임 지지 보류",
+  "summary_ko": "국민연금 수탁자책임전문위원회의 의결 내용과 ISS·한국ESG기준원 권고를 인용해 지배구조 문제를 제기한다. 말미에 영풍·MBK파트너스 명의의 입장이 있다.",
+  "counterpart": "회사 측 입장 미수집",
+  "claims": 7
+ },
+ {
+  "id": "DOC-7F7097",
+  "sha256": "7f7097fef6e6ee86d029721181a938a6984b7f32578f35b330a5a3ad4a0bd541",
+  "file_name": "Exclusive_FTC_probes_Korea_Zinc_battle___KBS___.pdf",
+  "title": "[Exclusive] FTC probes Korea Zinc battle",
+  "publisher": "KBS 뉴스",
+  "publisher_type": "media",
+  "doc_type": "news",
+  "lang": "en",
+  "published_at": "2026-06-11",
+  "published_at_source": "본문 '입력' 일자",
+  "retrieved_at": "2026-10-08T05:54:50Z",
+  "source_url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8583421",
+  "pages": 3,
+  "bytes": 10758106,
+  "chars": 4262,
+  "boilerplate_lines_removed": 23,
+  "grade": "B",
+  "grade_reasons": [
+   "출처 도메인 news.kbs.co.kr",
+   "언론 보도: 2차 출처",
+   "AI 학습 이용 금지 고지 → 학습 제외"
+  ],
+  "routing": [
+   "claims-register",
+   "context",
+   "exclude-from-training"
+  ],
+  "disclosures": [
+   {
+    "kind": "ai_training_prohibited",
+    "label": "AI 학습 이용 금지 고지",
+    "evidence": "…S. All rights reserved. 무단 전재, 재배포 및 이용(AI 학습 포함) 금지",
+    "page": 3,
+    "effect": "학습 데이터셋 제외. 검색 인용만 허용(법무 확인 대기)"
+   },
+   {
+    "kind": "republication_prohibited",
+    "label": "무단 전재·재배포 금지",
+    "evidence": "…자00297 (2010년 6월 23일) Copyright ⓒ KBS. All rights reserved. 무단 전재, 재배포 및 이용(AI 학습 포함) 금지",
+    "page": 3,
+    "effect": "원문 재배포 금지. 요지와 짧은 인용만 사용"
+   }
+  ],
+  "entities": [
+   {
+    "kind": "ORG",
+    "value": "고려아연",
+    "count": 7
+   },
+   {
+    "kind": "ORG",
+    "value": "영풍",
+    "count": 7
+   },
+   {
+    "kind": "ORG",
+    "value": "공정거래위원회",
+    "count": 6
+   },
+   {
+    "kind": "ORG",
+    "value": "MBK파트너스",
+    "count": 3
+   },
+   {
+    "kind": "DATE",
+    "value": "2026.06.11",
+    "count": 2
+   },
+   {
+    "kind": "PERCENT",
+    "value": "10.3 percent",
+    "count": 1
+   },
+   {
+    "kind": "DATE",
+    "value": "2010년 6월 23일",
+    "count": 1
+   },
+   {
+    "kind": "DATE",
+    "value": "2026.10.08",
+    "count": 1
+   }
+  ],
+  "chunks": 9,
+  "stages": [
+   {
+    "stage": "receive",
+    "status": "ok",
+    "ms": 0.03,
+    "impl": "fs-stat",
+    "detail": "10,758,106 bytes"
+   },
+   {
+    "stage": "hash",
+    "status": "ok",
+    "ms": 31.82,
+    "impl": "sha256",
+    "detail": "7f7097fef6e6ee86…"
+   },
+   {
+    "stage": "parse",
+    "status": "ok",
+    "ms": 30.22,
+    "impl": "poppler-pdftotext-layout",
+    "detail": "3 pages"
+   },
+   {
+    "stage": "clean",
+    "status": "ok",
+    "ms": 0.52,
+    "impl": "rules-clean-v0.3",
+    "detail": "boilerplate 23 lines"
+   },
+   {
+    "stage": "detect_lang",
+    "status": "ok",
+    "ms": 0.73,
+    "impl": "hangul-latin-ratio",
+    "detail": "en"
+   },
+   {
+    "stage": "column_fix",
+    "status": "ok",
+    "ms": 0.76,
+    "impl": "rules-tail-hangul",
+    "detail": "6 lines fixed"
+   },
+   {
+    "stage": "classify",
+    "status": "ok",
+    "ms": 0.08,
+    "impl": "rules-classify-v0.3",
+    "detail": "news / media"
+   },
+   {
+    "stage": "disclosures",
+    "status": "ok",
+    "ms": 0.56,
+    "impl": "rules-disclosure-v0.2",
+    "detail": "2 found"
+   },
+   {
+    "stage": "date",
+    "status": "ok",
+    "ms": 0.02,
+    "impl": "rules-date-v0.2",
+    "detail": "2026-06-11"
+   },
+   {
+    "stage": "entities",
+    "status": "ok",
+    "ms": 2.34,
+    "impl": "gazetteer+regex-v0.2",
+    "detail": "8 kinds"
+   },
+   {
+    "stage": "chunk",
+    "status": "ok",
+    "ms": 0.17,
+    "impl": "paragraph-pack-v0.2 (target 700 chars)",
+    "detail": "9 chunks"
+   },
+   {
+    "stage": "grade_route",
+    "status": "ok",
+    "ms": 0.02,
+    "impl": "evidence-policy-v0.3",
+    "detail": "grade B"
+   },
+   {
+    "stage": "embed",
+    "status": "pending",
+    "ms": 0.0,
+    "impl": "GPU0 · 임베딩 모델(평가 후 확정)",
+    "detail": "로컬 GPU 서버에서 실행"
+   },
+   {
+    "stage": "index",
+    "status": "pending",
+    "ms": 0.0,
+    "impl": "pgvector + BM25",
+    "detail": "로컬 GPU 서버에서 실행"
+   }
+  ],
+  "title_ko": "[KBS 단독] 공정위, 분쟁 과정의 해외 계열사 활용 순환출자에 탈법 잠정 결론",
+  "summary_ko": "2025년 1월 임시주총 전날 영풍 지분이 호주 자회사로 이전돼 생긴 상호주 구조에 대해 공정위가 탈법 행위라는 잠정 결론을 내리고 심사보고서를 상정했다고 보도한다. 영풍도 유사 사안으로 조사 중이다.",
+  "counterpart": "회사 답변 포함(진행 중 사안으로 언급 곤란)",
+  "claims": 4
+ },
+ {
+  "id": "DOC-A13662",
+  "sha256": "a13662c765806ef4946e98bde437cb46a7ce70b9937045a798a87f7fecd4bc31",
+  "file_name": "Press_Release_Korea_Zinc_Responds_to_Controversy_Over_TMC_Investment_and_Alleged_Violations_of_International_Law__Environmental_and_Social_Responsibility_Still_Lacking_-_CORI.pdf",
+  "title": "[Press Release] Korea Zinc Responds to Controversy Over TMC Investment and Alleged Violations of International Law… Environmental and Social Responsibility Still Lacking",
+  "publisher": "CORI (Climate Ocean Research Institute)",
+  "publisher_type": "ngo",
+  "doc_type": "press_release",
+  "lang": "en",
+  "published_at": "2025-09-24",
+  "published_at_source": "본문 게시일",
+  "retrieved_at": "2026-10-08T10:53:56Z",
+  "source_url": "https://cori.re.kr/en/?p=371",
+  "pages": 4,
+  "bytes": 527829,
+  "chars": 6601,
+  "boilerplate_lines_removed": 12,
+  "grade": "C",
+  "grade_reasons": [
+   "출처 도메인 cori.re.kr",
+   "옹호 단체 발행: 정책 입장 보유",
+   "수치는 사실로 쓰지 않고 주장으로만 등록"
+  ],
+  "routing": [
+   "claims-register"
+  ],
+  "disclosures": [
+   {
+    "kind": "republication_prohibited",
+    "label": "무단 전재·재배포 금지",
+    "evidence": "…National Tax Service Copyright © CORI. All Rights Reserved.",
+    "page": 4,
+    "effect": "원문 재배포 금지. 요지와 짧은 인용만 사용"
+   }
+  ],
+  "entities": [
+   {
+    "kind": "ORG",
+    "value": "TMC",
+    "count": 13
+   },
+   {
+    "kind": "ORG",
+    "value": "고려아연",
+    "count": 13
+   },
+   {
+    "kind": "ORG",
+    "value": "국제해저기구",
+    "count": 3
+   },
+   {
+    "kind": "ORG",
+    "value": "NOAA",
+    "count": 2
+   },
+   {
+    "kind": "DATE",
+    "value": "2025년 09월 24일",
+    "count": 1
+   },
+   {
+    "kind": "DATE",
+    "value": "August 20",
+    "count": 1
+   },
+   {
+    "kind": "DATE",
+    "value": "July 22",
+    "count": 1
+   },
+   {
+    "kind": "DATE",
+    "value": "June 20",
+    "count": 1
+   },
+   {
+    "kind": "MONEY",
+    "value": "KRW 180 billion",
+    "count": 1
+   }
+  ],
+  "chunks": 10,
+  "stages": [
+   {
+    "stage": "receive",
+    "status": "ok",
+    "ms": 0.04,
+    "impl": "fs-stat",
+    "detail": "527,829 bytes"
+   },
+   {
+    "stage": "hash",
+    "status": "ok",
+    "ms": 2.39,
+    "impl": "sha256",
+    "detail": "a13662c765806ef4…"
+   },
+   {
+    "stage": "parse",
+    "status": "ok",
+    "ms": 44.4,
+    "impl": "poppler-pdftotext-layout",
+    "detail": "4 pages"
+   },
+   {
+    "stage": "clean",
+    "status": "ok",
+    "ms": 0.35,
+    "impl": "rules-clean-v0.3",
+    "detail": "boilerplate 12 lines"
+   },
+   {
+    "stage": "detect_lang",
+    "status": "ok",
+    "ms": 0.6,
+    "impl": "hangul-latin-ratio",
+    "detail": "en"
+   },
+   {
+    "stage": "column_fix",
+    "status": "ok",
+    "ms": 0.87,
+    "impl": "rules-tail-hangul",
+    "detail": "0 lines fixed"
+   },
+   {
+    "stage": "classify",
+    "status": "ok",
+    "ms": 0.09,
+    "impl": "rules-classify-v0.3",
+    "detail": "press_release / ngo"
+   },
+   {
+    "stage": "disclosures",
+    "status": "ok",
+    "ms": 0.48,
+    "impl": "rules-disclosure-v0.2",
+    "detail": "1 found"
+   },
+   {
+    "stage": "date",
+    "status": "ok",
+    "ms": 0.02,
+    "impl": "rules-date-v0.2",
+    "detail": "2025-09-24"
+   },
+   {
+    "stage": "entities",
+    "status": "ok",
+    "ms": 2.21,
+    "impl": "gazetteer+regex-v0.2",
+    "detail": "9 kinds"
+   },
+   {
+    "stage": "chunk",
+    "status": "ok",
+    "ms": 0.09,
+    "impl": "paragraph-pack-v0.2 (target 700 chars)",
+    "detail": "10 chunks"
+   },
+   {
+    "stage": "grade_route",
+    "status": "ok",
+    "ms": 0.01,
+    "impl": "evidence-policy-v0.3",
+    "detail": "grade C"
+   },
+   {
+    "stage": "embed",
+    "status": "pending",
+    "ms": 0.0,
+    "impl": "GPU0 · 임베딩 모델(평가 후 확정)",
+    "detail": "로컬 GPU 서버에서 실행"
+   },
+   {
+    "stage": "index",
+    "status": "pending",
+    "ms": 0.0,
+    "impl": "pgvector + BM25",
+    "detail": "로컬 GPU 서버에서 실행"
+   }
+  ],
+  "title_ko": "[CORI 보도자료] TMC 투자 논란에 대한 회사 답변과 시민사회 우려",
+  "summary_ko": "TMC 투자의 국제법·ESG 정합성 문제를 제기하고, 고려아연의 8월 20일 서면 답변 요지를 소개하며 검증 절차와 이해관계자 대화를 요구한다.",
+  "counterpart": "회사 서면 답변 요지 포함(간접 인용)",
+  "claims": 4
+ }
+]
