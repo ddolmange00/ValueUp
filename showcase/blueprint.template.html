@@ -181,6 +181,27 @@ footer{padding:40px 0;color:var(--ink-4);font-size:12px}
 @media print{.bar,nav.toc{display:none}.layout{display:block}.rv{opacity:1;transform:none}body{background:#fff;color:#000}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
 @media (max-width:720px){.eq .f{white-space:normal;font-size:15px}.eq .f .frac{white-space:nowrap}}
+/* embedded pages viewer */
+.viewer{border:1px solid var(--line-2);border-radius:16px;background:var(--surface);overflow:hidden;box-shadow:var(--shadow);margin:12px 0 8px}
+.vbar{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.vtabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
+.vtabs::-webkit-scrollbar{display:none}
+.vtabs button{flex:none;font:inherit;font-size:13px;font-weight:700;color:var(--ink-3);background:none;border:1px solid transparent;border-radius:9px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.vtabs button small{font-weight:500;color:var(--ink-4);margin-left:6px;font-size:11px}
+.vtabs button:hover{color:var(--ink)}
+.vtabs button[aria-selected="true"]{color:var(--ink);background:var(--accent-soft);border-color:rgba(79,209,192,.4)}
+.vmeta{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+.vmeta .mono{font-size:11.5px;color:var(--ink-4);white-space:nowrap}
+.vstage{position:relative;height:min(82vh,880px);min-height:520px;background:var(--bg-0)}
+.vstage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg-0)}
+.vstage .vmsg{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;color:var(--ink-3);font-size:14px;text-align:center;padding:20px;line-height:1.7}
+.viewer.max{position:fixed;inset:0;z-index:100;margin:0;border:0;border-radius:0;display:flex;flex-direction:column}
+.viewer.max .vstage{flex:1;height:auto;min-height:0}
+body.vmax{overflow:hidden}
+.iconbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:120;background:var(--surface-3);color:var(--ink);border:1px solid var(--line-2);padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:var(--shadow);opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1}
+@media (max-width:720px){.vstage{height:72vh;min-height:440px}.vmeta .mono{display:none}}
 </style>
 </head>
 <body>
@@ -189,7 +210,7 @@ footer{padding:40px 0;color:var(--ink-4);font-size:12px}
   <span class="chip acc">v1.0 · 2026-10-15</span>
   <span class="chip warn">예시 데이터 · 원문 대조 전</span>
   <span class="sp"></span>
-  <a class="chip" href="index.html"><span class="hs">서비스 화면 </span>시안 →</a>
+  <a class="chip" href="#st-pages" data-open="service"><span class="hs">서비스 화면 </span>시안 →</a>
   <button class="iconbtn" id="tocBtn" aria-label="목차 열기" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <button class="iconbtn" id="theme" aria-label="밝기 테마 전환"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   <div class="prog" id="prog"></div>
@@ -255,10 +276,10 @@ footer{padding:40px 0;color:var(--ink-4);font-size:12px}
   <div class="tw rv"><table><thead><tr><th>장</th><th>내용</th><th class="n">비중</th><th>대응 화면 (서비스 시안)</th></tr></thead><tbody>
     <tr><td class="mono">0</td><td><b>요약</b> · 핵심 결론 3가지, 숫자 포함, 1쪽</td><td class="n">5%</td><td>—</td></tr>
     <tr><td class="mono">1</td><td><b>분석 원칙</b> · 공개정보만, 출처·기준 시점, 회사 발표와 주주 측 주장 구분, 범위 추정</td><td class="n">5%</td><td>본 설계서 §2</td></tr>
-    <tr><td class="mono">2</td><td><b>고려아연 가치 구조</b> · 동인 트리, 사업별 기여, 잘하는 부분 인정</td><td class="n">10%</td><td><a href="index.html#overview">01 개요</a> · <a href="index.html#tree">02 가치 구조</a></td></tr>
-    <tr><td class="mono">3</td><td><b>2차전지 소재 수익성 진단 (본론)</b> · 목표 대비 실적, 자회사별 진단, 손익분기, 원인 가설, 선택지 비교</td><td class="n">45%</td><td><a href="index.html#battery">03 2차전지 진단</a></td></tr>
-    <tr><td class="mono">4</td><td><b>공정 AI 실행안 (차별점)</b> · 출발점 인정, 램프업, 부산물 회수율, 세아 실적 대응, 100일 계획</td><td class="n">30%</td><td><a href="index.html#process">04 공정 AI</a></td></tr>
-    <tr><td class="mono">5</td><td><b>엔진 소개와 다음 단계</b> · 5개 모듈, 자본배분은 2단계 제안</td><td class="n">5%</td><td><a href="index.html#sim">05 시뮬레이션</a></td></tr>
+    <tr><td class="mono">2</td><td><b>고려아연 가치 구조</b> · 동인 트리, 사업별 기여, 잘하는 부분 인정</td><td class="n">10%</td><td><a href="#st-pages" data-open="service" data-hash="overview">01 개요</a> · <a href="#st-pages" data-open="service" data-hash="tree">02 가치 구조</a></td></tr>
+    <tr><td class="mono">3</td><td><b>2차전지 소재 수익성 진단 (본론)</b> · 목표 대비 실적, 자회사별 진단, 손익분기, 원인 가설, 선택지 비교</td><td class="n">45%</td><td><a href="#st-pages" data-open="service" data-hash="battery">03 2차전지 진단</a></td></tr>
+    <tr><td class="mono">4</td><td><b>공정 AI 실행안 (차별점)</b> · 출발점 인정, 램프업, 부산물 회수율, 세아 실적 대응, 100일 계획</td><td class="n">30%</td><td><a href="#st-pages" data-open="service" data-hash="process">04 공정 AI</a></td></tr>
+    <tr><td class="mono">5</td><td><b>엔진 소개와 다음 단계</b> · 5개 모듈, 자본배분은 2단계 제안</td><td class="n">5%</td><td><a href="#st-pages" data-open="service" data-hash="sim">05 시뮬레이션</a></td></tr>
   </tbody></table></div>
 
   <h3 id="plan-risk" data-sub="위험·일정"><span class="n">1.5</span>사업 위험과 일정</h3>
@@ -659,11 +680,21 @@ blocked → S6 문장 재작성 (최대 2회) → 실패 시 삭제 + "확인 �
 <section class="sec" id="status" data-toc="구현 현황·완성본">
   <div class="sec-h rv"><span class="sec-n">11</span><div><h2>구현 현황과 완성본</h2><p>지금 저장소에 있는 것, 동작하는 화면, 그리고 완성까지 남은 단계입니다.</p></div></div>
   <h3 id="st-pages" data-sub="화면"><span class="n">11.1</span>지금 열어볼 수 있는 화면</h3>
-  <div class="grid g4">
-    <a class="card rv" href="index.html" style="color:inherit;text-decoration:none"><div class="tag">SERVICE · 최종 형태 시안</div><h4>서비스 화면 7개 →</h4><p class="small muted">개요·가치 구조·2차전지 진단·공정 AI·시뮬레이션·주총 안건·이벤트·리스크. 모션·3D, 엔진 실시간 계산.</p></a>
-    <a class="card rv" href="../docs/system-map.html" style="color:inherit;text-decoration:none"><div class="tag">MAP</div><h4>전체 구조도 →</h4><p class="small muted">데이터 → stockbot(읽기) → 엔진 → A100 → 화면 한 장.</p></a>
-    <div class="card rv"><div class="tag">STUDIO</div><h4>분석 작업대</h4><p class="small muted"><code>apps/studio</code> · 44개 경로 · <code>npm run build:preview</code>로 단일 HTML.</p></div>
-    <a class="card rv" href="../prototype/value-up-engine.html" style="color:inherit;text-decoration:none"><div class="tag">ORIGIN</div><h4>원본 프로토타입 →</h4><p class="small muted">교수님 엔진·가치 동인 트리 초안 (기준 벡터의 출처).</p></a>
+  <p class="small muted">아래 화면은 모두 <b>이 파일 안에 들어 있습니다</b>. 탭을 누르면 원본 페이지가 이 자리에서 그대로 실행되므로 다른 파일 없이 열립니다. 화면 안의 버튼·슬라이더·테마 전환은 원본과 똑같이 동작하고, 위쪽 테마 버튼을 누르면 내장 화면도 같이 바뀝니다.</p>
+  <div class="viewer" id="viewer">
+    <div class="vbar">
+      <div class="vtabs" role="tablist" aria-label="내장 화면">
+        <button role="tab" data-pg="service" aria-selected="true">서비스 화면 시안<small>7화면</small></button>
+        <button role="tab" data-pg="studio" aria-selected="false">분석 작업대<small>Studio</small></button>
+        <button role="tab" data-pg="map" aria-selected="false">전체 구조도</button>
+        <button role="tab" data-pg="engine" aria-selected="false">원본 엔진 프로토타입</button>
+        <button role="tab" data-pg="tree" aria-selected="false">가치 동인 트리 초안</button>
+      </div>
+      <button class="iconbtn" id="vNew" aria-label="새 탭에서 열기" title="새 탭에서 열기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+      <button class="iconbtn" id="vMax" aria-label="크게 보기" aria-pressed="false" title="크게 보기 (Esc로 닫기)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <div class="vmeta"><span id="vDesc"></span><span class="mono" id="vSrc"></span></div>
+    <div class="vstage" id="vStage"><div class="vmsg" id="vMsg">화면은 이 영역이 보일 때 불러옵니다.</div></div>
   </div>
   <h3 id="st-matrix" data-sub="구성요소 상태"><span class="n">11.2</span>구성요소 상태</h3>
   <div class="tw rv"><table><thead><tr><th>구성요소</th><th>파일</th><th>상태</th><th>남은 일</th></tr></thead><tbody>
@@ -689,7 +720,7 @@ blocked → S6 문장 재작성 (최대 2회) → 실패 시 삭제 + "확인 �
   <div class="grid g2">
     <div class="tw rv" style="margin:0"><table><thead><tr><th>용어</th><th>뜻</th></tr></thead><tbody id="glossRows"></tbody></table></div>
 <pre class="code rv">ValueUp/
-├─ showcase/          <span class="c">서비스 화면 시안 · 본 설계서 (build.py로 팩 인라인)</span>
+├─ showcase/          <span class="c">서비스 화면 시안 · 본 설계서 (build.py로 팩·화면 내장)</span>
 ├─ apps/studio/       <span class="c">분석 작업대 (React+TS) · engine/rim.ts · data/agm.ts</span>
 ├─ services/valueup/
 │  ├─ engine/         <span class="c">rim.py · value.py · simulate.py · valuation.py</span>
@@ -713,7 +744,8 @@ stockbot-v3/ (읽기만)
 </main>
 </div>
 
-<script>const PACK = __PACK__;</script>
+<!--__PAGES__-->
+<script>const PACK = __PACK__;const PAGEMETA = __PAGEMETA__;</script>
 <script>
 (function(){'use strict';
 const d=Object.fromEntries(PACK.data.map(x=>[x.id,x.v]));
@@ -868,8 +900,56 @@ function spy(){const y=scrollY+Math.min(320,innerHeight*.3);let cur=targets[0];f
 addEventListener('scroll',spy,{passive:true});spy();
 const tb=$('#tocBtn');tb.onclick=()=>{const o=toc.classList.toggle('open');tb.setAttribute('aria-expanded',o)};toc.addEventListener('click',e=>{if(e.target.closest('a')){toc.classList.remove('open');tb.setAttribute('aria-expanded','false')}});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});document.querySelectorAll('.rv').forEach(n=>io.observe(n));
-$('#theme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':!matchMedia('(prefers-color-scheme: light)').matches;r.dataset.theme=dark?'light':'dark';drawAll()};
-window.__bp={ps:base.ps};
+$('#theme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':!matchMedia('(prefers-color-scheme: light)').matches;r.dataset.theme=dark?'light':'dark';drawAll();for(const f of Object.values(frames))f.contentWindow.postMessage({bpTheme:r.dataset.theme},'*')};
+/* ── embedded pages viewer: every page lives in a <script type="application/json"> slot ── */
+const PG_DESC={service:'최종 서비스 형태 7화면 (개요·가치 구조·2차전지 진단·공정 AI·시뮬레이션·주총 안건·리스크). 엔진이 화면 안에서 실시간 계산합니다.',
+ studio:'분석 작업대 (React). 데이터 입력부터 진단·시나리오·리포트·감사, LLM 런타임·평가·튜닝·인프라까지 44개 경로.',
+ map:'전체 목표 구조도 한 장. 데이터 → stockbot(읽기만) → 엔진 → A100 LLM → 화면, 데스크 쓰임, 해외 피어·백테스트.',
+ engine:'교수님 원본 주총 밸류업 엔진 (단일 HTML). 엔진 패리티 기준 벡터의 출처입니다.',
+ tree:'교수님 원본 가치 동인 트리 초안.'};
+const FILE2PG={'index.html':'service','system-map.html':'map','value-up-engine.html':'engine','driver-tree.html':'tree'};
+const viewer=$('#viewer'),vStage=$('#vStage'),vMsg=$('#vMsg'),frames={};let curPg='service',vStarted=false,toastT;
+const toastEl=el('div',{class:'toast',role:'status'});document.body.appendChild(toastEl);
+function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),3600)}
+function pageHtml(k){const n=document.getElementById('pg-'+k);return n?JSON.parse(n.textContent):null}
+// boot script injected into each embedded page: follows the host theme, opens a start screen,
+// and routes plain links to other files back to the host instead of navigating to a missing
+// file (bubble phase, so links an app handles itself, e.g. router links, are left alone)
+function embedDoc(k,hash){const html=pageHtml(k);if(html==null)return null;
+ const boot=`<script>(function(){var T=${JSON.stringify(document.documentElement.dataset.theme||'')},H=${JSON.stringify(hash||'')};
+try{if(T)document.documentElement.setAttribute('data-theme',T)}catch(e){}try{if(H)location.hash=H}catch(e){}
+addEventListener('message',function(e){var d=e.data||{};if(d.bpTheme)document.documentElement.setAttribute('data-theme',d.bpTheme);
+ if(d.bpHash){var b=document.querySelector('[data-go="'+d.bpHash+'"]');if(b)b.click();else location.hash=d.bpHash}});
+if(window.parent===window)return;
+addEventListener('click',function(e){if(e.defaultPrevented)return;var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';
+ if(!h||h.charAt(0)==='#'||/^javascript:/i.test(h))return;if(/^(https?:|mailto:)/i.test(h)){a.target='_blank';a.rel='noopener';return}
+ e.preventDefault();parent.postMessage({bpOpen:h},'*')})})();<\/script>`;
+ return /<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+boot):boot+html}
+function vSelect(k,hash){vStarted=true;curPg=k;viewer.querySelectorAll('.vtabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pg===k)));
+ const m=PAGEMETA[k];$('#vDesc').textContent=PG_DESC[k];$('#vSrc').textContent=m.bytes?`${m.path} · ${nf.format(Math.round(m.bytes/1024))}KB · 이 파일에 내장`:m.path;
+ for(const f of Object.values(frames))f.style.display='none';
+ let f=frames[k];
+ if(f){f.style.display='block';vMsg.style.display='none';if(hash)f.contentWindow.postMessage({bpHash:hash},'*');return}
+ const doc=embedDoc(k,hash);vMsg.style.display='grid';
+ if(doc==null){vMsg.innerHTML=k==='studio'?'<div>분석 작업대 빌드가 이 파일에 포함되지 않았습니다.</div><div class="small"><code>cd apps/studio && npm run build:preview</code> 후 <code>python3 showcase/build.py</code>를 다시 실행하면 내장됩니다.</div>':'<div>이 화면이 파일에 포함되지 않았습니다.</div>';return}
+ vMsg.textContent='화면을 불러오는 중…';
+ f=el('iframe',{title:PG_DESC[k].split(' (')[0].split('.')[0],'data-pg':k});f.addEventListener('load',()=>{if(curPg===k)vMsg.style.display='none'});
+ f.srcdoc=doc;frames[k]=f;vStage.appendChild(f)}
+function vShow(){scrollTo({top:viewer.getBoundingClientRect().top+scrollY-74,behavior:'smooth'})}
+function vMaxSet(on){viewer.classList.toggle('max',on);document.body.classList.toggle('vmax',on);$('#vMax').setAttribute('aria-pressed',String(on))}
+viewer.querySelectorAll('.vtabs button').forEach(b=>b.onclick=()=>vSelect(b.dataset.pg));
+$('#vMax').onclick=()=>vMaxSet(!viewer.classList.contains('max'));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer.classList.contains('max'))vMaxSet(false)});
+$('#vNew').onclick=()=>{const doc=embedDoc(curPg);if(!doc)return;const u=URL.createObjectURL(new Blob([doc],{type:'text/html'}));let w=null;try{w=window.open(u,'_blank')}catch(e){}
+ if(!w)toast('이 환경에서는 새 탭이 막혀 있습니다. 오른쪽 크게 보기 버튼을 사용하세요.');setTimeout(()=>URL.revokeObjectURL(u),120000)};
+new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();if(!vStarted)vSelect(curPg)}},{rootMargin:'300px 0px'}).observe(viewer);
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-open]');if(!a)return;e.preventDefault();vSelect(a.dataset.open,a.dataset.hash||'');vShow()});
+addEventListener('message',e=>{const k=Object.keys(frames).find(x=>frames[x].contentWindow===e.source);const d=e.data||{};if(!k||!d.bpOpen)return;
+ const h=String(d.bpOpen),file=h.split('#')[0].split('?')[0].split('/').pop(),hash=h.includes('#')?h.split('#')[1]:'';
+ if(file==='blueprint.html'){vMaxSet(false);scrollTo({top:0,behavior:'smooth'});return}
+ if(FILE2PG[file]){vSelect(FILE2PG[file],hash);return}
+ toast(`저장소 파일 링크입니다: ${h} (이 설계서에는 들어 있지 않습니다)`)});
+window.__bp={ps:base.ps,vSelect,frames};
 })();
 </script>
 </body>

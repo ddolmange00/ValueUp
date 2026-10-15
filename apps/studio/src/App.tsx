@@ -1,4 +1,4 @@
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { HashRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell, WorkspaceSync } from './app/AppShell'
 import { ShellProvider } from './app/context'
 import AgmCompare from './pages/agm/Compare'
@@ -32,11 +32,15 @@ import Traces from './pages/ai/Traces'
 import Training from './pages/ai/Training'
 import Infra from './pages/system/Infra'
 
+// Hash routing keeps the single-file preview working from disk. When that preview is embedded
+// as an about:srcdoc or blob: frame (showcase/blueprint.html), react-router cannot build URLs
+// from window.location, so routes are kept in memory there instead.
+const Router = /^(about|blob):$/.test(window.location.protocol) ? MemoryRouter : HashRouter
+
 export default function App() {
   return (
     <ShellProvider>
-      {/* Hash routing keeps the single-file preview working from disk. */}
-      <HashRouter>
+      <Router>
         <Routes>
           <Route element={<AppShell />}>
             <Route index element={<Engagements />} />
@@ -75,7 +79,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
-      </HashRouter>
+      </Router>
     </ShellProvider>
   )
 }
