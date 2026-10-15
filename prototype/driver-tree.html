@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>고려아연 가치 동인 트리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+/* 레이아웃: 왼쪽 뿌리(주당가치) → 오른쪽 잎(엔진 레버)로 뻗는 수평 트리, 아래에 상세 패널·민감도·매핑표 */
+:root{
+  --bg:#F5F6F7; --surface:#FFFFFF; --ink:#18212B; --muted:#5B6673; --line:#C9D0D8; --rule:#E2E6EA;
+  --accent:#1F5A85; --accent-soft:#E3EDF5;
+  --ctl:#23784F; --ctl-soft:#E1F1E8; --part:#A8650E; --part-soft:#F7ECDC; --ext:#6B7684; --ext-soft:#EBEEF1;
+  --neg:#B3402F; --pos:#23784F;
+  --f-display:"Noto Serif KR",serif; --f-body:"IBM Plex Sans KR",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171D; --surface:#1A2129; --ink:#E6EBF0; --muted:#9AA6B3; --line:#3A4552; --rule:#28313B;
+  --accent:#7DB3DD; --accent-soft:#1E3346;
+  --ctl:#5CC48F; --ctl-soft:#173326; --part:#E0A04E; --part-soft:#3A2A15; --ext:#9AA6B3; --ext-soft:#252D36;
+  --neg:#E8806F; --pos:#5CC48F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171D; --surface:#1A2129; --ink:#E6EBF0; --muted:#9AA6B3; --line:#3A4552; --rule:#28313B;
+  --accent:#7DB3DD; --accent-soft:#1E3346;
+  --ctl:#5CC48F; --ctl-soft:#173326; --part:#E0A04E; --part-soft:#3A2A15; --ext:#9AA6B3; --ext-soft:#252D36;
+  --neg:#E8806F; --pos:#5CC48F; color-scheme:dark}
+*{box-sizing:border-box}
+img{max-width:100%}
+a{color:var(--accent)}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.6;margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 20px 64px}
+h1,h2{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:28px;line-height:1.3}
+h2{font-size:20px;margin-bottom:6px}
+.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--accent);font-weight:600}
+.lede{color:var(--muted);max-width:72ch;margin:8px 0 0}
+section{margin-top:40px}
+.sub{color:var(--muted);margin:0 0 14px;max-width:72ch}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* 헤드라인 수치 */
+.gap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
+.gap div{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.gap b{display:block;font-family:var(--f-mono);font-size:22px;font-weight:500}
+.gap span{color:var(--muted);font-size:13px}
+
+/* 범례 */
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0 10px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* 트리 */
+.treebox{overflow-x:auto;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:20px}
+.br{display:flex;align-items:center}
+.kids{display:flex;flex-direction:column;gap:8px;position:relative;padding-left:32px}
+.kids::before{content:"";position:absolute;left:0;top:50%;width:16px;border-top:1.5px solid var(--line)}
+.kids>.br{position:relative}
+.kids>.br::before{content:"";position:absolute;left:-16px;top:50%;width:16px;border-top:1.5px solid var(--line)}
+.kids>.br::after{content:"";position:absolute;left:-16px;top:-4px;bottom:-4px;border-left:1.5px solid var(--line)}
+.kids>.br:first-child::after{top:50%}
+.kids>.br:last-child::after{bottom:50%}
+.kids>.br:only-child::after{display:none}
+.node{flex:none;width:210px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;color:inherit;cursor:pointer;position:relative}
+.node:hover{border-color:var(--accent)}
+.node:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.node[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.node .t{font-weight:600;font-size:13.5px;line-height:1.35;display:block}
+.node .m{font-size:12px;color:var(--muted);display:block;margin-top:2px}
+.node .s{font-family:var(--f-mono);font-size:12px;display:block;margin-top:4px}
+.node .lv{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.node.ctl{border-left:4px solid var(--ctl)}
+.node.part{border-left:4px solid var(--part)}
+.node.ext{border-left:4px solid var(--ext);background:var(--ext-soft)}
+.node.root{width:200px;background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.node.root .m{color:var(--bg);opacity:.85}
+.node.l1{width:190px;background:var(--accent-soft);border-color:var(--accent)}
+.pos{color:var(--pos)} .neg{color:var(--neg)}
+
+/* 상세 패널 */
+.detail{margin-top:14px;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 28px}
+.detail h3{grid-column:1/-1;margin:0;font-size:17px}
+.detail dl{margin:0}
+.detail dt{font-size:12px;letter-spacing:.04em;color:var(--muted);font-weight:600;margin-top:10px}
+.detail dt:first-child{margin-top:0}
+.detail dd{margin:2px 0 0;min-width:0}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;font-weight:600}
+.chip.ctl{background:var(--ctl-soft);color:var(--ctl)} .chip.part{background:var(--part-soft);color:var(--part)} .chip.ext{background:var(--ext-soft);color:var(--ext)}
+code{font-family:var(--f-mono);font-size:12.5px;background:var(--bg);padding:1px 5px;border-radius:3px}
+
+/* 민감도 막대 */
+.sens{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px 20px}
+.srow{display:grid;grid-template-columns:minmax(150px,240px) 1fr;gap:12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule)}
+.srow:last-child{border-bottom:0}
+.srow .lab{font-size:13px;min-width:0}
+.srow .lab small{display:block;color:var(--muted);font-size:11.5px}
+.track{position:relative;height:22px}
+.track .mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--line)}
+.bar{position:absolute;top:4px;height:14px;border-radius:2px}
+.bar.ctl{background:var(--ctl)} .bar.part{background:var(--part)} .bar.ext{background:var(--ext)}
+.val{position:absolute;top:1px;font-family:var(--f-mono);font-size:12px;white-space:nowrap}
+.axis{display:grid;grid-template-columns:minmax(150px,240px) 1fr;gap:12px;font-size:11.5px;color:var(--muted);font-family:var(--f-mono)}
+.axis div:last-child{display:flex;justify-content:space-between}
+
+/* 주총 메시지 */
+.msgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.msg{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px 18px}
+.msg b{display:block;font-size:15px;margin-bottom:6px}
+.msg p{margin:0;color:var(--muted)}
+.msg .k{font-family:var(--f-mono);color:var(--ink);font-size:20px;display:block;margin:6px 0}
+
+/* 표 */
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--rule);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:13px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--bg);position:sticky;top:0}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.foot{margin-top:28px;color:var(--muted);font-size:12.5px;max-width:90ch}
+@media (max-width:640px){h1{font-size:22px}.wrap{padding:20px 16px 48px}}
+@media (prefers-reduced-motion:no-preference){.node{transition:border-color .15s,box-shadow .15s}}
+@media print{.treebox,.tbl{overflow:visible}.node{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">고려아연 밸류업 엔진 · 2027년 3월 정기주총용</div>
+  <h1>가치 동인 트리</h1>
+  <p class="lede">주당가치를 다섯 갈래의 동인으로 나누고, 맨 끝 잎마다 엔진 레버와 주당 민감도, 주총에서 공약할 지표를 붙였습니다. 칸을 누르면 아래에 정의, 계산식, 출처, 회사에 던질 질문이 나옵니다. 레버 이름은 <a href="https://claude.ai/artifact/92Sfc1ujRWqHwNdsx2YmVo" target="_blank" rel="noopener">밸류업 엔진</a>의 입력과 같아서, 엔진에서 같은 레버를 움직여 시나리오를 바꿀 수 있습니다.</p>
+
+  <div class="gap">
+    <div><b class="num">1,033,000원</b><span>현재 주가 (엔진 입력값)</span></div>
+    <div><b class="num">약 55만원</b><span>현재 ROE 8.7%가 계속될 때 엔진 내재가치</span></div>
+    <div><b class="num">15.3%</b><span>지금 주가가 전제하는 ROE (자본비용 9%, 성장 2%)</span></div>
+    <div><b class="num">+6.6%p</b><span>계획안이 메워야 할 ROE 격차. 트리의 모든 갈래는 이 격차를 줄이거나 넓힌다</span></div>
+  </div>
+
+  <section>
+    <h2>트리</h2>
+    <div class="legend">
+      <span><i style="background:var(--ctl)"></i>경영 통제 가능: 주총 계획안의 공약 대상</span>
+      <span><i style="background:var(--part)"></i>부분 통제: 실행·협상에 달림</span>
+      <span><i style="background:var(--ext)"></i>외부 변수: 계획안 평가에서 분리</span>
+    </div>
+    <div class="treebox"><div id="tree"></div></div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>어느 동인이 주당가치를 가장 크게 움직이나</h2>
+    <p class="sub">기준 상태(은 $65, 환율 1,420원, 크루서블 ROIC 10%)에서 레버 하나만 바꿨을 때 주당 내재가치의 변화입니다. 색은 통제 가능성을 뜻합니다. 회색 막대가 크다는 것은 계획안이 시세에 묻히기 쉽다는 뜻이므로, 주총 비교는 통제 가능한 동인만으로 해야 공정합니다.</p>
+    <div class="sens" id="sens"></div>
+  </section>
+
+  <section>
+    <h2>주총에서 이 트리를 쓰는 법</h2>
+    <p class="sub">트리를 그대로 보여주기보다, 트리에서 나온 세 가지 주장을 한 장씩 쓰는 것이 실무적입니다.</p>
+    <div class="msgs">
+      <div class="msg"><b>1. 격차는 시세가 아니라 자본 효율에서 난다</b><span class="k num">ROE 8.7% → 15.3%</span><p>주가가 전제하는 ROE와 실제 ROE 사이 6.6%p 중 영업외 유출, 재고, 비핵심 자산은 회사가 고칠 수 있다. 은 가격으로 메운 격차는 시세가 꺾이면 사라진다.</p></div>
+      <div class="msg"><b>2. 같은 엔진, 같은 가정에서 우리 안이 더 높다</b><span class="k num">주당 +8.8만원</span><p>은 가격, 크루서블, 소재 전환 목표를 양쪽 똑같이 두고, 통제 가능한 레버(유출 15% 축소, 재고 1.5조 회수, 비핵심 5천억 소각, 환원율 60%)만 다르게 했을 때의 차이(56.0만 → 64.9만원).</p></div>
+      <div class="msg"><b>3. 주주 몫을 지키는 원칙을 문서로 약속한다</b><span class="k num">보증 55억$ · 워런트 34.5%</span><p>신주 할인 발행, 미국 측 워런트, JV 수수료, 지급 보증은 주당 몫을 줄이는 갈래다. 금액 상한, 이사회 승인 요건, 공시 주기를 정관이나 이사회 규정으로 묶는다.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>엔진 레버 매핑표</h2>
+    <p class="sub">엔진 개발용입니다. 트리의 각 잎이 엔진의 어떤 입력과 계산식에 연결되는지, 주총에서 어떤 지표로 추적할지 정리했습니다.</p>
+    <div class="tbl"><table id="map"><thead><tr><th>동인</th><th>엔진 레버</th><th>기준값</th><th>시나리오 → 주당 영향</th><th>계산식</th><th>주총 추적 지표</th><th>출처 등급</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <p class="foot">주당 영향은 밸류업 엔진(잔여이익모형, 자본비용 9%, 장기성장 2%, 10년 + 잔존가치)으로 계산했고, 레버를 하나씩만 바꾼 값이라 서로 더하면 실제 합계와 조금 다릅니다. 출처 등급: ① 공시·IR, ② 언론·리포트, ③ 엔진 가정. 목표 수치는 계획안 초안을 위한 제안값이며 회사 내부 자료를 쓰지 않았습니다. 투자 권유가 아닙니다.</p>
+</div>
+
+<script>
+(function(){
+const T={
+ id:'root',cls:'root',t:'주당 내재가치',m:'자기자본 + 초과이익의 현재가치',s:'약 55만원 / 주가 103.3만원',
+ def:'주당가치 = (자기자본 + 앞으로 벌 이익 중 자본비용을 넘는 부분의 현재가치) ÷ 발행주식수. 주가가 장부가의 몇 배인지는 ROE가 자본비용을 얼마나 넘는지로 결정된다.',
+ formula:'P/B = 1 + (ROE − 자본비용) ÷ (자본비용 − 성장률)',
+ q:'회사는 2029년 ROE 목표를 몇 %로 잡고 있으며, 그 경로를 동인별로 공개할 수 있는가?',
+ kpi:'ROE, 주당순자산, 주당 배당·소각',
+ kids:[
+ {id:'A',cls:'l1',t:'① 영업 수익성',m:'영업이익 2.04조원 (최근 4분기)',
+  def:'제련 본업과 신사업에서 나오는 영업이익. 금속 가격 같은 외부 변수와 회사가 바꿀 수 있는 사업 구성이 섞여 있다.',formula:'영업이익 = 판매량 × (금속가 × 프리메탈 + TC/RC + 부산물) − 비용',kpi:'영업이익, 사업부별 이익',q:'시세 효과를 뺀 영업이익(가격 고정 기준)을 분기마다 공개할 수 있는가?',
+  kids:[
+  {id:'A1',cls:'ext',t:'금속 가격·환율',m:'은 $65 · 아연 $3,000 · 1,420원',
+   def:'은, 아연 가격과 원/달러 환율. 이익을 가장 크게 흔들지만 경영진이 통제할 수 없다.',formula:'은: (가격 − 기준) × 110억원/$ × (1 − 세율)',kpi:'가격 고정 기준 이익(시세 효과 분리)',q:'헤지 정책의 목표(변동성 축소인지 수익 추구인지)와 한도는 무엇인가?',
+   kids:[
+    {id:'ag',cls:'ext',t:'은 가격',m:'기준 $65/oz',lv:'ag',sc:'$65 → $40',v:-152803,v2:['$65 → $80',103081],tier:'③',kpi:'은 판매량, 은 $1당 이익 민감도'},
+    {id:'zn',cls:'ext',t:'아연 가격',m:'기준 $3,000/t',lv:'zn',sc:'$3,000 → $3,500',v:25757,tier:'③',kpi:'아연 판매량, 프리메탈 비율'},
+    {id:'fx',cls:'ext',t:'원/달러 환율',m:'기준 1,420원',lv:'fx',sc:'1,420 → 1,300원',v:-79289,tier:'③',kpi:'달러 연동 이익 비중'}
+   ]},
+  {id:'pfrev',cls:'part',t:'고부가 소재 전환',m:'현재 4,580억원 · 마진 40%',lv:'pfrev, pfm, pfci',sc:'매출 2조원(마진 25%)',v:29046,v2:['매출 1조원',10402],tier:'①/③',
+   def:'갈륨, 게르마늄, 반도체용 황산, 타깃·광학 소재처럼 금속 가격에 덜 흔들리고 마진이 높은 사업으로 옮겨가는 것. 세아창원특수강이 Carpenter를 본뜬 것과 같은 방향.',formula:'(목표 매출 − 현재) × 마진 × (1 − 세율)의 현재가치 − 매출 × 투자배수',kpi:'고부가 매출 비중, 고객 인증 건수, 투하자본 대비 이익',q:'제품별 목표 매출, 투자액, 고객 인증 일정을 공개할 수 있는가?'},
+  {id:'pp',cls:'part',t:'미국 자원순환 (Pedalpoint)',m:'매출 $23.9억 · 영업이익 +$1,200만 (2025)',lv:'엔진 레버 추가 예정',tier:'①',
+   def:'Pedalpoint, Kataman 등 미국 고철·스크랩 사업. 투자 약 1.06조원에 2025년 처음 흑자. 온산 동 원료 비중은 3.6%로 목표(2026년 26.1%)와 거리가 있다.',formula:'(현재 엔진에 별도 레버 없음) 투하자본 대비 영업이익률로 추가 예정',kpi:'투하자본이익률, 온산 원료 공급 비중',q:'1.06조원 투자의 목표 ROIC와 달성 시점은?'},
+  {id:'tc',cls:'ctl',t:'제련 공정 AX',m:'회수율·소모품·에너지·가동률',s:'기준안 합산 +2.9만원 (비용 차감 후)',
+   def:'공정 데이터(센서, 분석값)로 배소·침출·정액·전해 운전 조건을 맞춰 제련 마진을 높이는 것. 고려아연은 2025년 8월 AI전략팀을 만들고 디지털 트윈을 시범 운영 중이지만 공정 성과는 아직 공개된 것이 없다. TC/RC 자체는 시장이 정하므로 여기서는 회사가 통제하는 운영 효율만 다룬다.',formula:'(금속 가치 × 회수율 개선 + 소모품 × 절감률 + 전력비 × 절감률 + 제련 이익 × 가동률 개선 − 운영비 50억) × (1 − 세율) − 초기 투자 300억',kpi:'금속별 회수율, 전해 전력원단위(kWh/톤), 아연 분말 원단위, 설비 가동률',q:'AI 기반 스마트 제련소를 표방한 지 3년이 넘었는데, 개선된 공정 지표가 있는가? 없다면 목표와 일정을 공개할 수 있는가?',
+   kids:[
+    {id:'axR',cls:'ctl',t:'회수율 개선',m:'처리 금속 가치 약 10조원',lv:'axR',sc:'+0.1%p',v:5978,v2:['+0.2%p',11987],tier:'③',
+     def:'원료 속 금속 중 제품으로 뽑아낸 비율. 원료값을 내지 않은 초과 회수분(프리메탈)은 고스란히 이익이 된다. 배소 온도·공기량, 침출 산농도·온도 최적화로 높인다.',formula:'처리 금속 가치 × 회수율 개선(%p) × (1 − 세율)',kpi:'아연·연·은 등 금속별 회수율',q:'금속별 회수율을 공시하고 개선 목표를 제시할 수 있는가?'},
+    {id:'axC',cls:'ctl',t:'소모품 절감',m:'소모품·수선비 약 5,000억원',lv:'axC',sc:'−5%',v:15004,v2:['−8%',24104],tier:'③',
+     def:'정액 공정의 아연 분말, 석회 같은 약품 투입량을 AI가 자동 조절. Hindustan Zinc가 같은 방식을 도입했다(절감액 미공개). 네 레버 중 효과가 가장 클 가능성이 높다.',formula:'소모품·수선비 × 절감률 × (1 − 세율)',kpi:'아연 톤당 아연 분말·석회 사용량',q:'정액 소모품 원단위를 관리 지표로 쓰고 있는가?'},
+    {id:'axE',cls:'ctl',t:'에너지 절감',m:'온산 전력비 1,921억원 (2024)',lv:'axE',sc:'−3%',v:3582,v2:['−5%',5978],tier:'①/③',
+     def:'전해조 단락 감지, 전류효율 개선, 시간대별 전력 운전. 이미 자가 발전으로 전력비 비중을 2.6%까지 낮춰 효과가 가장 작다.',formula:'전력비 × 절감률 × (1 − 세율)',kpi:'전해 전력원단위(kWh/톤 아연)',q:'—'},
+    {id:'axU',cls:'ctl',t:'설비 가동률',m:'제련 본업 이익 약 1.5조원',lv:'axU',sc:'+1%',v:8978,v2:['+2%',18029],tier:'③',
+     def:'펌프, 배소로, 전해조 고장을 미리 예측해 정비. 멈추는 시간이 줄면 같은 설비로 더 많이 생산한다.',formula:'제련 이익 × 가동률 개선 × (1 − 세율)',kpi:'계획 외 정지 시간, 설비 가동률',q:'—'}
+   ]}
+  ]},
+ {id:'B',cls:'l1',t:'② 영업외·재무 효율',m:'영업이익 → 순이익 사이 유출',
+  def:'영업이익이 순이익으로 오기까지 새는 돈. 2025년 순이자 −1,426억, 파생상품 −1,511억 등. 금융손익은 2023년 +1,159억에서 2024년 −2,403억으로 뒤집혔다.',formula:'순이익 = (영업이익 − 이자 − 기타 영업외) × (1 − 세율)',kpi:'영업외손익 분기 공시, 순차입금',q:'파생상품 손실이 헤지 손실인지 투자 손실인지 구분해 공시할 수 있는가?',
+  kids:[
+  {id:'leak',cls:'ctl',t:'파생상품·금융자산 손익',m:'이자 외 유출 4,383억원',lv:'leak',sc:'유출 15% 축소',v:39998,tier:'①/③',
+   def:'이자 외 영업외 손실. 분해해 보면 회사가 통제할 수 있는 몫은 작고 핵심은 파생상품 손실이라 축소율을 15%로 보수적으로 둠.',formula:'이자 외 유출 × 축소율 × (1 − 세율)',kpi:'파생상품 손익, 헤지 정책·한도 공시',q:'파생상품 계약의 목적, 한도, 손실 한도를 이사회가 승인하는가?'},
+  {id:'wc',cls:'ctl',t:'재고 → 차입 상환',m:'재고 6.7조원 (2024년 말 3.8조)',lv:'wc',sc:'1.5조원 회수',v:28145,tier:'①/③',
+   def:'재고가 1년 새 거의 두 배. 재고를 줄여 차입을 갚으면 이자가 줄어든다.',formula:'회수액 × 차입 이자율 × (1 − 세율)',kpi:'재고일수, 순차입금 / EBITDA',q:'재고 증가가 전략 비축인지, 목표 재고일수는 며칠인가?'}
+  ]},
+ {id:'C',cls:'l1',t:'③ 투하자본 효율',m:'자기자본 11.3조원 · ROE 8.7%',
+  def:'같은 이익을 더 적은 자본으로, 또는 같은 자본으로 더 큰 이익을. 자본비용보다 낮게 버는 투자는 클수록 가치를 깎는다.',formula:'투자 가치 = 투자액 × (ROIC − 자본비용) ÷ 자본비용',kpi:'투하자본이익률(ROIC), 프로젝트별 목표 수익률',q:'대형 투자마다 목표 ROIC와 중단 기준을 사전에 공개하는가?',
+  kids:[
+  {id:'croic',cls:'part',t:'크루서블 수익률',m:'총투자 10조원 · 기준 ROIC 10%',lv:'croic, cshare',sc:'ROIC 10% → 6%',v:-106662,v2:['ROIC 10% → 14%',106662],tier:'①/③',
+   def:'미국 테네시 제련소. 차입 6.8조원, 보조금 3,100억원. 정상 가동 후 세전 ROIC가 가치의 방향을 정한다.',formula:'(투자 × ROIC − 차입 × 이자율) × (1 − 세율)의 할인 영구가치 − 자기자본 투입',kpi:'단계별 가동률, 손익분기 ROIC 대비 실적',q:'손익분기 ROIC는 몇 %이며, 이를 밑돌 경우 대응은?'},
+  {id:'cdelay',cls:'part',t:'크루서블 일정·공사비',m:'가동 2029년 가정',lv:'cdelay, cover',sc:'공사비 30% 초과',v:-143747,v2:['가동 2년 지연',-43509],tier:'②/③',
+   def:'Aurubis 미국 공장도 정상화가 1~2년 늦어졌다. 초과 공사비는 고려아연 자기자본으로 메운다고 가정.',formula:'지연: 수익 시작 할인 + 지연 기간 이자 / 초과: 자기자본 추가 투입',kpi:'공정률, 누적 투자 대 예산, 단계별 착공·가동일',q:'공사비 상한과 초과 시 분담 구조(미국 측 포함)는?'},
+  {id:'nc',cls:'ctl',t:'비핵심 자산 매각',m:'장부가 기준',lv:'nc',sc:'5,000억원 매각 → 소각',v:25419,tier:'③',
+   def:'본업과 무관한 지분·투자자산을 팔아 자사주를 소각. 장부가의 80%에 판다고 보수적으로 가정.',formula:'장부가 80%에 매각, 현재 주가로 매입·소각',kpi:'비핵심 자산 목록과 장부가, 매각 일정',q:'비핵심 자산 목록과 보유 사유를 공개할 수 있는가?'},
+  {id:'inv',cls:'ctl',t:'추가 성장투자의 질',m:'크루서블 외 신규 투자',lv:'inv, roic',sc:'5조원 · ROIC 12%',v:79859,tier:'③',
+   def:'투자 그 자체가 아니라 수익률이 가치를 만든다. ROIC가 자본비용 9%와 같으면 영향 0, 밑돌면 마이너스.',formula:'투자액 × (ROIC − 자본비용) ÷ 자본비용',kpi:'투자 승인 기준 수익률(허들레이트)',q:'투자 승인 허들레이트를 이사회 규정으로 정하고 공개하는가?'}
+  ]},
+ {id:'D',cls:'l1',t:'④ 할인율 (자본비용)',m:'엔진 가정 9.0%',
+  def:'시장이 고려아연 이익에 요구하는 수익률. 이익이 들쭉날쭉하거나 지배구조를 믿기 어려우면 올라가 같은 이익도 싸게 평가된다.',formula:'잔여이익 할인율 = 자본비용 − 지배구조 개선분 − 이익 안정분',kpi:'이익 변동성, 독립이사 비중, 공시 품질',q:'자본비용을 낮추기 위한 지배구조 공약은 무엇인가?',
+  kids:[
+  {id:'coe',cls:'ctl',t:'지배구조 신뢰',m:'가장 논쟁적인 가정',lv:'coe',sc:'자본비용 −50bp',v:63868,tier:'③',
+   def:'독립 이사회, 제3자배정 증자 원칙, 특수관계 거래 통제로 시장의 할인을 줄이는 것. 효과 크기는 가정이라 범위로 제시해야 한다.',formula:'잔여이익 할인율과 자본비용을 함께 낮춤',kpi:'독립이사 과반, 이사회 내 위원회 구성, 증자 원칙 명문화',q:'제3자배정 증자에 주총 특별결의 수준의 요건을 둘 의향이 있는가?'},
+  {id:'pfk',cls:'part',t:'이익 변동성',m:'고부가 이익 비중',lv:'pfk',sc:'비중 10%p당 −10bp',v:null,tier:'③',
+   def:'고부가 소재 비중이 커져 이익이 금속 가격에 덜 흔들리면 시장이 할인율을 낮춘다는 가정. 소재 전환 효과에 이미 포함.',formula:'고부가 이익 비중 상승분 × 10%p당 자본비용 하락폭',kpi:'고부가 이익 비중, 이익 변동계수',q:'—'},
+  {id:'guar',cls:'part',t:'지급 보증 꼬리위험',m:'크루서블 차입 보증 최대 $55억',lv:'위험 시나리오',sc:'보증 전액 이행 시',v:-370000,tier:'②',
+   def:'크루서블 차입에 대한 고려아연 보증. 평상시엔 비용이 없지만, 프로젝트가 실패하면 주당 약 37만원이 사라지는 꼬리위험이라 할인율을 높인다.',formula:'보증액 × 환율 ÷ 발행주식수 (엔진 위험 시나리오)',kpi:'보증 잔액, 보증 해소 조건과 일정',q:'가동 후 보증을 해소하는 조건(완공 보증 → 무보증 전환)은 계약에 있는가?'}
+  ]},
+ {id:'E',cls:'l1',t:'⑤ 주주 몫 보호',m:'회사 가치 중 주당 몫',
+  def:'회사 전체 가치가 늘어도 신주 할인 발행, 워런트, 수수료로 남에게 넘어가면 기존 주주 몫은 줄어든다.',formula:'주당가치 = 회사 가치 ÷ 주식 수 − 할인 발행으로 이전된 가치',kpi:'희석률, 할인 발행 이전액, 총주주환원율',q:'향후 제3자배정 발행의 할인율 상한과 용도 공시 원칙은?',
+  kids:[
+  {id:'pay',cls:'ctl',t:'주주환원',m:'목표 40% 이상 (2024~2026)',lv:'pay',sc:'환원율 40% → 60%',v:3581,tier:'①',
+   def:'ROE가 자본비용보다 낮을 때 이익을 쌓아 두면 가치가 깎인다. 그때는 돌려주는 편이 낫다. ROE가 오르면 효과가 줄거나 반대가 될 수 있다.',formula:'유보 이익 축소로 ROE < 자본비용 구간의 가치 잠식 감소',kpi:'총주주환원율, 자사주 소각 비율',q:'자사주 매입분을 전량 소각하는가?'},
+  {id:'iss',cls:'ctl',t:'신주 할인 발행',m:'크루서블 증자 할인율 10.31%',lv:'iss, disc',sc:'신주 10% · 할인 10%',v:-10330,tier:'①/③',
+   def:'공정가로 발행하면 가치 중립. 시장가보다 싸게 발행한 만큼은 기존 주주에게서 새 주주로 넘어간 가치.',formula:'발행주식 × 주가 × 할인율 (이전된 가치)',kpi:'할인율, 발행 목적과 자금 사용 공시',q:'—'},
+  {id:'cshare',cls:'part',t:'미국 측 워런트·JV 수수료',m:'워런트 최대 34.5% · 수수료 연 최대 $1억',lv:'cshare, tcsa',sc:'귀속 비율 66%',v:-59837,v2:['수수료 연 $1억 × 15년',-38776],tier:'②/③',
+   def:'크루서블 미국 사업회사에 대한 미국 측 워런트와, 고려아연이 JV에 내는 서비스 수수료. 실제 지급액은 미공개.',formula:'크루서블 가치 × 귀속 비율 / 수수료의 세후 현재가치',kpi:'워런트 행사 조건, 연간 수수료 실지급액',q:'워런트 행사가와 수수료 산정 근거를 공시할 수 있는가?'}
+  ]}
+ ]};
+
+const CTL={ctl:'경영 통제 가능',part:'부분 통제',ext:'외부 변수'};
+const man=v=>(v>0?'+':v<0?'−':'')+(Math.abs(v)/10000).toFixed(1)+'만원';
+const flat=[];
+function build(n,depth){
+  const br=document.createElement('div');br.className='br';
+  const b=document.createElement('button');b.type='button';b.id='n-'+n.id;
+  b.className='node '+(n.cls||'');b.setAttribute('aria-pressed','false');
+  let h='<span class="t">'+n.t+'</span>';
+  if(n.m)h+='<span class="m">'+n.m+'</span>';
+  if(n.v!=null)h+='<span class="s '+(n.v>=0?'pos':'neg')+'">'+n.sc+' → '+man(n.v)+'</span>';
+  else if(n.s)h+='<span class="s">'+n.s+'</span>';
+  if(n.lv&&!n.kids)h+='<span class="lv">'+n.lv+'</span>';
+  b.innerHTML=h;b.addEventListener('click',()=>select(n));
+  br.appendChild(b);
+  if(n.kids){const k=document.createElement('div');k.className='kids';n.kids.forEach(c=>{c.parent=n;k.appendChild(build(c,depth+1));});br.appendChild(k);}
+  else flat.push(n);
+  return br;
+}
+function inherit(n,key){let p=n;while(p){if(p[key])return p[key];p=p.parent;}return '—';}
+function select(n){
+  document.querySelectorAll('.node[aria-pressed="true"]').forEach(x=>x.setAttribute('aria-pressed','false'));
+  document.getElementById('n-'+n.id).setAttribute('aria-pressed','true');
+  const ctl=n.cls&&CTL[n.cls]?'<span class="chip '+n.cls+'">'+CTL[n.cls]+'</span> ':'';
+  let sens='—';
+  if(n.v!=null){sens='<span class="'+(n.v>=0?'pos':'neg')+' num">'+n.sc+': '+man(n.v)+'</span>';
+    if(n.v2)sens+='<br><span class="'+(n.v2[1]>=0?'pos':'neg')+' num">'+n.v2[0]+': '+man(n.v2[1])+'</span>';}
+  else if(n.s)sens='<span class="num">'+n.s+'</span>';
+  document.getElementById('detail').innerHTML=
+   '<h3>'+ctl+n.t+'</h3>'+
+   '<dl><dt>무엇인가</dt><dd>'+inherit(n,'def')+'</dd><dt>계산식</dt><dd>'+inherit(n,'formula')+'</dd></dl>'+
+   '<dl><dt>주당 민감도 (레버 하나만 변경)</dt><dd>'+sens+'</dd><dt>엔진 레버</dt><dd>'+(n.lv?'<code>'+n.lv+'</code>':'상위 동인의 합')+'</dd><dt>출처 등급</dt><dd>'+(n.tier||'①/③')+'</dd></dl>'+
+   '<dl><dt>주총 추적 지표</dt><dd>'+inherit(n,'kpi')+'</dd><dt>회사에 던질 질문</dt><dd>'+(n.q&&n.q!=='—'?n.q:inherit(n.parent||n,'q'))+'</dd></dl>';
+}
+document.getElementById('tree').appendChild(build(T,0));
+select(T);
+
+// 민감도 막대
+const rows=[];
+flat.forEach(n=>{if(n.v!=null){rows.push({t:n.t,sc:n.sc,v:n.v,c:n.cls});if(n.v2)rows.push({t:n.t,sc:n.v2[0],v:n.v2[1],c:n.cls});}});
+rows.sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));
+const MAX=400000;
+const sens=document.getElementById('sens');
+let sh='<div class="axis"><div></div><div><span>−40만</span><span>−20만</span><span>0</span><span>+20만</span><span>+40만</span></div></div>';
+rows.forEach(r=>{
+  const w=Math.min(Math.abs(r.v)/MAX*50,50);
+  const left=r.v<0?50-w:50;
+  const lab=r.v<0?'right:'+(50+w+1)+'%':'left:'+(50+w+1)+'%';
+  sh+='<div class="srow"><div class="lab">'+r.t+'<small>'+r.sc+' · '+CTL[r.c]+'</small></div><div class="track"><div class="mid"></div><div class="bar '+r.c+'" style="left:'+left+'%;width:'+w+'%"></div><span class="val '+(r.v<0?'neg':'pos')+'" style="'+lab+'">'+man(r.v)+'</span></div></div>';
+});
+sens.innerHTML=sh;
+
+// 매핑표
+const tb=document.querySelector('#map tbody');
+const base={ag:'$65/oz',zn:'$3,000/t',fx:'1,420원',pfrev:'4,580억원 · 25% · 1.5배',pp:'—',tc:'—',leak:'0%',wc:'0',croic:'10% · 귀속 100%',cdelay:'0년 · 0%',nc:'0',inv:'0 · 9%',coe:'0bp',pfk:'10bp',guar:'$55억',pay:'40%',iss:'0% · 10%',cshare:'100% · $0',axR:'0%p',axC:'0%',axE:'0%',axU:'0%'};
+flat.forEach(n=>{
+  const tr=document.createElement('tr');
+  const imp=n.v!=null?('<span class="'+(n.v>=0?'pos':'neg')+'">'+n.sc+' → '+man(n.v)+'</span>'+(n.v2?'<br><span class="'+(n.v2[1]>=0?'pos':'neg')+'">'+n.v2[0]+' → '+man(n.v2[1])+'</span>':'')):(n.sc||'—');
+  tr.innerHTML='<td><span class="chip '+n.cls+'">'+CTL[n.cls]+'</span><br>'+n.parent.t.replace(/^[①-⑤] /,'')+' › '+n.t+'</td><td class="n">'+(n.lv||'—')+'</td><td class="n">'+(base[n.id]||'—')+'</td><td class="n">'+imp+'</td><td>'+inherit(n,'formula')+'</td><td>'+inherit(n,'kpi')+'</td><td class="n">'+(n.tier||'')+'</td>';
+  tb.appendChild(tr);
+});
+})();
+</script>
+</body>
+</html>

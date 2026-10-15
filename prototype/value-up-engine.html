@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>밸류업 엔진</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+KR:wght@500;700&display=swap">
+<style>
+/* Layout: 왼쪽 레버 패널 + 오른쪽 결과(요약 → 브리지 → 세부). 좁으면 결과가 위로 */
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --ink:#18212b; --muted:#5d6b78; --line:#d9dfe5;
+  --steel:#2f5d8a; --steel-soft:#e3ecf5; --gain:#1f7a55; --loss:#b23a3a; --warn:#9a6a10;
+  --f-display:"Noto Serif KR","Apple SD Gothic Neo",serif;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:10px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161c; --panel:#18202a; --ink:#e6ebf0; --muted:#97a4b1; --line:#2b3642;
+  --steel:#7fb0e0; --steel-soft:#1f2f40; --gain:#5cc79a; --loss:#ef7d7d; --warn:#e0b45a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161c; --panel:#18202a; --ink:#e6ebf0; --muted:#97a4b1; --line:#2b3642;
+  --steel:#7fb0e0; --steel-soft:#1f2f40; --gain:#5cc79a; --loss:#ef7d7d; --warn:#e0b45a; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+img{max-width:100%}
+.wrap{max-width:1240px;margin-inline:auto;padding:28px 20px 48px}
+header{display:flex;flex-direction:column;gap:6px;margin-bottom:22px}
+.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--muted)}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(24px,3.2vw,32px);margin:0;text-wrap:balance}
+.sub{color:var(--muted);max-width:68ch;margin:0}
+.layout{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:880px){.layout{grid-template-columns:minmax(0,1fr)}.results{order:-1}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.levers{display:flex;flex-direction:column;gap:14px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:inherit;font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.presets button[aria-pressed="true"]{background:var(--steel);border-color:var(--steel);color:var(--panel)}
+.presets button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+.group h3{font-size:12px;letter-spacing:.06em;color:var(--muted);margin:6px 0 8px;font-weight:600}
+.lever{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.lever label{font-size:14px;font-weight:500}
+.lever output{font-family:var(--f-data);font-size:13px;text-align:right;white-space:nowrap}
+.lever input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--steel)}
+.lever .hint{grid-column:1/-1;font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:999px;border:1px solid currentColor;margin-left:6px;vertical-align:1px;font-weight:500}
+.tag.t1{color:var(--gain)}.tag.t3{color:var(--warn)}
+.results{display:flex;flex-direction:column;gap:16px;min-width:0}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-family:var(--f-display);font-size:28px;font-weight:500;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat .d{font-size:12px;font-family:var(--f-data);margin-top:2px}
+.pos{color:var(--gain)}.neg{color:var(--loss)}
+.headline{font-size:16px;margin:0;max-width:70ch}
+.headline b{font-weight:600}
+h2{font-family:var(--f-display);font-size:18px;font-weight:700;margin:0 0 4px}
+.note{font-size:13px;color:var(--muted);margin:0 0 12px}
+.bridge{overflow-x:auto}
+.bridge svg{display:block;width:100%;min-width:560px;height:auto}
+.bridge text{font-family:var(--f-body);fill:var(--muted);font-size:12px}
+.bridge .val{font-family:var(--f-data);fill:var(--ink);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500}
+td.n,th.n{text-align:right;font-family:var(--f-data);white-space:nowrap}
+.tbl{overflow-x:auto}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+.data-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:12px}
+.data-grid label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.data-grid input{font-family:var(--f-data);font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.method{font-size:13px;color:var(--muted)}
+.method p{margin:0 0 8px;max-width:75ch}
+.method code{font-family:var(--f-data);font-size:12px;background:var(--steel-soft);color:var(--ink);padding:1px 5px;border-radius:4px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.plan{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.plan h3{margin:0;font-size:15px;font-weight:600}
+.plan .big{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.plan .row{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;font-size:13px}
+.plan .row input{font-family:var(--f-data);font-size:13px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%;text-align:right}
+.callout{background:var(--steel-soft);border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.6}
+.callout b{font-weight:600}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin-top:10px}
+.kv .stat .v{font-size:22px}
+.pf-mix{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
+.mixrow{display:grid;grid-template-columns:7.5rem 1fr 4.5rem;gap:10px;align-items:center;font-size:13px}
+.mixrow .lab{color:var(--muted)}
+.mixbar{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--line)}
+.mixbar span{display:block;height:100%}
+.mixbar .c{background:var(--line)}.mixbar .h{background:var(--steel)}
+.mixrow .pct{font-family:var(--f-data);text-align:right}
+.mixlegend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.mixlegend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.rk-chart svg{display:block;width:100%;height:auto}
+.rk-chart text{font-family:var(--f-body);font-size:12px;fill:var(--muted)}
+.rk-chart .val{font-family:var(--f-data);fill:var(--ink)}
+.rk-actions{display:flex;gap:6px;flex-wrap:wrap}
+.rk-actions button{font:inherit;font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.rk-actions button:hover{border-color:var(--steel)}
+.rk-actions button:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+td .sub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.tail{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px;font-size:13px;color:var(--muted)}
+.tail b{color:var(--loss);font-family:var(--f-data);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">VALUE-UP ENGINE · 공개자료 기반 · 고려아연 예시 데이터</span>
+    <h1>밸류업 엔진</h1>
+    <p class="sub">같은 자로 모든 안을 잽니다. 레버를 움직이면 잔여이익모델로 주당 내재가치가 다시 계산되고, 현상 유지 대비 차이가 어디서 오는지 단계별로 보여줍니다.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="panel levers" aria-label="시나리오 레버">
+      <div>
+        <div class="group"><h3>시나리오 프리셋 (예시)</h3></div>
+        <div class="presets" id="presets">
+          <button type="button" data-p="base" aria-pressed="true">현상 유지</button>
+          <button type="button" data-p="cycle" aria-pressed="false">사이클 정상화</button>
+          <button type="button" data-p="growth" aria-pressed="false">성장투자 지속</button>
+          <button type="button" data-p="gov" aria-pressed="false">거버넌스 개선</button>
+          <button type="button" data-p="pipe" aria-pressed="false">발표된 소재 파이프라인</button>
+          <button type="button" data-p="pf" aria-pressed="false">거버넌스+소재 전환</button>
+          <button type="button" data-p="ax" aria-pressed="false">제련 AX 기준안</button>
+        </div>
+      </div>
+      <div class="group" id="g-market"><h3>시장 가정 (양쪽 안 공통)</h3></div>
+      <div class="group" id="g-crucible"><h3>크루서블 프로젝트 (양쪽 안 공통)</h3></div>
+      <div class="group" id="g-pf"><h3>사업 포트폴리오 전환</h3></div>
+      <div class="group" id="g-ops"><h3>수익성 레버</h3></div>
+      <div class="group" id="g-ax"><h3>제련 공정 AX (공정 데이터 → 수율·에너지·설비)</h3></div>
+      <div class="group" id="g-capital"><h3>자본배치 레버</h3></div>
+      <div class="group" id="g-gov"><h3>지배구조 레버</h3></div>
+      <details id="data-panel">
+        <summary>기업 데이터 입력 (다른 기업 분석 시 교체)</summary>
+        <div class="data-grid" id="data-grid"></div>
+        <p class="note" style="margin-top:10px">기본값: 고려아연 2026년 2분기 기준 공시·시장 데이터(밸류라인 DART 집계, 4Q25 IR), 크루서블은 2025년 12월 공시 보도. 억원·만주 단위.</p>
+      </details>
+    </aside>
+
+    <main class="results">
+      <section class="panel">
+        <p class="headline" id="headline"></p>
+        <div class="verdict" style="margin-top:14px">
+          <div class="stat"><div class="k">주당 내재가치</div><div class="v" id="s-value">—</div><div class="d" id="s-value-d"></div></div>
+          <div class="stat"><div class="k">현재 주가 대비</div><div class="v" id="s-upside">—</div><div class="d" id="s-price"></div></div>
+          <div class="stat"><div class="k">시나리오 ROE</div><div class="v" id="s-roe">—</div><div class="d" id="s-roe-d"></div></div>
+          <div class="stat"><div class="k">시장 내재 ROE</div><div class="v" id="s-iroe">—</div><div class="d">현재 주가가 요구하는 지속 ROE</div></div>
+        </div>
+      </section>
+
+      <section class="panel" id="pf-sec">
+        <h2>사업 포트폴리오 전환</h2>
+        <p class="note">제련 중심에서 고부가 소재(고순도 희소금속, 방산·반도체 소재) 중심으로 옮겨갈 때 수익성과 할인율이 어떻게 바뀌는지 보여줍니다. 목표 연도 기준이며, 현재 고부가 매출은 2025년 희소금속 매출입니다.</p>
+        <div class="pf-mix" id="pf-mix"></div>
+        <div class="kv">
+          <div class="stat"><div class="k">필요 투자</div><div class="v" id="pf-inv">—</div><div class="d" id="pf-roic"></div></div>
+          <div class="stat"><div class="k">목표 연도 ROE</div><div class="v" id="pf-roe">—</div><div class="d" id="pf-roe-d"></div></div>
+          <div class="stat"><div class="k">이익 성장 기여</div><div class="v" id="pf-grow">—</div><div class="d">주당, 투자비 차감 후 현재가치</div></div>
+          <div class="stat"><div class="k">할인율 하락 기여</div><div class="v" id="pf-rate">—</div><div class="d" id="pf-rate-d"></div></div>
+        </div>
+      </section>
+
+      <section class="panel" id="fair">
+        <h2>공정 비교 모드</h2>
+        <p class="note">시장 가정과 크루서블 가정은 왼쪽 패널 값을 양쪽에 똑같이 적용합니다. 회사 측 칸은 회사에 가장 유리한 값(추가 희석 0, 지배구조 할인 축소 0)에서 시작합니다. 각 칸의 값은 직접 바꿀 수 있습니다.</p>
+        <div class="cmp">
+          <div class="plan" id="plan-co"><h3>회사 측 계획 (유리한 가정)</h3><div class="big" id="co-v">—</div><div class="d" id="co-r"></div></div>
+          <div class="plan" id="plan-mbk"><h3>MBK 측 계획 (예시)</h3><div class="big" id="mbk-v">—</div><div class="d" id="mbk-r"></div></div>
+        </div>
+        <div class="callout" id="fair-callout" style="margin-top:14px"></div>
+        <div class="tbl" style="margin-top:12px"><table>
+          <thead><tr><th>차이의 원천</th><th class="n">주당(원)</th></tr></thead>
+          <tbody id="fair-tbl"></tbody>
+        </table></div>
+      </section>
+
+      <section class="panel" id="risk-sec">
+        <h2>위험 시나리오 비교</h2>
+        <p class="note">왼쪽에서 설정한 시나리오 위에 다섯 가지 위험을 하나씩 얹었을 때 주당 내재가치가 얼마나 줄어드는지, 그리고 계획안의 막는 장치가 있을 때는 얼마로 줄어드는지 비교합니다. 위험의 크기와 장치의 효과는 모두 엔진 가정이며, 버튼을 누르면 해당 상태를 레버에 적용해 위의 브리지 차트에서 세부를 볼 수 있습니다.</p>
+        <div class="mixlegend" style="margin-bottom:8px"><span><i style="background:var(--loss)"></i>위험 발생 시</span><span><i style="background:var(--steel)"></i>막는 장치 적용 시</span></div>
+        <div class="rk-chart" id="rk-chart"></div>
+        <div class="tbl" style="margin-top:12px"><table>
+          <thead><tr><th>시나리오</th><th>엔진에 반영한 내용</th><th class="n">위험 발생 시</th><th class="n">장치 적용 시</th><th class="n">시장가 기준 가치 이전</th><th>막는 장치</th><th>레버에 적용</th></tr></thead>
+          <tbody id="rk-tbl"></tbody>
+        </table></div>
+        <div class="tail" id="rk-tail"></div>
+      </section>
+
+      <section class="panel">
+        <h2>크루서블이 주주가치를 만들려면</h2>
+        <p class="note">고려아연 주주 몫의 순현재가치. 총투자 10조원 중 차입 6.8조원(고려아연 보증), CHIPS 지원 3,100억원, 나머지를 2025년 증자 대금으로 충당한다고 가정.</p>
+        <div class="kv">
+          <div class="stat"><div class="k">현재 가정의 주당 가치 기여</div><div class="v" id="c-ps">—</div><div class="d" id="c-npv"></div></div>
+          <div class="stat"><div class="k">손익분기 투하자본수익률</div><div class="v" id="c-be">—</div><div class="d">지연·공사비 초과 반영. 이보다 낮으면 주주가치 감소</div></div>
+          <div class="stat"><div class="k">Aurubis 수준 지연(2년) 시 주당 영향</div><div class="v" id="c-aur">—</div><div class="d" id="c-aur-d"></div></div>
+          <div class="stat"><div class="k">JV 수수료 최대(연 1억달러) 지급 시 주당 영향</div><div class="v" id="c-fee">—</div><div class="d" id="c-fee-d"></div></div>
+          <div class="stat"><div class="k">고려아연 보증 한도</div><div class="v" id="c-g">—</div><div class="d">미국 정부 대출 $3.0B + 신디케이트론 $2.5B</div></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>현상 유지에서 이 시나리오까지</h2>
+        <p class="note">주당 내재가치(원)의 단계별 변화. 레버를 위에서부터 차례로 적용한 증분입니다. 현상 유지에는 크루서블이 기본 가정으로 들어 있습니다.</p>
+        <div class="bridge" id="bridge"></div>
+      </section>
+
+      <section class="panel">
+        <h2>레버별 기여와 근거</h2>
+        <p class="note">등급: <span class="tag t1">공시</span> 회사 공시·IR·시장 데이터 <span class="tag t3">가정</span> 엔진 가정, 바꿔가며 결론이 유지되는지 확인할 대상.</p>
+        <div class="tbl"><table>
+          <thead><tr><th>단계</th><th class="n">주당 변화(원)</th><th class="n">순이익 영향(억원)</th><th>계산 방식</th></tr></thead>
+          <tbody id="contrib"></tbody>
+        </table></div>
+      </section>
+
+      <section class="panel method">
+        <h2>계산 방식</h2>
+        <p>가치 = 자기자본 + 향후 10년 잔여이익의 현재가치 + 그 이후 잔여이익의 영구가치. 잔여이익은 <code>(ROE − 자본비용) × 기초 자기자본</code>이고, 자기자본은 순이익에서 환원액을 뺀 만큼 쌓입니다. ROE가 자본비용보다 낮으면 이익을 쌓아둘수록 가치가 줄고, 환원율을 높이면 가치가 올라갑니다.</p>
+        <p>금속·환율: 은은 회사 제시 민감도($1/oz당 100~120억원)의 중간값, 아연은 판매량 × 프리메탈 비율 × 가격 변화, 환율은 최근 4분기 영업이익 중 달러 연동 비율만큼 비례 반영합니다. 아연과 환율 계수는 엔진 가정입니다.</p>
+        <p>크루서블: 주주 몫 순이익 = (투하자본 × 수익률 − 차입금 × 이자율) × (1 − 세율), 2029년 가동 후 2년 증산을 가정해 할인한 영구가치에서 자기자본 투입액을 뺍니다. 정상 가동이 늦어지면 수익 시작을 그만큼 미루고, 늦어진 기간의 차입 이자를 비용으로 뺍니다. 공사비 초과분은 고려아연 자기자본 추가 투입으로 봅니다. 미국 측 지분 취득권 행사 시 귀속 비율을 낮추면 됩니다. JV 서비스 수수료는 고려아연의 비용으로 보고 세후 금액을 지급 기간 동안 할인해 뺍니다. 수수료로 얻는 판매 주선 효과는 숫자에 담지 않았습니다. 실행 확률은 공정 비교 모드에서 안별로 따로 둡니다.</p>
+        <p>사업 포트폴리오 전환: 늘어난 고부가 매출 × 마진 × (1 − 세율)을 목표 연도부터의 영구가치로 할인하고, 매출 × 투자 배수만큼의 투자비를 기간 중간에 지출한 것으로 차감합니다. 고부가 이익 비중이 오르면 이익이 금속 가격에 덜 흔들린다고 보고 자본비용을 낮춥니다. 시장이 전환 계획을 믿고 지금 할인율에 반영한다는 전제이므로, 이 효과는 별도 단계로 분리해 보여줍니다.</p>
+        <p>신주 발행: 공정한 가격에 발행하면 기존 주주 가치에 중립이라고 보고, 시장가보다 할인된 만큼만 기존 주주에게서 새 주주에게 넘어간 가치로 뺍니다. 의결권 희석과 경영 감시 약화 같은 효과는 숫자에 담지 않았습니다.</p>
+        <p>지배구조 레버는 자본비용을 낮추는 방식으로 반영하며 가장 논쟁적인 가정이라 0에서 시작합니다. 프리셋과 MBK 측 예시 값은 엔진 사용 예시일 뿐 어느 쪽의 공식 계획도 아닙니다.</p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+const DATA = [
+  {id:'B0',label:'지배주주 자기자본(억원)',v:113430},
+  {id:'NI0',label:'최근 4분기 지배순이익(억원)',v:9846},
+  {id:'OP0',label:'최근 4분기 영업이익(억원)',v:20351},
+  {id:'SH',label:'발행주식수(만주)',v:2087},
+  {id:'PX',label:'현재 주가(원)',v:1033000},
+  {id:'LEAKX',label:'이자 외 영업외 유출(억원)',v:4383},
+  {id:'TAX',label:'실효세율(%)',v:29.3},
+  {id:'RATE',label:'차입 이자율(%)',v:3.1},
+  {id:'AGS',label:'은 $1/oz당 세전이익(억원)',v:110},
+  {id:'AG0',label:'기준 은 가격($/oz)',v:65},
+  {id:'ZNV',label:'아연 판매량(톤)',v:600000},
+  {id:'FM',label:'아연 프리메탈 비율(%)',v:10},
+  {id:'ZN0',label:'기준 아연 가격($/t)',v:3000},
+  {id:'FX0',label:'기준 환율(원/$)',v:1420},
+  {id:'USD',label:'달러 연동 이익 비중(%)',v:80},
+  {id:'COE',label:'자기자본비용(%)',v:9.0},
+  {id:'G',label:'장기성장률(%)',v:2.0},
+  {id:'CI',label:'크루서블 총투자(억원)',v:100000},
+  {id:'CD',label:'크루서블 차입금(억원)',v:68000},
+  {id:'CG',label:'크루서블 보조금(억원)',v:3100},
+  {id:'KD',label:'크루서블 차입 이자율(%)',v:5.0},
+  {id:'CY',label:'크루서블 가동 시작 연도',v:2029},
+  {id:'GUAR',label:'고려아연 보증 한도($억)',v:55},
+  {id:'REV0',label:'최근 4분기 매출(억원)',v:213743},
+  {id:'HV0',label:'현재 고부가 소재 매출(억원)',v:4580},
+  {id:'HVM',label:'현재 고부가 소재 영업이익률(%)',v:40},
+  {id:'PFY',label:'포트폴리오 전환 목표 연도',v:2030},
+  {id:'PWR',label:'연간 전력비(억원)',v:2000},
+  {id:'MV',label:'제련 처리 금속 가치(억원)',v:100000},
+  {id:'CONS',label:'소모품·수선비(억원)',v:5000},
+  {id:'SOP',label:'제련 본업 영업이익(억원)',v:15000},
+  {id:'AXC',label:'AX 초기 투자(억원)',v:300},
+  {id:'AXO',label:'AX 연간 운영비(억원)',v:50}
+];
+const d={}; DATA.forEach(x=>d[x.id]=x.v);
+const LEVERS=[
+  {id:'ag',g:'g-market',label:'은 가격',unit:'$/oz',min:20,max:110,step:1,def:65,tier:'t3',hint:'최근 4분기 평균 추정 $65, 2025년 평균 약 $40'},
+  {id:'zn',g:'g-market',label:'아연 가격',unit:'$/t',min:2000,max:4000,step:50,def:3000,tier:'t3',hint:'기준 $3,000/t 가정'},
+  {id:'fx',g:'g-market',label:'원/달러 환율',unit:'원',min:1200,max:1600,step:10,def:1420,tier:'t3',hint:'2025년 4분기 평균 수준'},
+  {id:'croic',g:'g-crucible',label:'투하자본수익률(세전, 정상 가동 시)',unit:'%',min:2,max:20,step:0.5,def:10,tier:'t3',hint:'기본값은 고려아연 현재 ROIC 10.3% 근방'},
+  {id:'cdelay',g:'g-crucible',label:'정상 가동 지연',unit:'년',min:0,max:5,step:1,def:0,tier:'t3',hint:'Aurubis 미국 공장은 1단계 정상화가 1~2년 지연(2026년 8월 발표). 지연 기간 이자는 비용으로 반영'},
+  {id:'cover',g:'g-crucible',label:'공사비 초과',unit:'%',min:0,max:50,step:5,def:0,tier:'t3',hint:'초과분은 고려아연 자기자본으로 충당한다고 가정. 수익은 원래 투자 기준'},
+  {id:'tcsa',g:'g-crucible',label:'JV 서비스 수수료',unit:'백만달러/년',min:0,max:100,step:5,def:0,tier:'t3',hint:'고려아연이 크루서블 JV에 연 최대 1억달러 지급(가처분 심리 보도). 실제 지급액 미공개라 기본값 0'},
+  {id:'tcsaY',g:'g-crucible',label:'수수료 지급 기간',unit:'년',min:1,max:30,step:1,def:15,tier:'t3',hint:'계약 기간 미공개. 기본값은 미국 정부 대출 보증 만기(2040년)에 맞춤'},
+  {id:'cshare',g:'g-crucible',label:'고려아연 귀속 비율',unit:'%',min:60,max:100,step:1,def:100,tier:'t3',hint:'미국 측이 자회사 지분 최대 34% 취득권 보유(보도). 대가 없는 희석으로 보수 반영'},
+  {id:'pfrev',g:'g-pf',label:'목표 고부가 소재 매출',unit:'억원',min:4580,max:40000,step:500,def:4580,tier:'t3',hint:'2025년 희소금속 매출 약 4,580억원(IR). 고순도 갈륨·게르마늄, 타깃·광학소재 등'},
+  {id:'pfm',g:'g-pf',label:'신규 고부가 매출 영업이익률',unit:'%',min:10,max:70,step:1,def:25,tier:'t3',hint:'5N Plus 조정 EBITDA 마진 27.7%(2025년 3분기) 참고'},
+  {id:'pfci',g:'g-pf',label:'매출 1원당 필요 투자',unit:'배',min:0.5,max:3,step:0.1,def:1.5,tier:'t3',hint:'투하자본 ÷ 매출. 낮을수록 적은 투자로 매출을 만듦'},
+  {id:'pfk',g:'g-pf',label:'고부가 이익 비중 10%p당 자본비용 하락',unit:'bp',min:0,max:30,step:1,def:10,tier:'t3',hint:'이익이 금속 가격에 덜 흔들리면 시장이 할인율을 낮춘다는 가정'},
+  {id:'leak',g:'g-ops',label:'영업외 유출 축소',unit:'%',min:0,max:60,step:5,def:0,tier:'t3',hint:'이자 외 손실 4,383억원 대비. 2025년 분해상 통제 가능 비중은 작고 핵심은 파생상품 손실(성격 확인 필요). 예시값 15%'},
+  {id:'wc',g:'g-ops',label:'운전자본 회수 → 차입 상환',unit:'억원',min:0,max:30000,step:1000,def:0,tier:'t3',hint:'재고 6.7조원(2024년 말 3.8조원). 회수액만큼 이자 절감'},
+  {id:'axR',g:'g-ax',label:'회수율 개선 (프리메탈)',unit:'%p',min:0,max:0.5,step:0.01,def:0,tier:'t3',hint:'처리 금속 가치 약 10조원(엔진 가정) 대비. 0.1%p = 세전 약 100억원. 침출 산농도·온도, 배소 온도·공기량 최적화'},
+  {id:'axC',g:'g-ax',label:'소모품 절감 (아연 분말·석회 등)',unit:'%',min:0,max:15,step:1,def:0,tier:'t3',hint:'소모품·수선비 약 5,000억원(엔진 가정) 대비. Hindustan Zinc가 정액 소모품 AI 자동 투입 도입(절감액 미공개)'},
+  {id:'axE',g:'g-ax',label:'에너지 절감 (전해 전력 등)',unit:'%',min:0,max:10,step:0.5,def:0,tier:'t1',hint:'온산 전력비 1,921억원(2024년, 원가 비중 2.6%). 인도 알루미늄 제련소 디지털 트윈 1.5% 절감 사례'},
+  {id:'axU',g:'g-ax',label:'설비 가동률 개선 (예측 정비)',unit:'%',min:0,max:5,step:0.5,def:0,tier:'t3',hint:'제련 본업 영업이익 약 1.5조원(엔진 가정) 대비 생산량 증가분'},
+  {id:'nc',g:'g-capital',label:'비핵심 자산 매각 → 자사주 소각',unit:'억원',min:0,max:20000,step:1000,def:0,tier:'t3',hint:'장부가 기준. 장부가의 80%에 매각, 현재가로 매입·소각'},
+  {id:'pay',g:'g-capital',label:'총주주환원율',unit:'%',min:20,max:100,step:5,def:40,tier:'t1',hint:'회사 목표 40% 이상(2024~2026)'},
+  {id:'inv',g:'g-capital',label:'추가 성장투자(크루서블 외)',unit:'억원',min:0,max:100000,step:5000,def:0,tier:'t3',hint:'자기자본으로 조달되는 순투자액'},
+  {id:'roic',g:'g-capital',label:'추가 투자 수익률',unit:'%',min:2,max:20,step:0.5,def:9,tier:'t3',hint:'자본비용과 같으면 가치 영향 0'},
+  {id:'coe',g:'g-gov',label:'지배구조 개선에 따른 자본비용 하락',unit:'bp',min:0,max:150,step:10,def:0,tier:'t3',hint:'가장 논쟁적인 가정'},
+  {id:'iss',g:'g-gov',label:'추가 제3자배정 신주',unit:'%',min:0,max:15,step:1,def:0,tier:'t3',hint:'발행주식 대비. 2025년 크루서블 증자 약 10%'},
+  {id:'disc',g:'g-gov',label:'신주 할인율',unit:'%',min:0,max:20,step:1,def:10,tier:'t1',hint:'크루서블 증자 할인율 10.31%'}
+];
+const DEF={}; LEVERS.forEach(l=>DEF[l.id]=l.def); DEF.cprob=100; DEF.issX=0; DEF.discX=0; DEF.invX=0; DEF.roicX=0;
+const PRESETS={base:{},cycle:{ag:40},growth:{ag:40,inv:50000,roic:8,iss:5,disc:10},gov:{ag:40,leak:15,wc:15000,nc:5000,pay:60,inv:50000,roic:12,coe:50},pipe:{ag:40,pfrev:5610,pfm:50,pfci:2.2,pfk:10},pf:{ag:40,leak:15,wc:15000,nc:5000,pay:50,pfrev:20000,pfm:25,pfci:1.5,pfk:10},ax:{axR:0.1,axC:5,axE:3,axU:1}};
+const state=Object.assign({},DEF);
+const PLAN_KEYS=[['leak','영업외 유출 축소(%)'],['wc','운전자본 회수(억원)'],['nc','비핵심 매각·소각(억원)'],['pay','총주주환원율(%)'],['inv','추가 성장투자(억원)'],['roic','추가 투자 수익률(%)'],['coe','자본비용 하락(bp)'],['iss','추가 신주(%)'],['disc','신주 할인율(%)'],['cprob','크루서블 실행 확률(%)'],['pfrev','고부가 소재 목표 매출(억원)']];
+const plans={co:{leak:0,wc:0,nc:0,pay:40,inv:0,roic:9,coe:0,iss:0,disc:10,cprob:100,pfrev:10000},
+             mbk:{leak:15,wc:15000,nc:5000,pay:60,inv:0,roic:12,coe:0,iss:0,disc:10,cprob:100,pfrev:10000}};
+
+const nf=new Intl.NumberFormat('ko-KR');
+const won=v=>nf.format(Math.round(v))+'원';
+const signed=(v,suf='')=>(Math.round(v)>0?'+':Math.round(v)<0?'−':'')+nf.format(Math.abs(Math.round(v)))+suf;
+const pct=(v,dg=1)=>v.toFixed(dg)+'%';
+
+function crucible(s,r){
+  const t=d.TAX/100, E=d.CI*(1+s.cover/100)-d.CD-d.CG;
+  const ni=(d.CI*s.croic/100 - d.CD*d.KD/100)*(1-t);
+  const base=Math.max(0,d.CY-2026)+1, delay=base+s.cdelay;
+  let carry=0; for(let y=base;y<delay;y++) carry+=d.CD*d.KD/100*(1-t)/Math.pow(1+r,y);
+  const pv=ni/r/Math.pow(1+r,delay);
+  const fee=(s.tcsa||0)*1e6*d.FX0/1e8*(1-t), Y=s.tcsaY||15, feePV=fee*(1-Math.pow(1+r,-Y))/r;
+  const be=((E+carry+feePV)*r*Math.pow(1+r,delay)/(s.cshare/100)/(1-t)+d.CD*d.KD/100)/d.CI*100;
+  return {npv:(s.cshare/100)*pv - E - carry - feePV, ni, E, carry, be, feePV};
+}
+function portfolio(s){
+  const t=d.TAX/100, dRev=Math.max(0,s.pfrev-d.HV0), dOP=dRev*s.pfm/100, I=dRev*s.pfci;
+  const hv0op=d.HV0*d.HVM/100, sh0=hv0op/d.OP0, sh1=(hv0op+dOP)/(d.OP0+dOP);
+  const dr=s.pfk*((sh1-sh0)*100/10)/10000;
+  return {dRev,dOP,dNI:dOP*(1-t),I,sh0,sh1,dr,delay:Math.max(1,d.PFY-2026)};
+}
+function value(s){
+  const pf=portfolio(s);
+  const t=d.TAX/100, r=(d.COE - s.coe/100)/100 - pf.dr, g=d.G/100;
+  let B=d.B0, sh=d.SH*1e4, NI=d.NI0;
+  NI += (s.ag-d.AG0)*d.AGS*(1-t);
+  NI += (s.zn-d.ZN0)*d.ZNV*(d.FM/100)*d.FX0/1e8*(1-t);
+  NI += d.OP0*(d.USD/100)*(s.fx/d.FX0-1)*(1-t);
+  NI += d.LEAKX*(s.leak/100)*(1-t);
+  NI += s.wc*(d.RATE/100)*(1-t);
+  const axOn=(s.axR||0)+(s.axC||0)+(s.axE||0)+(s.axU||0)>0;
+  const axOP=d.MV*(s.axR||0)/100 + d.CONS*(s.axC||0)/100 + d.PWR*(s.axE||0)/100 + d.SOP*(s.axU||0)/100 - (axOn?d.AXO:0);
+  NI += axOP*(1-t);
+  if(s.nc>0){const P=s.nc*0.8; B-=s.nc; sh-=(P*1e8)/d.PX;}
+  let xfer=0;
+  if(s.iss>0) xfer+=d.SH*1e4*s.iss/100*d.PX*(s.disc/100)/1e8;
+  if(s.issX>0) xfer+=d.SH*1e4*s.issX/100*d.PX*(s.discX/100)/1e8;
+  const ROE=NI/B;
+  let V=B,Bt=B;
+  for(let y=1;y<=10;y++){const ni=ROE*Bt; V+=(ni-r*Bt)/Math.pow(1+r,y); Bt+=ni*(1-s.pay/100);}
+  V+=(ROE-r)*Bt/((r-g)*Math.pow(1+r,10));
+  V+=s.inv*((s.roic/100)-r)/r;
+  const c=crucible(s,r); V+=(s.cprob/100)*c.npv;
+  const pfNpv=pf.dNI/r/Math.pow(1+r,pf.delay) - pf.I/Math.pow(1+r,pf.delay/2);
+  V+=pfNpv; V-=xfer; if(axOn) V-=d.AXC; V+=(s.invX||0)*(((s.roicX||0)/100)-r)/r;
+  return {perShare:V*1e8/sh, axOP, ROE, NI, r, V, sh, cr:c, pf, pfNpv, roeT:(NI+pf.dNI)/(B+pf.I)};
+}
+function impliedROE(){const r=d.COE/100,g=d.G/100,pbr=d.PX*d.SH*1e4/1e8/d.B0;return r+(pbr-1)*(r-g);}
+
+const STEPS=[
+  {k:'ag',name:'은 가격',how:'(은 가격 − 기준) × 민감도 × (1 − 세율)'},
+  {k:'zn',name:'아연 가격',how:'(가격 − 기준) × 판매량 × 프리메탈 비율 × 환율'},
+  {k:'fx',name:'환율',how:'영업이익 × 달러 연동 비중 × 환율 변화율'},
+  {k:'croic',name:'크루서블 수익률',how:'주주 몫 순이익의 할인 영구가치 − 자기자본 투입',with:['cshare']},
+  {k:'tcsa',name:'JV 서비스 수수료',how:'연 수수료 × (1 − 세율)을 지급 기간 동안 할인한 현재가치',with:['tcsaY']},
+  {k:'cdelay',name:'크루서블 지연',how:'수익 시작이 늦어지는 만큼 할인 + 지연 기간 이자 비용',with:['cover']},
+  {k:'pfrev',name:'소재 전환 이익',how:'(목표 매출 − 현재) × 마진 × (1 − 세율)의 현재가치 − 투자비',with:['pfm','pfci']},
+  {k:'pfk',name:'이익 안정 → 할인율',how:'고부가 이익 비중 상승분 × 10%p당 자본비용 하락폭'},
+  {k:'leak',name:'영업외 유출 축소',how:'이자 외 유출 × 축소율 × (1 − 세율)'},
+  {k:'wc',name:'운전자본 회수',how:'회수액 × 차입 이자율 × (1 − 세율)'},
+  {k:'axR',name:'제련 공정 AX',how:'(금속 가치 × 회수율 개선 + 소모품 × 절감률 + 전력비 × 절감률 + 제련 이익 × 가동률 개선 − 운영비) × (1 − 세율), 초기 투자는 가치에서 차감',with:['axC','axE','axU']},
+  {k:'nc',name:'비핵심 매각·소각',how:'장부가 80%에 매각, 현재가로 매입·소각'},
+  {k:'pay',name:'주주환원율',how:'유보 이익 축소로 ROE < 자본비용 구간의 가치 잠식 감소'},
+  {k:'inv',name:'추가 성장투자',how:'투자액 × (수익률 − 자본비용) ÷ 자본비용',with:['roic']},
+  {k:'coe',name:'자본비용 하락',how:'잔여이익 할인율과 자본비용 동시 하향'},
+  {k:'iss',name:'신주 발행',how:'공정가 발행은 가치 중립으로 보고, 시장가 대비 할인분만 기존 주주에게서 이전된 가치로 차감. 조달액을 자본비용보다 낮은 수익률에 쓰면 그 차이도 차감',with:['disc','issX','discX','invX','roicX']}
+];
+function chain(from,to,steps){
+  let cur=Object.assign({},from); const base=value(cur); let prev=base; const rows=[];
+  steps.forEach(st=>{const nx=Object.assign({},cur); nx[st.k]=to[st.k]; (st.with||[]).forEach(w=>nx[w]=to[w]);
+    const v=value(nx); rows.push({st,dps:v.perShare-prev.perShare,dni:v.NI-prev.NI}); cur=nx; prev=v;});
+  return {base,final:prev,rows};
+}
+
+function buildLevers(){
+  LEVERS.forEach(l=>{
+    const w=document.createElement('div'); w.className='lever';
+    w.innerHTML=`<label for="lv-${l.id}"></label><output id="out-${l.id}" for="lv-${l.id}"></output><input type="range" id="lv-${l.id}" min="${l.min}" max="${l.max}" step="${l.step}" value="${l.def}"><span class="hint"></span>`;
+    const lb=w.querySelector('label'); lb.textContent=l.label;
+    const tg=document.createElement('span'); tg.className='tag '+l.tier; tg.textContent=l.tier==='t1'?'공시':'가정'; lb.appendChild(tg);
+    w.querySelector('.hint').textContent=l.hint;
+    document.getElementById(l.g).appendChild(w);
+    w.querySelector('input').addEventListener('input',e=>{state[l.id]=Number(e.target.value);clearPreset();render();});
+  });
+  const grid=document.getElementById('data-grid');
+  DATA.forEach(x=>{const lb=document.createElement('label');lb.htmlFor='dt-'+x.id;lb.textContent=x.label;
+    const i=document.createElement('input');i.type='number';i.id='dt-'+x.id;i.value=x.v;i.step='any';
+    i.addEventListener('input',()=>{const v=Number(i.value);if(i.value!==''&&!isNaN(v)){d[x.id]=v;render();}});
+    lb.appendChild(i);grid.appendChild(lb);});
+  ['co','mbk'].forEach(p=>{const box=document.getElementById('plan-'+p);
+    PLAN_KEYS.forEach(([k,lab])=>{const row=document.createElement('label');row.className='row';row.htmlFor=`pl-${p}-${k}`;
+      const sp=document.createElement('span');sp.textContent=lab;row.appendChild(sp);
+      const i=document.createElement('input');i.type='number';i.id=`pl-${p}-${k}`;i.value=plans[p][k];i.step='any';
+      i.addEventListener('input',()=>{const v=Number(i.value);if(i.value!==''&&!isNaN(v)){plans[p][k]=v;render();}});
+      row.appendChild(i);box.appendChild(row);});});
+}
+function fmtLever(l,v){if(l.unit==='억원')return nf.format(v)+'억원';if(l.unit==='$/oz')return '$'+v;if(l.unit==='$/t')return '$'+nf.format(v);if(l.unit==='원')return nf.format(v)+'원';return v+l.unit;}
+function clearPreset(){document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed','false'));}
+function issFor(cov,disc){const A=d.CI*cov/100;const n=A*1e8/(d.PX*(1-disc/100));return n/(d.SH*1e4)*100;}
+const RISKS=[
+ {name:'공사비 초과 → 할인 증자',
+  how:'크루서블 공사비 20% 초과(약 2조원)를 10% 할인 제3자배정 증자로 조달',
+  apply:s=>Object.assign({},s,{cover:s.cover+20,issX:s.issX+issFor(20,10),discX:10}),
+  mitHow:'초과 10%에서 이사회 재승인으로 멈추고, 필요 자금은 할인 없는 주주배정으로 조달',
+  mit:s=>Object.assign({},s,{cover:s.cover+10,issX:s.issX+issFor(10,0),discX:0}),
+  guard:'초과분 할인 증자 금지, 대규모 증자 주총 승인, 초과 한도 재승인'},
+ {name:'가격 하락 + 투자 정점',
+  how:'은 $40, 아연 15% 하락, 자금 압박으로 가동 1년 지연',
+  apply:s=>Object.assign({},s,{ag:Math.min(s.ag,40),zn:Math.round(s.zn*0.85),cdelay:s.cdelay+1}),
+  mitHow:'단계별 집행과 재무 기준 연동으로 무리한 일정 강행을 피함(지연 없음). 가격 하락 자체는 막지 못함',
+  mit:s=>Object.assign({},s,{ag:Math.min(s.ag,40),zn:Math.round(s.zn*0.85)}),
+  guard:'투자 단계와 순차입금·현금흐름 기준 연동, 보증 확대 특별결의'},
+ {name:'문제가 늦게 드러남',
+  how:'크루서블 수익률이 3%p 낮은 사실이 늦게 드러나 2년 지연, 공사비 10% 추가 투입, 신뢰 하락으로 자본비용 0.25%p 상승',
+  apply:s=>Object.assign({},s,{croic:s.croic-3,cdelay:s.cdelay+2,cover:s.cover+10,coe:s.coe-25}),
+  mitHow:'단계별 목표 공시로 조기에 발견해 추가 투입을 멈춤(지연 1년, 추가 투입 없음, 신뢰 하락 없음)',
+  mit:s=>Object.assign({},s,{croic:s.croic-3,cdelay:s.cdelay+1}),
+  guard:'단계별 목표·투입 자본 공시, 독립 감사위원회 분기 점검'},
+ {name:'동맹 우선 협상',
+  how:'시장가보다 낮은 판매 조건으로 크루서블 수익률 1.5%p 하락, 미국 측이 자회사 지분 34%를 대가 없이 취득, JV 서비스 수수료 최대치(연 1억달러) 지급',
+  apply:s=>Object.assign({},s,{croic:s.croic-1.5,cshare:Math.min(s.cshare,66),tcsa:Math.max(s.tcsa,100)}),
+  mitHow:'계약 조건 공시와 독립 이사 승인으로 손실을 줄임(수익률 0.5%p 하락, 귀속 비율 90%, 수수료는 실제 판매 실적에 연동해 연 3천만달러)',
+  mit:s=>Object.assign({},s,{croic:s.croic-0.5,cshare:Math.min(s.cshare,90),tcsa:Math.max(s.tcsa,30)}),
+  guard:'주요 계약 조건 공시, 수수료 산정 근거 연간 공시, 독립 이사 별도 승인'},
+ {name:'반복 증자',
+  how:'호주 등 신규 프로젝트를 명분으로 발행주식 10%를 10% 할인 제3자배정, 조달액은 자본비용보다 1%p 낮은 수익률의 사업에 투입',
+  apply:s=>{const P=d.SH*1e4*0.10*d.PX*0.9/1e8;return Object.assign({},s,{iss:s.iss+10,disc:10,invX:(s.invX||0)+P,roicX:d.COE-1});},
+  mitHow:'일정 비율 이상 제3자배정은 주총 특별결의로 막음(추가 증자 없음)',
+  mit:s=>Object.assign({},s),
+  guard:'제3자배정 요건 강화, 증자 시 수익 목표 공시'}
+];
+function transferOf(base,sc){const a=d.SH*1e4*Math.max(0,sc.iss-base.iss)/100*d.PX*(sc.disc/100);const b=d.SH*1e4*Math.max(0,sc.issX-base.issX)/100*d.PX*(sc.discX/100);return a+b;}
+function renderRisk(){
+  const base=value(state).perShare;
+  const rows=RISKS.map((rk,i)=>{const a=rk.apply(state),m=rk.mit(state);
+    return {rk,i,a,m,dv:value(a).perShare-base,dm:value(m).perShare-base,ta:transferOf(state,a),tm:transferOf(state,m)};});
+  const host=document.getElementById('rk-chart');
+  const W=Math.max(320,host.clientWidth||640),rowH=46,m={t:6,r:70,b:6,l:150},H=m.t+m.b+rows.length*rowH;
+  const lo=Math.min(0,...rows.map(r=>Math.min(r.dv,r.dm))),hi=Math.max(0,...rows.map(r=>Math.max(r.dv,r.dm)));
+  const x=v=>m.l+(v-lo)/((hi-lo)||1)*(W-m.l-m.r);
+  const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('role','img');svg.setAttribute('aria-label','위험 시나리오별 주당 가치 변화');
+  const el=(n,a,t)=>{const e=document.createElementNS(ns,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e;};
+  el('line',{x1:x(0),x2:x(0),y1:m.t,y2:H-m.b,stroke:'var(--line)'});
+  rows.forEach((r,i)=>{const y0=m.t+i*rowH;
+    el('text',{x:m.l-10,y:y0+rowH/2+4,'text-anchor':'end'},r.rk.name);
+    [[r.dv,'var(--loss)',y0+8],[r.dm,'var(--steel)',y0+rowH/2+1]].forEach(([v,c,y])=>{
+      const xa=Math.min(x(0),x(v)),w=Math.max(1,Math.abs(x(v)-x(0)));
+      el('rect',{x:xa,y,width:w,height:14,rx:3,fill:c});
+      el('text',{x:v<0?xa-4:xa+w+4,y:y+11,'text-anchor':v<0?'end':'start',class:'val'},signed(v));});
+  });
+  host.replaceChildren(svg);
+  const tb=document.getElementById('rk-tbl');tb.replaceChildren();
+  rows.forEach(r=>{const tr=document.createElement('tr');
+    const c1=document.createElement('td');c1.textContent=r.rk.name;
+    const c2=document.createElement('td');c2.textContent=r.rk.how;const sub=document.createElement('span');sub.className='sub';sub.textContent='장치 적용 시: '+r.rk.mitHow;c2.appendChild(sub);
+    const c3=document.createElement('td');c3.className='n '+(r.dv<-0.5?'neg':r.dv>0.5?'pos':'');c3.textContent=signed(r.dv,'원');
+    const c4=document.createElement('td');c4.className='n '+(r.dm<-0.5?'neg':r.dm>0.5?'pos':'');c4.textContent=signed(r.dm,'원');
+    const c5=document.createElement('td');c5.className='n';c5.textContent=r.ta>0?nf.format(Math.round(r.ta/1e8))+'억원':'—';
+    if(r.ta>0){const s2=document.createElement('span');s2.className='sub';s2.textContent='주당 '+nf.format(Math.round(r.ta/(d.SH*1e4)))+'원';c5.appendChild(s2);}
+    const c6=document.createElement('td');c6.textContent=r.rk.guard;
+    const c7=document.createElement('td');const act=document.createElement('div');act.className='rk-actions';
+    [['위험','apply'],['장치','mit']].forEach(([lab,k])=>{const b=document.createElement('button');b.type='button';b.textContent=lab;b.setAttribute('aria-label',r.rk.name+' '+lab+' 상태를 레버에 적용');
+      b.addEventListener('click',()=>{const ns2=RISKS[r.i][k](state);Object.assign(state,ns2);LEVERS.forEach(l=>{const inp=document.getElementById('lv-'+l.id);if(inp)inp.value=state[l.id];});clearPreset();render();document.getElementById('bridge').scrollIntoView({behavior:'smooth',block:'center'});});
+      act.appendChild(b);});
+    c7.appendChild(act);
+    tr.append(c1,c2,c3,c4,c5,c6,c7);tb.appendChild(tr);});
+  const g=d.GUAR*1e8*d.FX0;const tail=document.getElementById('rk-tail');tail.replaceChildren();
+  tail.append('꼬리 위험: 크루서블이 크게 실패해 고려아연 보증(최대 $'+(d.GUAR/10).toFixed(1)+'B)이 전액 실행되면 약 '+nf.format(Math.round(g/1e12*10)/10)+'조원, 주당 최대 ');
+  const b=document.createElement('b');b.textContent='−'+nf.format(Math.round(g/(d.SH*1e4)))+'원';tail.appendChild(b);
+  tail.append('의 부담이 생깁니다. 가능성은 낮지만 영향이 매우 커서 위 비교와 따로 표시하며, 확률은 반영하지 않았습니다.');
+}
+function applyPreset(p){
+  state.issX=0; state.discX=0; state.invX=0; state.roicX=0;
+  LEVERS.forEach(l=>{state[l.id]=PRESETS[p][l.id]!==undefined?PRESETS[p][l.id]:l.def;document.getElementById('lv-'+l.id).value=state[l.id];});
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===p)));
+  render();
+}
+
+function drawBridge(base,rows,final){
+  const host=document.getElementById('bridge');
+  const items=[{name:'현상 유지',v:base.perShare,total:true}].concat(rows.filter(r=>Math.abs(r.dps)>=1).map(r=>({name:r.st.name,v:r.dps}))).concat([{name:'시나리오',v:final.perShare,total:true}]);
+  let run=0; const bars=items.map(it=>{let a,b;if(it.total){a=0;b=it.v;run=it.v;}else{a=run;b=run+it.v;run=b;}return Object.assign({a,b},it);});
+  const lo=Math.min(0,...bars.map(x=>Math.min(x.a,x.b))), hi=Math.max(d.PX,...bars.map(x=>Math.max(x.a,x.b)))*1.08;
+  const W=Math.max(560,host.clientWidth||700),H=300,m={t:24,r:16,b:56,l:16};
+  const bw=(W-m.l-m.r)/bars.length, y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg'); svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('role','img'); svg.setAttribute('aria-label','주당 내재가치 브리지 차트');
+  const el=(n,a,txt)=>{const e=document.createElementNS(ns,n);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;};
+  el('line',{x1:m.l,x2:W-m.r,y1:y(d.PX),y2:y(d.PX),stroke:'var(--muted)','stroke-dasharray':'4 4','stroke-width':1});
+  el('text',{x:W-m.r,y:y(d.PX)-6,'text-anchor':'end'},'현재 주가 '+won(d.PX));
+  el('line',{x1:m.l,x2:W-m.r,y1:y(0),y2:y(0),stroke:'var(--line)'});
+  bars.forEach((b,i)=>{
+    const x=m.l+i*bw+bw*0.18,w=bw*0.64,top=y(Math.max(b.a,b.b)),h=Math.max(1,Math.abs(y(b.a)-y(b.b)));
+    el('rect',{x,y:top,width:w,height:h,rx:3,fill:b.total?'var(--steel)':(b.v>=0?'var(--gain)':'var(--loss)')});
+    if(i<bars.length-1){const nx=m.l+(i+1)*bw+bw*0.18;el('line',{x1:x+w,x2:nx,y1:y(b.b),y2:y(b.b),stroke:'var(--line)'});}
+    el('text',{x:x+w/2,y:top-6,'text-anchor':'middle',class:'val'},b.total?nf.format(Math.round(b.v)):signed(b.v));
+    const t=el('text',{x:x+w/2,y:H-m.b+16,'text-anchor':'middle'});
+    const lines=[];let line='';b.name.split(' ').forEach(wd=>{if((line+' '+wd).trim().length>7&&line){lines.push(line);line=wd;}else line=(line+' '+wd).trim();});lines.push(line);
+    lines.slice(0,3).forEach((ln,k)=>{const ts=document.createElementNS(ns,'tspan');ts.setAttribute('x',x+w/2);ts.setAttribute('dy',k?14:0);ts.textContent=ln;t.appendChild(ts);});
+  });
+  host.replaceChildren(svg);
+}
+
+function planState(p){const s=Object.assign({},state);PLAN_KEYS.forEach(([k])=>s[k]=plans[p][k]);return s;}
+function renderFair(){
+  const co=planState('co'), mb=planState('mbk');
+  const vc=value(co), vm=value(mb);
+  document.getElementById('co-v').textContent=won(vc.perShare);
+  document.getElementById('co-r').textContent='ROE '+pct(vc.ROE*100)+' · 자본비용 '+pct(vc.r*100);
+  document.getElementById('mbk-v').textContent=won(vm.perShare);
+  document.getElementById('mbk-r').textContent='ROE '+pct(vm.ROE*100)+' · 자본비용 '+pct(vm.r*100);
+  const diff=vm.perShare-vc.perShare;
+  const ch=chain(co,mb,STEPS.filter(s=>PLAN_KEYS.some(([k])=>k===s.k))).rows;
+  const s2=Object.assign({},mb); s2.cprob=co.cprob; const vm2=value(s2);
+  const tb=document.getElementById('fair-tbl'); tb.replaceChildren();
+  const add=(n,v)=>{const tr=document.createElement('tr');const a=document.createElement('td');a.textContent=n;const b=document.createElement('td');b.className='n '+(v>0.5?'pos':v<-0.5?'neg':'');b.textContent=signed(v);tr.append(a,b);tb.appendChild(tr);};
+  ch.forEach(r=>{if(Math.abs(r.dps)>=1)add(r.st.name,r.dps);});
+  if(Math.abs(vm.perShare-vm2.perShare)>=1)add('크루서블 실행 확률 차이',vm.perShare-vm2.perShare);
+  add('합계 (MBK − 회사)',diff);
+  const cps=vm.cr.npv*1e8/vm.sh;
+  const noC=Object.assign({},mb); noC.cprob=0; const v0=value(noC).perShare;
+  const cal=document.getElementById('fair-callout'); cal.replaceChildren();
+  const p1=document.createElement('div');
+  p1.textContent = diff>=0
+    ? `같은 시장·프로젝트 가정에서 MBK 측 안이 주당 ${nf.format(Math.round(diff))}원(${pct(diff/vc.perShare*100)}) 높습니다.`
+    : `같은 시장·프로젝트 가정에서 회사 측 안이 주당 ${nf.format(Math.round(-diff))}원(${pct(-diff/vm.perShare*100)}) 높습니다.`;
+  const p2=document.createElement('div');
+  if(cps>0){const be=(vc.perShare-v0)/cps*100;
+    p2.textContent = be<=0 ? '크루서블이 중단되더라도 MBK 측 안이 앞섭니다.' : be>100 ? '크루서블을 100% 실행해도 MBK 측 안이 회사 측을 넘지 못합니다.' : `MBK 측 안은 크루서블 실행 확률이 ${pct(be,0)} 이상이면 회사 측 안보다 앞섭니다. 경영진 교체가 미국 파트너십을 깰 위험을 이 숫자와 비교하면 됩니다.`;}
+  else p2.textContent='현재 가정에서 크루서블은 주주가치를 줄이므로, 실행 확률이 낮아질수록 오히려 가치가 올라갑니다. 프로젝트 수익률 가정을 먼저 점검해야 합니다.';
+  cal.append(p1,p2);
+}
+function renderCrucible(){
+  const v=value(state); const c=v.cr;
+  document.getElementById('c-ps').textContent=signed(c.npv*1e8/v.sh,'원');
+  document.getElementById('c-ps').className='v '+(c.npv>=0?'pos':'neg');
+  document.getElementById('c-npv').textContent='주주 몫 순현재가치 '+signed(c.npv,'억원');
+  document.getElementById('c-be').textContent=pct(c.be);
+  const aur=value(Object.assign({},state,{cdelay:2})), base0=value(Object.assign({},state,{cdelay:0}));
+  const dv=aur.perShare-base0.perShare;
+  const el=document.getElementById('c-aur'); el.textContent=signed(dv,'원'); el.className='v '+(dv>=0?'pos':'neg');
+  const fmax=value(Object.assign({},state,{tcsa:100})), f0=value(Object.assign({},state,{tcsa:0})), df=fmax.perShare-f0.perShare;
+  const fe=document.getElementById('c-fee'); fe.textContent=signed(df,'원'); fe.className='v '+(df>=0?'pos':'neg');
+  document.getElementById('c-fee-d').textContent=state.tcsaY+'년 지급 가정 · 현재 설정('+state.tcsa+'백만달러/년)의 영향 '+signed(v.perShare-f0.perShare,'원');
+  const zero=value(Object.assign({},state,{cdelay:0,cover:0})), cur=v.perShare-zero.perShare;
+  document.getElementById('c-aur-d').textContent='현재 지연·초과 가정의 영향 '+signed(cur,'원');
+  document.getElementById('c-g').textContent='$'+(d.GUAR/10).toFixed(1)+'B';
+}
+function renderPF(){
+  const v=value(state), pf=v.pf;
+  const noK=value(Object.assign({},state,{pfk:0}));
+  const mix=document.getElementById('pf-mix'); mix.replaceChildren();
+  const rows=[['매출 · 현재',d.HV0/d.REV0],['매출 · 목표',state.pfrev/(d.REV0+pf.dRev)],['영업이익 · 현재',pf.sh0],['영업이익 · 목표',pf.sh1]];
+  rows.forEach(([lab,sh])=>{const r=document.createElement('div');r.className='mixrow';
+    const a=document.createElement('span');a.className='lab';a.textContent=lab;
+    const bar=document.createElement('div');bar.className='mixbar';const h=document.createElement('span');h.className='h';h.style.width=(Math.min(1,sh)*100)+'%';bar.appendChild(h);
+    const p=document.createElement('span');p.className='pct';p.textContent=pct(sh*100);
+    r.append(a,bar,p);mix.appendChild(r);});
+  const lg=document.createElement('div');lg.className='mixlegend';lg.innerHTML='<span><i style="background:var(--steel)"></i>고부가 소재 비중</span><span><i style="background:var(--line)"></i>제련·기타</span>';mix.appendChild(lg);
+  document.getElementById('pf-inv').textContent=nf.format(Math.round(pf.I))+'억원';
+  document.getElementById('pf-roic').textContent='세전 투자수익률 '+pct(state.pfm/state.pfci)+' · '+d.PFY+'년 목표';
+  document.getElementById('pf-roe').textContent=pct(v.roeT*100);
+  document.getElementById('pf-roe-d').textContent='현재 '+pct(v.ROE*100)+' 대비 '+(v.roeT>=v.ROE?'+':'')+pct((v.roeT-v.ROE)*100)+'p';
+  const g=document.getElementById('pf-grow'); const gv=noK.pfNpv*1e8/noK.sh; g.textContent=signed(gv,'원'); g.className='v '+(gv>=0?'pos':'neg');
+  const rr=document.getElementById('pf-rate'); rr.textContent=signed(v.perShare-noK.perShare,'원'); rr.className='v '+(v.perShare-noK.perShare>=0?'pos':'neg');
+  document.getElementById('pf-rate-d').textContent='자본비용 '+pct(pf.dr*100,2)+'p 하락 (고부가 이익 비중 '+pct(pf.sh0*100)+' → '+pct(pf.sh1*100)+')';
+}
+function render(){
+  LEVERS.forEach(l=>document.getElementById('out-'+l.id).textContent=fmtLever(l,state[l.id]));
+  const {base,final,rows}=chain(Object.assign({},DEF,{pfk:0}),state,STEPS);
+  const up=final.perShare/d.PX-1,dB=final.perShare-base.perShare,ir=impliedROE();
+  document.getElementById('s-value').textContent=won(final.perShare);
+  const vd=document.getElementById('s-value-d');vd.textContent='현상 유지 대비 '+signed(dB,'원');vd.className='d '+(dB>=0?'pos':'neg');
+  const us=document.getElementById('s-upside');us.textContent=(up>=0?'+':'')+pct(up*100);us.className='v '+(up>=0?'pos':'neg');
+  document.getElementById('s-price').textContent='현재 주가 '+won(d.PX);
+  document.getElementById('s-roe').textContent=pct(final.ROE*100);
+  document.getElementById('s-roe-d').textContent='자본비용 '+pct(final.r*100)+' · 순이익 '+nf.format(Math.round(final.NI))+'억원';
+  document.getElementById('s-iroe').textContent=pct(ir*100);
+  const gap=ir-final.ROE, prem=d.PX-final.perShare;
+  const hl=document.getElementById('headline'); hl.replaceChildren();
+  const a=document.createElement('span');
+  a.textContent=(gap>0?`이 시나리오의 ROE ${pct(final.ROE*100)}는 현재 주가가 요구하는 ${pct(ir*100)}에 ${pct(gap*100)}p 못 미칩니다.`:`이 시나리오의 ROE ${pct(final.ROE*100)}는 현재 주가가 요구하는 ${pct(ir*100)}를 넘어섭니다.`)
+    +` 내재가치는 주가보다 ${pct(Math.abs(up)*100)} ${up>=0?'높':'낮'}습니다.`
+    +(prem>0?` 차이 주당 ${nf.format(Math.round(prem))}원은 이 모델이 담지 않는 전략적 가치와 경영권 분쟁 프리미엄이 설명해야 하는 몫입니다.`:'');
+  hl.appendChild(a);
+  const tb=document.getElementById('contrib');tb.replaceChildren();
+  rows.forEach(r=>{const tr=document.createElement('tr');
+    [[r.st.name,''],[signed(r.dps),'n '+(r.dps>0.5?'pos':r.dps<-0.5?'neg':'')],[Math.abs(r.dni)<1?'—':signed(r.dni),'n'],[r.st.how,'']].forEach(([t,c])=>{const td=document.createElement('td');td.textContent=t;if(c)td.className=c;tr.appendChild(td);});
+    tb.appendChild(tr);});
+  drawBridge(base,rows,final);
+  renderCrucible(); renderPF(); renderFair(); renderRisk();
+}
+buildLevers();
+document.querySelectorAll('#presets button').forEach(b=>b.addEventListener('click',()=>applyPreset(b.dataset.p)));
+render();
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120);});
+})();
+</script>
+</body>
+</html>
