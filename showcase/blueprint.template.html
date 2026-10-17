@@ -221,7 +221,7 @@ body.vmax{overflow:hidden}
 
 <header class="hero">
   <div class="eyebrow">Manufacturing Portfolio Value-Up Engine</div>
-  <h1>운영으로 기업가치를 얼마나 올릴 수 있는가를<br><em>공개 데이터와 계산식으로 증명하는 엔진</em></h1>
+  <h1>운영으로 기업가치를 얼마나 올릴 수 있는가를<br><em>공개 데이터와 계산식으로 예측하는 엔진</em></h1>
   <p class="lede">이 문서 한 장에 기획(왜·누구에게·무엇을), 설계(아키텍처·데이터 계약), 공개 데이터의 종류와 수집 경로, 주식 데스크(stockbot-v3)와의 관계, 엔진의 지표·수식·알고리즘, LLM 배치와 튜닝 로직, 검증 체계, 구현 현황을 모두 담았습니다. 표의 입력값·레버·위험과 계산 예시는 실제 엔진이 쓰는 기업 팩(<code>contracts/kz-agm-pack.json</code>)에서 바로 생성됩니다.</p>
   <div class="meta"><span class="chip">첫 시연: 고려아연 (공개정보만)</span><span class="chip">첫 영업 대상: MBK파트너스</span><span class="chip">GPU: A100 80GB 1장 (할당 크기 확인 중)</span><span class="chip">stockbot-v3: 읽기 전용</span></div>
   <div class="kpis" id="kpis"></div>
@@ -276,10 +276,13 @@ body.vmax{overflow:hidden}
   <div class="tw rv"><table><thead><tr><th>장</th><th>내용</th><th class="n">비중</th><th>대응 화면 (서비스 시안)</th></tr></thead><tbody>
     <tr><td class="mono">0</td><td><b>요약</b> · 핵심 결론 3가지, 숫자 포함, 1쪽</td><td class="n">5%</td><td>—</td></tr>
     <tr><td class="mono">1</td><td><b>분석 원칙</b> · 공개정보만, 출처·기준 시점, 회사 발표와 주주 측 주장 구분, 범위 추정</td><td class="n">5%</td><td>본 설계서 §2</td></tr>
-    <tr><td class="mono">2</td><td><b>고려아연 가치 구조</b> · 동인 트리, 사업별 기여, 잘하는 부분 인정</td><td class="n">10%</td><td><a href="#st-pages" data-open="service" data-hash="overview">01 개요</a> · <a href="#st-pages" data-open="service" data-hash="tree">02 가치 구조</a></td></tr>
-    <tr><td class="mono">3</td><td><b>2차전지 소재 수익성 진단 (본론)</b> · 목표 대비 실적, 자회사별 진단, 손익분기, 원인 가설, 선택지 비교</td><td class="n">45%</td><td><a href="#st-pages" data-open="service" data-hash="battery">03 2차전지 진단</a></td></tr>
-    <tr><td class="mono">4</td><td><b>공정 AI 실행안 (차별점)</b> · 출발점 인정, 램프업, 부산물 회수율, 세아 실적 대응, 100일 계획</td><td class="n">30%</td><td><a href="#st-pages" data-open="service" data-hash="process">04 공정 AI</a></td></tr>
-    <tr><td class="mono">5</td><td><b>엔진 소개와 다음 단계</b> · 5개 모듈, 자본배분은 2단계 제안</td><td class="n">5%</td><td><a href="#st-pages" data-open="service" data-hash="sim">05 시뮬레이션</a></td></tr>
+    <tr><td class="mono">2</td><td><b>고려아연 가치 구조</b> · 본업 기준가치(크루서블 제외), 동인 트리, 잘하는 부분 인정</td><td class="n">10%</td><td><a href="#st-pages" data-open="service" data-hash="overview">01 개요</a> · <a href="#st-pages" data-open="service" data-hash="tree">02 가치 구조</a></td></tr>
+    <tr><td class="mono">3</td><td><b>밸류업 방안</b> · 방안 다섯 가지, 근거 데이터, 누가 무엇을 대나</td><td class="n">5%</td><td><a href="#st-pages" data-open="service" data-hash="plans">03 밸류업 방안</a></td></tr>
+    <tr><td class="mono">4</td><td><b>2차전지 소재 수익성 진단 (본론)</b> · 목표 대비 실적, 손익분기, 원인 가설, 선택지 비교</td><td class="n">35%</td><td><a href="#st-pages" data-open="service" data-hash="battery">04 2차전지 진단</a></td></tr>
+    <tr><td class="mono">5</td><td><b>성장형 AX (차별점)</b> · AX 성과 공유(하이닉스 PS 구조), 공정 과제, 세아창원특수강 4건 대응, 100일 계획</td><td class="n">20%</td><td><a href="#st-pages" data-open="service" data-hash="ax">05 성장형 AX</a></td></tr>
+    <tr><td class="mono">6</td><td><b>신시장 · 중동 광산 JV</b> · 힘·돈·광물·시장·기술 비교, 기술 출자형 JV 구조와 가치</td><td class="n">10%</td><td><a href="#st-pages" data-open="service" data-hash="jv">06 신시장 · 해외 JV</a></td></tr>
+    <tr><td class="mono">7</td><td><b>크루서블 (별도)</b> · 본업과 합산하지 않는 조건부 가치, 양쪽 시각</td><td class="n">5%</td><td><a href="#st-pages" data-open="service" data-hash="cru">07 크루서블</a></td></tr>
+    <tr><td class="mono">8</td><td><b>예측 시나리오와 함께 정할 질문</b> · 방안 조합별 범위, 고려아연·MBK 질문 8개와 답이 바꾸는 숫자</td><td class="n">5%</td><td><a href="#st-pages" data-open="service" data-hash="scen">08 예측 시나리오</a> · <a href="#st-pages" data-open="service" data-hash="ask">09 함께 정할 질문</a></td></tr>
   </tbody></table></div>
 
   <h3 id="plan-risk" data-sub="위험·일정"><span class="n">1.5</span>사업 위험과 일정</h3>
@@ -684,7 +687,7 @@ blocked → S6 문장 재작성 (최대 2회) → 실패 시 삭제 + "확인 �
   <div class="viewer" id="viewer">
     <div class="vbar">
       <div class="vtabs" role="tablist" aria-label="내장 화면">
-        <button role="tab" data-pg="service" aria-selected="true">서비스 화면 시안<small>7화면</small></button>
+        <button role="tab" data-pg="service" aria-selected="true">서비스 화면 시안<small>11화면</small></button>
         <button role="tab" data-pg="studio" aria-selected="false">분석 작업대<small>Studio</small></button>
         <button role="tab" data-pg="map" aria-selected="false">전체 구조도</button>
         <button role="tab" data-pg="engine" aria-selected="false">원본 엔진 프로토타입</button>
@@ -902,7 +905,7 @@ const tb=$('#tocBtn');tb.onclick=()=>{const o=toc.classList.toggle('open');tb.se
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});document.querySelectorAll('.rv').forEach(n=>io.observe(n));
 $('#theme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':!matchMedia('(prefers-color-scheme: light)').matches;r.dataset.theme=dark?'light':'dark';drawAll();for(const f of Object.values(frames))f.contentWindow.postMessage({bpTheme:r.dataset.theme},'*')};
 /* ── embedded pages viewer: every page lives in a <script type="application/json"> slot ── */
-const PG_DESC={service:'최종 서비스 형태 7화면 (개요·가치 구조·2차전지 진단·공정 AI·시뮬레이션·주총 안건·리스크). 엔진이 화면 안에서 실시간 계산합니다.',
+const PG_DESC={service:'최종 서비스 형태 11화면 (개요·가치 구조·밸류업 방안·2차전지·성장형 AX·중동 JV·크루서블·예측 시나리오·함께 정할 질문·참고 2). 숫자마다 근거(출처·계산 과정)가 붙습니다.',
  studio:'분석 작업대 (React). 데이터 입력부터 진단·시나리오·리포트·감사, LLM 런타임·평가·튜닝·인프라까지 44개 경로.',
  map:'전체 목표 구조도 한 장. 데이터 → stockbot(읽기만) → 엔진 → A100 LLM → 화면, 데스크 쓰임, 해외 피어·백테스트.',
  engine:'교수님 원본 주총 밸류업 엔진 (단일 HTML). 엔진 패리티 기준 벡터의 출처입니다.',

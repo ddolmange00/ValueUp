@@ -58,6 +58,6 @@ npm run build:preview                               # dist-preview/index.html (�
 | 파일 | 내용 |
 |---|---|
 | [`showcase/blueprint.html`](showcase/blueprint.html) | **통합 설계서 (한 페이지)**: 기획서, 설계 원칙, L0~L6 아키텍처, 공개 데이터 27종과 수집 경로, stockbot 관계(필요성·계층 매핑·쓰임), 엔진 수식, 알고리즘, LLM 런타임·튜닝 로직, 검증, 구현 현황 |
-| [`showcase/index.html`](showcase/index.html) | 최종 서비스 형태의 화면 시안(모션·3D, 예시 데이터) |
+| [`showcase/index.html`](showcase/index.html) | 고려아연 밸류업 시나리오 화면 시안 11개: 본업 기준가치(크루서블 별도), 방안 다섯 가지, 성장형 AX(성과 공유), 중동 JV, 예측 시나리오, 함께 정할 질문. 숫자마다 근거(출처·계산 과정) 패널 |
 
 두 파일 모두 `contracts/kz-agm-pack.json`을 인라인해 브라우저에서 엔진을 계산하는 단독 HTML이다. 설계서 11.1절에는 서비스 화면 시안, 분석 작업대(Studio), 전체 구조도, 원본 엔진·트리 프로토타입이 내장되어 있어 다른 파일 없이 탭으로 바로 실행된다. 수정은 `showcase/template.html`, `showcase/blueprint.template.html`에서 하고, Studio를 최신으로 넣으려면 `apps/studio`에서 `npm run build:preview`를 먼저 실행한 뒤 `python3 showcase/build.py`로 다시 만든다.
