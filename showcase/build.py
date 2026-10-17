@@ -5,6 +5,10 @@ blueprint.html = blueprint.template.html with the pack inlined and every page it
                  (service mockup, Studio, system map, original prototypes) embedded, so it
                  opens on its own without any sibling file.
 
+The pack in contracts/ keeps the prototype inputs (parity tests depend on them). The showcase
+pages use the pack with contracts/kz-agm-latest.json applied on top: the latest public values
+(price, trailing four-quarter results), each with its own source, grade and as-of date.
+
 Studio is embedded from apps/studio/dist-preview/index.html; run `npm run build:preview`
 in apps/studio first, otherwise its tab shows a build notice.
 """
@@ -14,7 +18,14 @@ from pathlib import Path
 
 here = Path(__file__).resolve().parent
 root = here.parent
-pack = json.dumps(json.loads((root / "contracts/kz-agm-pack.json").read_text(encoding="utf-8")), ensure_ascii=False)
+pack = json.loads((root / "contracts/kz-agm-pack.json").read_text(encoding="utf-8"))
+latest = json.loads((root / "contracts/kz-agm-latest.json").read_text(encoding="utf-8"))
+rows = {r["id"]: r for r in pack["data"]}
+for v in latest["values"]:  # same semantics as valueup.adapters.stockbot.apply
+    print(f"  {v['id']}: {rows[v['id']]['v']} -> {v['v']} ({v['grade']}, {v['asof']})")
+    rows[v["id"]].update(v=v["v"], grade=v["grade"], source=v["source"], asof=v["asof"])
+pack["latestAsof"] = latest["asof"]
+pack = json.dumps(pack, ensure_ascii=False)
 
 
 def build(src: str) -> str:

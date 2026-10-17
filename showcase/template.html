@@ -390,7 +390,7 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
       <svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><path class="hx" d="M15 2 L26.3 8.5 V21.5 L15 28 L3.7 21.5 V8.5 Z"/><circle class="core" cx="15" cy="15" r="4"/></svg>
       <div>VALUE-UP ENGINE<br><small>제조업 포트폴리오 밸류업</small></div>
     </div>
-    <span class="chip acc hide-sm">고려아연 · 010130 · 공개 데이터 v0</span>
+    <span class="chip acc hide-sm" id="dataChip">고려아연 · 010130 · 공개 데이터 v0</span>
     <span class="chip hide-sm" id="coreChip"></span>
     <span class="sp"></span>
     <span class="chip hide-sm mono" id="clock"></span>
@@ -417,7 +417,7 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
         <div><b>협업하면</b>내부 데이터로 D 가정을 바꾸고, 로컬 LLM이 시나리오를 만들어 범위가 좁아집니다.</div>
       </div>
       <div class="grid g4">
-        <div class="card tilt stat" data-r><div class="z"><div class="k">현재 주가 <span class="grade B">B</span><button class="pv" data-prov="px">근거</button></div><div class="v"><span data-count="px">0</span><span class="u">원</span></div><div class="d">엔진 기준가 · 10.15 장중 약 94.5만 원</div></div></div>
+        <div class="card tilt stat" data-r><div class="z"><div class="k">현재 주가 <span class="grade B">B</span><button class="pv" data-prov="px">근거</button></div><div class="v"><span data-count="px">0</span><span class="u">원</span></div><div class="d" id="ovPxD"></div></div></div>
         <div class="card tilt stat" data-r><div class="z"><div class="k">본업 기준가치<button class="pv" data-prov="core">근거</button></div><div class="v"><span data-count="core">0</span><span class="u">원</span></div><div class="d" id="ovCoreD"></div></div></div>
         <div class="card tilt stat" data-r><div class="z"><div class="k">기준 시나리오<button class="pv" data-prov="scen">근거</button></div><div class="v" style="color:var(--accent)"><span data-count="scen">0</span><span class="u">원</span></div><div class="d" id="ovScenD"></div></div></div>
         <div class="card tilt stat" data-r><div class="z"><div class="k">주가가 전제하는 ROE<button class="pv" data-prov="iroe">근거</button></div><div class="v"><span data-count="iroe" data-dec="1">0</span><span class="u">%</span></div><div class="d" id="ovRoeD"></div></div></div>
@@ -700,7 +700,7 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
         <div class="card tilt stat" data-r><div class="z"><div class="k">시나리오 주당가치<button class="pv" data-prov="scenNow">근거</button></div><div class="v"><span id="scV">—</span><span class="u">원</span></div><div class="d" id="scD"></div></div></div>
         <div class="card tilt stat" data-r><div class="z"><div class="k">본업 기준가치 대비</div><div class="v" id="scUp">—</div><div class="d" id="scUpD"></div></div></div>
         <div class="card tilt stat" data-r><div class="z"><div class="k">시나리오 ROE</div><div class="v" id="scRoe">—</div><div class="d" id="scRoeD"></div></div></div>
-        <div class="card tilt stat" data-r><div class="z"><div class="k">현재 주가 대비</div><div class="v" id="scPx">—</div><div class="d">현재 주가 1,033,000원 (엔진 기준가)</div></div></div>
+        <div class="card tilt stat" data-r><div class="z"><div class="k">현재 주가 대비</div><div class="v" id="scPx">—</div><div class="d" id="scPxD"></div></div></div>
       </div>
       <div class="grid g-8-4" style="margin-top:16px">
         <div class="card" data-r>
@@ -888,6 +888,9 @@ const sv=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(co
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function rin(n,ms){n.style.setProperty('--d',ms+'ms');n.classList.remove('in');void n.offsetWidth;n.classList.add('in')}
 const CV=value(CORE),RP=rimParts(CORE),IR=impliedRoe(),BPS=d.B0*1e8/(d.SH*1e4);
+const SRC=Object.fromEntries(PACK.data.map(x=>[x.id,x]));
+const ymd=s=>s?s.replace(/-/g,'.'):'';
+const PXDATE=ymd(SRC.PX.asof);
 
 /* tooltip */
 const tip=$('#tip');
@@ -1038,16 +1041,17 @@ const rangeTable=p=>{const lv=['lo','base','hi'];return `<table><tbody>${lv.map(
 function planProv(id,rows,calc,next,note){return ()=>{const p=P(id);const lo=planPS(p,'lo'),b=planPS(p,'base'),hi=planPS(p,'hi');
   return {t:`방안 ${p.no} · ${p.name}`,v:`${man(b)}`,sub:`주당 효과 기준값 · 보수 ${man(lo)} ~ 낙관 ${man(hi)} · 실현 ${p.when}`,rows,calc,next,note,range:p.lv||p.id==='bat'?rangeTable(p):null}}}
 const PROV={
- px:()=>({t:'현재 주가',v:won(d.PX)+'원',rows:[
-   ['현재 주가 (엔진 기준가)',won(d.PX)+'원','시세 · 프로토타입 입력 기준일','B'],
-   ['참고 · 2026.7.14 종가','1,015,000원','언론 보도 (news.jkn.co.kr)','B'],
-   ['참고 · 2026.10.15 장중','약 945,000원','한국경제 시세 페이지 (20분 지연)','B']],
-  calc:['기준가는 엔진·설계서·화면이 같은 숫자를 쓰도록 하나로 고정했습니다.',`기준가를 945,000원으로 바꾸면 주가가 전제하는 ROE는 ${pct(IR,1)} → ${pct(impliedRoe(945000),1)}로 내려갑니다. 본업 기준가치는 주가와 무관해 그대로입니다.`],
-  next:'stockbot 어댑터가 KIS 시세를 매 영업일 장 마감 후 읽어 기준가를 자동으로 바꿉니다(읽기 전용).'}),
+ px:()=>({t:'현재 주가',v:won(d.PX)+'원',sub:`${PXDATE} 종가 기준`,rows:[
+   ['현재 주가',won(d.PX)+'원',SRC.PX.source,SRC.PX.grade],
+   ['발행주식수',nf.format(d.SH)+'만주',SRC.SH.source,SRC.SH.grade],
+   ['시가총액',eok(d.PX*d.SH*1e4/1e8),'주가 × 발행주식수','계산'],
+   ['참고 · 52주 범위','877,000 ~ 2,188,000원','한국경제 시세 페이지','B']],
+  calc:['주가는 본업 기준가치 계산에 들어가지 않습니다(자기자본·이익·자본비용으로만 계산). 주가가 바뀌면 "주가가 전제하는 ROE"와 "현재 주가 대비" 비율만 바뀝니다.',`이전 엔진 기준가 1,033,000원(프로토타입 입력일)을 쓰면 주가가 전제하는 ROE는 ${pct(impliedRoe(1033000),1)}였고, 지금 주가로는 ${pct(IR,1)}입니다.`],
+  next:'stockbot 어댑터가 KIS 시세(현재가·상장주식수)를 매 영업일 장 마감 후 읽어 이 값을 자동으로 바꿉니다(읽기 전용).'}),
  core:()=>({t:'본업 기준가치',v:won(CV.ps)+'원',sub:'지금 ROE가 이어질 때의 주당가치 · 크루서블 제외',rows:[
-   ['지배주주 자기자본',nf.format(d.B0)+'억','DART 재무 집계 · 2026년 2분기 말','B'],
-   ['지배주주 순이익 (최근 4분기)',nf.format(d.NI0)+'억','DART 집계 · 2026년 2분기까지 4개 분기 합 (2분기 단독 3,486억, 공시)','B'],
-   ['발행주식수',nf.format(d.SH)+'만주','DART 집계','B'],
+   ['지배주주 자기자본',nf.format(d.B0)+'억','DART 재무 집계 · 2026년 2분기 말 (분기보고서 원문 대조 예정)',SRC.B0.grade],
+   ['지배주주 순이익 (최근 4분기)',nf.format(d.NI0)+'억',SRC.NI0.source,SRC.NI0.grade],
+   ['발행주식수',nf.format(d.SH)+'만주','DART 집계 · 2025년 자사주 204만주 소각과 크루서블 제3자배정 반영',SRC.SH.grade],
    ['총주주환원율','40%','회사 목표 40% 이상 (2024~2026)','B'],
    ['자기자본비용',d.COE+'%','팀 가정 · 무위험수익률 약 3% + 주식 위험 프리미엄 약 6%','D'],
    ['장기 성장률',d.G+'%','팀 가정 · 장기 명목 성장 하단','D']],
@@ -1059,7 +1063,7 @@ const PROV={
   note:`주당 장부가(${won(BPS)}원)보다 조금 낮은 이유는 지금 ROE(${pct(RP.ROE,1)})가 자본비용(${d.COE}%)보다 약간 낮기 때문입니다. 크루서블(주당 ${man(QSENS.cru)})은 07에서 따로 봅니다.`,
   next:'사업부별 자본·이익(내부 자료)이 들어오면 사업부별 가치를 따로 계산해 더합니다. 로컬 LLM이 사업보고서 주석에서 사업부 숫자를 뽑아 이 표를 채웁니다.'}),
  iroe:()=>{const mc=d.PX*d.SH*1e4/1e8,pb=mc/d.B0;return {t:'주가가 전제하는 ROE',v:pct(IR,1),rows:[
-   ['현재 주가',won(d.PX)+'원','엔진 기준가','B'],['시가총액',eok(mc),'주가 × 발행주식수','계산'],['지배주주 자기자본',nf.format(d.B0)+'억','DART 집계 · 2026년 2분기 말','B'],['자기자본비용 · 장기 성장률',d.COE+'% · '+d.G+'%','팀 가정','D']],
+   ['현재 주가',won(d.PX)+'원',`${PXDATE} 종가`,SRC.PX.grade],['시가총액',eok(mc),'주가 × 발행주식수','계산'],['지배주주 자기자본',nf.format(d.B0)+'억','DART 집계 · 2026년 2분기 말','B'],['자기자본비용 · 장기 성장률',d.COE+'% · '+d.G+'%','팀 가정','D']],
   calc:[`P/B = 시가총액 ÷ 자기자본 = ${pb.toFixed(2)}배`,'ROE가 오래 유지되는 회사라면 P/B = (ROE − 성장률) ÷ (자본비용 − 성장률)이 성립합니다.',`이를 ROE로 풀면 ${d.COE}% + (${pb.toFixed(2)} − 1) × (${d.COE}% − ${d.G}%) = <b>${pct(IR,1)}</b>`],
   note:`지금 ROE ${pct(RP.ROE,1)}와의 차이 ${((IR-RP.ROE)*100).toFixed(1)}%p가 시장이 기대하는 개선 폭입니다. 여기에는 경영권 분쟁 프리미엄이나 은 가격 기대처럼 운영과 무관한 요인도 섞여 있습니다.`,
   next:'해외 피어(Boliden·Umicore 등)의 PBR–ROE 회귀를 붙이면 업종 평균으로 설명되는 부분과 고려아연만의 프리미엄을 나눌 수 있습니다.'}},
@@ -1228,6 +1232,7 @@ const RENDER={};
 
 RENDER.overview=function(){const b=CV,ir=IR;const o={batOpt:'improve'};const e=scenarioEval(LEVELS.base,o),lo=scenarioEval(LEVELS.lo,o).core,hi=scenarioEval(LEVELS.hi,o).core;
   const sc=$('#s-overview');const vals={px:d.PX,core:b.ps,scen:e.core,iroe:ir*100};sc.querySelectorAll('[data-count]').forEach(n=>{n.dataset.cur='0';tween(n,vals[n.dataset.count],{dec:+(n.dataset.dec||0)})});
+  $('#ovPxD').textContent=`${PXDATE} 종가 · 시가총액 ${(d.PX*d.SH*1e4/1e12).toFixed(1)}조`;
   $('#ovCoreD').textContent=`ROE ${pct(b.ROE)} 유지 · 크루서블 제외`;$('#ovScenD').textContent=`보수 ${won(lo)} ~ 낙관 ${won(hi)}원`;$('#ovRoeD').textContent=`현재 ${pct(b.ROE)} · 기준 시나리오 ${pct(e.ROE)}`;
   const jvb=jvVal(JVL.base).ps,cru=QSENS.cru;
   bridge($('#ovBridge'),[{name:'본업 기준가치',v:e.base,total:1},...e.rows.map(r=>({name:r.p.no+' '+r.p.short,v:r.dps})),{name:'기준 시나리오',v:e.core,total:1},{name:'E 중동 JV',v:jvb,sep:1},{name:'크루서블',v:cru,sep:1}],{price:d.PX});
@@ -1403,6 +1408,7 @@ function scenUpd(){syncScenCtl();const e=scenarioEval(scen.level,{cru:scen.cru})
   $('#scV').textContent=won(e.total);$('#scD').textContent=e.jv||e.cru?`방안 A~D ${won(e.core)}원 + 별도 ${man(e.jv+e.cru)}`:'방안 A~D 합계';
   const up=e.total-e.base;$('#scUp').innerHTML=`<span class="${up>=0?'pos':'neg'}">${man(up)}</span>`;$('#scUpD').textContent=`본업 ${won(e.base)}원 기준`;
   $('#scRoe').textContent=pct(e.ROE);$('#scRoeD').textContent=`현재 ${pct(CV.ROE)} · 주가 전제 ${pct(IR)}`;
+  $('#scPxD').textContent=`현재 주가 ${won(d.PX)}원 (${PXDATE} 종가)`;
   const px=e.total/d.PX-1;$('#scPx').innerHTML=`<span class="${px>=0?'pos':'neg'}">${px>=0?'+':'−'}${Math.abs(px*100).toFixed(1)}%</span>`;
   const items=[{name:'본업 기준가치',v:e.base,total:1},...e.rows.filter(r=>!r.off).map(r=>({name:r.p.no+' '+r.p.short,v:r.dps,tip:LVNAME[scen.level[r.p.id]]})),{name:'방안 합계',v:e.core,total:1}];
   if(e.jv)items.push({name:'E 중동 JV',v:e.jv,sep:1});if(e.cru)items.push({name:'크루서블',v:e.cru,sep:1});if(e.jv||e.cru)items.push({name:'별도 포함',v:e.total,total:1});
@@ -1495,6 +1501,7 @@ RENDER.risk=function(first){const T=$('#timeline');T.innerHTML='';const gc={A:'v
 /* boot */
 computeQSens();
 $('#coreChip').textContent=`본업 ${won(CV.ps)}원 · 크루서블 별도`;
+$('#dataChip').textContent=`고려아연 · 010130 · 공개 데이터 기준일 ${PXDATE}`;
 state=scenarioEval(scen.level).st;
 const start=(location.hash||'#overview').slice(1);go(SCREENS.some(s=>s[0]===(ALIAS[start]||start))?start:'overview',false);
 })();

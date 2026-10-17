@@ -1,0 +1,35 @@
+{
+  "pack": "kz-agm-0.2.0",
+  "asof": "2026-10-16",
+  "note": "Latest public values applied on top of the pack for the showcase pages. The pack itself keeps the prototype inputs so the parity tests (kz-agm-vectors.json) stay valid. Same fields as services/valueup/adapters/stockbot.PackValue; refresh_pack.py replaces this by hand-entered values once DART/KIS are read through the adapter.",
+  "values": [
+    {
+      "id": "PX",
+      "v": 946000,
+      "grade": "B",
+      "asof": "2026-10-16",
+      "source": "2026.10.16 종가 946,000원 (전일 938,000원 대비 +0.85%, 재경일보 마감분석). 이전 엔진 기준가 1,033,000원은 프로토타입 입력일 시세"
+    },
+    {
+      "id": "NI0",
+      "v": 9846,
+      "grade": "A",
+      "asof": "2026-08-05",
+      "source": "최근 4분기 지배주주 순이익 = 2026 상반기 7,032억(1Q 3,546 + 2Q 3,486, 공시) + 2025 연간 7,750억(4Q25 IR, 연결 당기순이익) − 2025 상반기 4,936억(공시 전년비 증가율로 역산)"
+    },
+    {
+      "id": "OP0",
+      "v": 20356,
+      "grade": "A",
+      "asof": "2026-08-05",
+      "source": "최근 4분기 영업이익 = 2025.3Q 2,734억 + 4Q 4,290억 + 2026.1Q 7,461억 + 2Q 5,871억 (잠정실적 공시 합)"
+    },
+    {
+      "id": "REV0",
+      "v": 213677,
+      "grade": "A",
+      "asof": "2026-08-05",
+      "source": "최근 4분기 매출 = 2025.3Q 41,598억 + 4Q 47,633억 + 2026.1Q 60,720억 + 2Q 63,726억 (잠정실적 공시 합)"
+    }
+  ]
+}
