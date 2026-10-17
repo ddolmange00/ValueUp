@@ -399,7 +399,7 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
 
   <nav class="rail" aria-label="화면">
     <div id="railItems"></div>
-    <div class="foot">숫자는 공개 데이터와 엔진이 만듭니다. 숫자 옆 <b>근거</b>를 누르면 출처와 계산 과정이 나옵니다. 키보드 ← → 로 화면 이동.</div>
+    <div class="foot">수치는 공개 데이터와 엔진으로 산정합니다. 수치 옆 <b>근거</b>에서 출처와 산정 과정을 확인할 수 있습니다. 키보드 ← → 로 화면 이동.</div>
   </nav>
 
   <main class="stage" id="stage">
@@ -408,14 +408,10 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
     <section class="screen" id="s-overview" data-title="개요">
       <div class="head"><div>
         <div class="eyebrow" data-r>01 · 요약</div>
-        <h1 data-r>공개 데이터로 본 고려아연 밸류업 방안과 예측 범위</h1>
-        <p class="lede" data-r>본업이 지금 수익성을 유지할 때의 가치를 먼저 계산하고, 다섯 가지 방안이 더할 수 있는 가치를 보수·기준·낙관 범위로 보여줍니다. 증명이 아니라 예측입니다. 숫자 옆 <b>근거</b>를 누르면 어떤 데이터의 어떤 항목으로 어떻게 계산했는지 나옵니다.</p>
+        <h1 data-r>공개 데이터 기반 밸류업 방안과 예측 범위</h1>
+        <p class="lede" data-r>현재 수익성이 유지될 때의 본업 가치를 먼저 산정하고, 다섯 가지 방안이 더할 수 있는 가치를 보수·기준·낙관 범위로 제시합니다. 수치는 확정치가 아닌 추정치이며, 각 수치의 <b>근거</b>에서 사용한 데이터와 산정 과정을 확인할 수 있습니다.</p>
       </div></div>
-      <div class="explain" data-r>
-        <div><b>이 화면</b>본업 기준가치 → 방안별 증분 → 기준 시나리오를 한 장에 놓습니다.</div>
-        <div><b>숫자의 출처</b>DART 재무(2026년 2분기까지 최근 4분기)·시세·보도는 A/B, 팀 가정은 D로 표시합니다.</div>
-        <div><b>협업하면</b>내부 데이터로 D 가정을 바꾸고, 로컬 LLM이 시나리오를 만들어 범위가 좁아집니다.</div>
-      </div>
+      <div class="explain" data-r><div><b>화면 구성</b>본업 기준가치, 방안별 증분, 기준 시나리오를 함께 제시합니다.</div><div><b>데이터 출처</b>DART 잠정실적·IR·보도·시세는 A/B, 분석팀 가정은 D 등급으로 표시합니다.</div><div><b>협업 시 고도화</b>내부 자료로 D 가정을 대체하고 로컬 LLM이 시나리오를 생성해 추정 범위를 좁힙니다.</div></div>
       <div class="grid g4">
         <div class="card tilt stat" data-r><div class="z"><div class="k">현재 주가 <span class="grade B">B</span><button class="pv" data-prov="px">근거</button></div><div class="v"><span data-count="px">0</span><span class="u">원</span></div><div class="d" id="ovPxD"></div></div></div>
         <div class="card tilt stat" data-r><div class="z"><div class="k">본업 기준가치<button class="pv" data-prov="core">근거</button></div><div class="v"><span data-count="core">0</span><span class="u">원</span></div><div class="d" id="ovCoreD"></div></div></div>
@@ -429,7 +425,7 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
           <div class="legend"><span><i style="background:var(--surface-3);border:1px solid var(--line-2)"></i>합계</span><span><i style="background:var(--s3)"></i>방안 증분</span><span><i style="background:transparent;border:1px dashed var(--warn)"></i>별도 계산 (JV · 크루서블)</span></div>
         </div>
         <div class="card" data-r>
-          <div class="card-h"><h2>읽는 법</h2></div>
+          <div class="card-h"><h2>해석</h2></div>
           <div id="ovRead" style="display:grid;gap:10px"></div>
         </div>
       </div>
@@ -446,16 +442,12 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
       <div class="head">
         <div>
           <div class="eyebrow" data-r>02 · 가치 구조</div>
-          <h1 data-r>방안이 가치 트리의 어디를 움직이나</h1>
-          <p class="lede" data-r>잘하는 제련 본업은 먼저 인정하고, 방안이 실제로 건드리는 곳만 표시합니다. 노드의 숫자는 그 동인 하나만 바꿨을 때 주당가치가 얼마나 움직이는지(보수~낙관)입니다.</p>
+          <h1 data-r>방안별 가치 동인 연결</h1>
+          <p class="lede" data-r>제련 본업의 강점을 기준선으로 두고, 각 방안이 영향을 주는 동인을 표시했습니다. 노드의 수치는 해당 동인만 변경했을 때의 주당가치 변화(보수~낙관)입니다.</p>
         </div>
         <div class="seg" id="treeFilter" data-r></div>
       </div>
-      <div class="explain" data-r>
-        <div><b>이 화면</b>주당가치를 만드는 동인을 나무 구조로 펼치고, 각 노드에 방안의 범위를 붙였습니다.</div>
-        <div><b>숫자의 출처</b>노드 값은 01과 같은 엔진에서 그 동인만 바꿔 다시 계산한 값입니다. 노드를 누르면 정의와 등급이 나옵니다.</div>
-        <div><b>협업하면</b>사업부·공정별 실제 데이터로 노드를 더 잘게 나눕니다. 크루서블은 07에서 따로 봅니다.</div>
-      </div>
+      <div class="explain" data-r><div><b>화면 구성</b>주당가치를 구성하는 동인을 트리로 펼치고 방안별 효과 범위를 표시합니다.</div><div><b>데이터 출처</b>노드 값은 개요와 동일한 엔진으로 해당 동인만 변경해 재계산한 결과입니다. 노드를 선택하면 정의와 등급을 확인할 수 있습니다.</div><div><b>협업 시 고도화</b>사업부·공정별 실제 데이터로 동인을 세분화합니다. 크루서블은 07에서 별도로 다룹니다.</div></div>
       <div class="grid g-8-4">
         <div class="card" data-r><div class="treewrap"><svg id="tree" role="img" aria-label="가치 동인 트리"></svg></div>
           <div class="legend"><span><i style="background:var(--accent)"></i>회복 · 본론</span><span><i style="background:var(--s1)"></i>성장</span><span><i style="background:var(--good)"></i>잘하는 영역 · 인정</span><span><i style="background:var(--ink-3)"></i>자본 효율</span><span><i style="background:var(--ink-4)"></i>외부 변수</span></div>
@@ -468,14 +460,10 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
     <section class="screen" id="s-plans" data-title="밸류업 방안">
       <div class="head"><div>
         <div class="eyebrow" data-r>03 · 밸류업 방안</div>
-        <h1 data-r>무엇을 하면 가치가 오르나</h1>
-        <p class="lede" data-r>다섯 가지 방안을 같은 틀로 정리했습니다. 무엇을 하는지, 어떤 데이터가 근거인지, 누가 무엇을 대는지, 주당 효과 범위와 실현 시점입니다. 크루서블은 성격이 달라 맨 끝에 따로 둡니다.</p>
+        <h1 data-r>밸류업 방안 다섯 가지</h1>
+        <p class="lede" data-r>각 방안의 실행 내용, 근거 데이터, 자원 분담(자본·기술·시장·광물), 주당 효과 범위와 실현 시점을 같은 기준으로 정리했습니다. 크루서블은 성격이 달라 별도로 표시합니다.</p>
       </div></div>
-      <div class="explain" data-r>
-        <div><b>이 화면</b>방안 카드 다섯 장과, 방안마다 누가 돈·기술·시장·광물을 대는지 비교한 표입니다.</div>
-        <div><b>숫자의 출처</b>카드의 <b style="display:inline;color:inherit;letter-spacing:0">근거</b>에 사용한 데이터·등급·계산 순서가 있습니다. 범위는 레버의 보수·기준·낙관 값으로 계산했습니다.</div>
-        <div><b>협업하면</b>09의 질문 답으로 방안 우선순위와 가정을 확정합니다.</div>
-      </div>
+      <div class="explain" data-r><div><b>화면 구성</b>방안별 요약 카드와 자원 분담 비교표로 구성됩니다.</div><div><b>데이터 출처</b>각 카드의 근거에 사용 데이터, 등급, 산정 과정을 제시합니다. 범위는 레버별 보수·기준·낙관 값으로 계산했습니다.</div><div><b>협업 시 고도화</b>09 협의 요청 사항의 회신으로 방안 우선순위와 가정을 확정합니다.</div></div>
       <div class="grid g2" id="planCards"></div>
       <div class="card" style="margin-top:16px" data-r>
         <div class="card-h"><h2>누가 무엇을 대나</h2><span class="sub">우리 돈이 드는 방안과 파트너 돈으로 하는 방안</span></div>
@@ -489,14 +477,10 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
         <div>
           <div class="eyebrow" data-r>04 · 방안 A · 회복 (본론)</div>
           <h1 data-r>2차전지 소재 수익성 진단</h1>
-          <p class="lede" data-r>데모 리포트의 본론입니다. 목표 대비 실적, 손익분기 조건, 그리고 개선 · 파트너 유치 · 단계적 축소 중 어느 쪽이 주주가치에 유리한지를 같은 엔진으로 비교합니다.</p>
+          <p class="lede" data-r>데모 보고서의 본론입니다. 목표 대비 실적과 손익분기 조건을 점검하고, 개선·파트너 유치·단계적 축소의 주주가치 효과를 동일한 엔진으로 비교합니다.</p>
         </div>
       </div>
-      <div class="explain" data-r>
-        <div><b>이 화면</b>실적과 손실 추이, 가동률·마진을 바꿨을 때의 손익분기, 선택지 세 개의 주당가치 범위입니다.</div>
-        <div><b>숫자의 출처</b>매출·손실은 B(기획서 v1 정리, 원문 대조 예정), 완전 가동 매출·공헌이익률·지분은 D(팀 가정)입니다.</div>
-        <div><b>협업하면</b>자회사별 실제 가동률·마진·계약(질문 1)으로 D 가정 세 개를 바꿉니다.</div>
-      </div>
+      <div class="explain" data-r><div><b>화면 구성</b>실적과 손실 추이, 가동률·마진 변화에 따른 손익분기, 선택지별 주당가치 범위로 구성됩니다.</div><div><b>데이터 출처</b>매출·손실은 B(기획서 v1 정리, 원문 대조 예정), 완전 가동 매출·공헌이익률·지분은 D입니다.</div><div><b>협업 시 고도화</b>자회사별 가동률·마진·계약 자료(협의 사항 1)로 D 가정 세 개를 대체합니다.</div></div>
       <div class="grid g4">
         <div class="card tilt stat" data-r><div class="z"><div class="k">2025 매출 · 목표 대비 <span class="grade B">B</span><button class="pv" data-prov="plan_bat">근거</button></div><div class="v"><span data-count="batPct">0</span><span class="u">%</span></div><div class="d">4,827억 / 목표 1.3조 (2023 IR)</div></div></div>
         <div class="card tilt stat" data-r><div class="z"><div class="k">3년 누적 영업손실 <span class="grade B">B</span><button class="pv" data-prov="plan_bat">근거</button></div><div class="v neg">−<span data-count="batLoss">0</span><span class="u">억</span></div><div class="d">2023 −433 · 2024 −576 · 2025 −318</div></div></div>
@@ -543,14 +527,10 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
     <section class="screen" id="s-ax" data-title="성장형 AX">
       <div class="head"><div>
         <div class="eyebrow" data-r>05 · 방안 B · 성장형 AX</div>
-        <h1 data-r>AX 성과를 직원과 나눠 더 큰 성과로</h1>
-        <p class="lede" data-r>AX로 만든 성과의 일정 비율을 그 성과를 낸 직원·팀에 돌려주는 방식입니다. SK하이닉스가 영업이익의 10%를 성과급 재원으로 쓰는 구조를 AX 과제 단위로 옮겼습니다. 회수율·램프업·전력·예지보전 같은 공정 과제는 이 구조 안에서 성과를 만드는 수단이 됩니다.</p>
+        <h1 data-r>성과 공유 기반 성장형 AX</h1>
+        <p class="lede" data-r>AX 과제에서 검증된 성과의 일정 비율을 수행 조직에 배분하는 방식입니다. SK하이닉스의 영업이익 10% 성과급 재원 구조를 과제 단위로 적용했으며, 회수율·램프업·전력·예지보전 과제는 이 체계 안의 실행 수단입니다.</p>
       </div></div>
-      <div class="explain" data-r>
-        <div><b>이 화면</b>성과 공유가 도는 방식, 하이닉스 근거, 공유율에 따른 직원·주주 몫, 세아창원특수강 4건을 고려아연 공정에 붙이는 방법입니다.</div>
-        <div><b>숫자의 출처</b>하이닉스 제도는 보도(B), 은 생산능력·전력비는 B, 예지보전 효과 크기와 AX 비용은 D입니다.</div>
-        <div><b>협업하면</b>파일럿 과제 하나로 공유 전후 성과를 실제로 재서 '성과 배수'를 측정합니다(질문 2·3).</div>
-      </div>
+      <div class="explain" data-r><div><b>화면 구성</b>성과 공유 구조, 참고 사례, 공유율에 따른 배분, 세아창원특수강 과제의 적용 방안으로 구성됩니다.</div><div><b>데이터 출처</b>하이닉스 제도는 보도(B), 은 생산능력·전력비는 B, 예지보전 효과와 AX 비용은 D입니다.</div><div><b>협업 시 고도화</b>파일럿 과제에서 공유 전후 성과를 측정해 성과 배수를 실측합니다(협의 사항 2·3).</div></div>
       <div class="grid g-7-5">
         <div class="card" data-r>
           <div class="card-h"><h2>성과 공유가 도는 방식</h2><span class="sub">과제 단위 · 검증된 성과만</span></div>
@@ -604,14 +584,10 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
     <section class="screen" id="s-jv" data-title="신시장 · 해외 JV">
       <div class="head"><div>
         <div class="eyebrow" data-r>06 · 방안 E · 신시장</div>
-        <h1 data-r>중동: 돈과 광물은 있고, 기술과 시장이 없다</h1>
-        <p class="lede" data-r>새 시장으로 중동을 봅니다. 미국은 힘·돈·시장을 갖추고 기술을 들여오는 구조(크루서블)였습니다. 중동은 돈과 광물을 가진 쪽에 고려아연이 기술과 판로를 함께 넣는 구조라, 고려아연 현금 없이 지분과 수수료를 받는 방식을 검토할 수 있습니다.</p>
+        <h1 data-r>중동 광산 합작투자 검토</h1>
+        <p class="lede" data-r>중동은 자본과 광물 자원을 보유하고 있으나 비철 제련 기술과 판로가 부족합니다. 고려아연이 기술·운영·판로를 출자하는 합작투자는 미국 프로젝트와 달리 대규모 현금 투입 없이 지분과 수수료를 확보하는 구조로 검토할 수 있습니다.</p>
       </div></div>
-      <div class="explain" data-r>
-        <div><b>이 화면</b>세 지역의 힘·돈·광물·시장·기술 비교, JV 구조, 가치 계산 예시, 국가별 공개 데이터입니다.</div>
-        <div><b>숫자의 출처</b>국가·투자사 정보는 공개 보도(B), JV 규모·지분·수수료는 팀 가정(D)입니다.</div>
-        <div><b>협업하면</b>우선 국가·광종(질문 4)이 정해지면 광산 프로젝트 단위 데이터로 계산을 바꿉니다.</div>
-      </div>
+      <div class="explain" data-r><div><b>화면 구성</b>지역별 역량 비교, 합작투자 구조, 가치 추정 예시, 국가별 공개 정보로 구성됩니다.</div><div><b>데이터 출처</b>국가·투자 주체 정보는 공개 보도(B), 합작법인 규모·지분·수수료는 분석팀 가정(D)입니다.</div><div><b>협업 시 고도화</b>우선 국가와 광종(협의 사항 4)이 정해지면 광산 프로젝트 단위 데이터로 재산정합니다.</div></div>
       <div class="card" data-r>
         <div class="card-h"><h2>누가 무엇을 가졌나</h2><span class="sub"><span class="sym o">○</span>강함 <span class="sym t">△</span>제약 <span class="sym x">✕</span>부족</span></div>
         <div class="tblwrap" style="border:0;background:transparent"><table class="mx" id="mxTable"></table></div>
@@ -653,13 +629,9 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
       <div class="head"><div>
         <div class="eyebrow" data-r>07 · 별도 분석</div>
         <h1 data-r>프로젝트 크루서블</h1>
-        <p class="lede" data-r>양측의 핵심 쟁점이라 본업 가치에 섞지 않고 따로 봅니다. 공시·보도된 투자 구조에 수익률 가정을 넣어, 어떤 조건에서 기존 주주에게 이로운지만 계산합니다. 08 예측 시나리오에서 켜고 끌 수 있습니다.</p>
+        <p class="lede" data-r>양측의 주요 쟁점이므로 본업 가치에 합산하지 않고 별도로 평가합니다. 공시·보도된 투자 구조에 수익률 가정을 적용해 기존 주주에게 유리한 조건을 산정하며, 08 예측 시나리오에서 포함 여부를 선택할 수 있습니다.</p>
       </div></div>
-      <div class="explain" data-r>
-        <div><b>이 화면</b>투자 구조, 조건별 가치, 손익분기 수익률, 양쪽 시각을 나란히 놓습니다.</div>
-        <div><b>숫자의 출처</b>투자·차입·보조금·일정은 보도(B), 정상 가동 수익률·이자율은 팀 가정(D)입니다.</div>
-        <div><b>협업하면</b>공정률·누적 투자·계약 조건(수수료, 지분 취득권)을 실제 값으로 바꿉니다(질문 5).</div>
-      </div>
+      <div class="explain" data-r><div><b>화면 구성</b>투자 구조, 조건별 가치, 손익분기 수익률, 양측 입장으로 구성됩니다.</div><div><b>데이터 출처</b>투자·차입·보조금·일정은 보도(B), 정상 가동 수익률과 이자율은 분석팀 가정(D)입니다.</div><div><b>협업 시 고도화</b>공정률·누적 투자·계약 조건(수수료, 지분 취득권)을 실제 값으로 대체합니다(협의 사항 5).</div></div>
       <div class="grid g4">
         <div class="card tilt stat" data-r><div class="z"><div class="k">총투자 <span class="grade B">B</span><button class="pv" data-prov="cru">근거</button></div><div class="v">10<span class="u">조원</span></div><div class="d">차입 6.8조 · 보조금 0.31조</div></div></div>
         <div class="card tilt stat" data-r><div class="z"><div class="k">고려아연 자기자본 투입<button class="pv" data-prov="cru">근거</button></div><div class="v"><span id="cruE">—</span><span class="u">억</span></div><div class="d">총투자 − 차입 − 보조금 (+ 공사비 초과)</div></div></div>
@@ -686,16 +658,12 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
       <div class="head">
         <div>
           <div class="eyebrow" data-r>08 · 예측 시나리오</div>
-          <h1 data-r>방안을 조합하면 주당가치는 어디까지</h1>
-          <p class="lede" data-r>방안마다 보수·기준·낙관 값을 골라 조합하면 같은 엔진이 다시 계산합니다. 중동 JV와 크루서블은 계산 방식이 달라 따로 켜고 끕니다.</p>
+          <h1 data-r>방안 조합별 주당가치 추정</h1>
+          <p class="lede" data-r>방안별로 보수·기준·낙관 수준을 선택하면 동일한 엔진으로 주당가치를 재계산합니다. 중동 합작투자와 크루서블은 산정 방식이 달라 별도로 포함 여부를 선택합니다.</p>
         </div>
         <div class="tabs" id="scenTabs" data-r></div>
       </div>
-      <div class="explain" data-r>
-        <div><b>이 화면</b>방안 조합별 주당가치, 본업에서 시나리오까지의 브리지, 보수·기준·낙관 범위입니다.</div>
-        <div><b>숫자의 출처</b>01~07과 같은 엔진·같은 데이터입니다. 성장형 AX는 성과 공유 10%를 뺀 주주 몫입니다.</div>
-        <div><b>협업하면</b>내부 데이터를 넣으면 로컬 LLM이 시나리오 후보를 만들고, 몬테카를로로 확률 분포까지 냅니다.</div>
-      </div>
+      <div class="explain" data-r><div><b>화면 구성</b>방안 조합별 주당가치, 본업 기준가치에서 시나리오까지의 브리지, 보수·기준·낙관 범위로 구성됩니다.</div><div><b>데이터 출처</b>01~07과 동일한 엔진과 데이터를 사용합니다. 성장형 AX는 성과 공유 10%를 제외한 주주 귀속분입니다.</div><div><b>협업 시 고도화</b>내부 자료 반영 후 로컬 LLM이 시나리오 후보를 생성하고, 몬테카를로 시뮬레이션으로 확률 분포를 산출합니다.</div></div>
       <div class="grid g4">
         <div class="card tilt stat" data-r><div class="z"><div class="k">시나리오 주당가치<button class="pv" data-prov="scenNow">근거</button></div><div class="v"><span id="scV">—</span><span class="u">원</span></div><div class="d" id="scD"></div></div></div>
         <div class="card tilt stat" data-r><div class="z"><div class="k">본업 기준가치 대비</div><div class="v" id="scUp">—</div><div class="d" id="scUpD"></div></div></div>
@@ -727,31 +695,27 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
       <div class="head">
         <div>
           <div class="eyebrow" data-r>09 · 협업</div>
-          <h1 data-r>고려아연·MBK와 함께 정할 질문</h1>
-          <p class="lede" data-r>답을 다 정해 가지 않습니다. 공개 데이터로 할 수 있는 데까지 계산했고, 아래 질문의 답이 들어오면 어떤 숫자가 얼마나 정교해지는지 함께 적었습니다. 답을 주는 쪽도 얻는 것이 있도록 짰습니다.</p>
+          <h1 data-r>협의 요청 사항</h1>
+          <p class="lede" data-r>공개정보로 산정할 수 있는 범위까지 분석했습니다. 아래 사항이 확인되면 해당 추정치를 갱신하며, 회신 주체가 활용할 수 있는 결과물을 함께 제공합니다.</p>
         </div>
         <div class="seg" id="qFilter" data-r></div>
       </div>
-      <div class="explain" data-r>
-        <div><b>이 화면</b>질문 여덟 개와, 답이 바꾸는 숫자, 답하는 쪽이 얻는 것입니다. 답변 칸에 바로 적을 수 있습니다.</div>
-        <div><b>숫자의 출처</b>'흔들리는 숫자'는 해당 가정을 위아래로 바꿔 엔진으로 다시 계산한 값입니다.</div>
-        <div><b>협업하면</b>답 → 가정 확정 → 내부 데이터·로컬 LLM → 시뮬레이션 순서로 정밀해집니다.</div>
-      </div>
+      <div class="explain" data-r><div><b>화면 구성</b>확인 사항 여덟 개와 각 사항이 영향을 주는 추정치, 회신 시 제공할 결과물로 구성됩니다. 회신 내용은 화면에서 바로 기록할 수 있습니다.</div><div><b>데이터 출처</b>영향 범위는 해당 가정을 상·하한으로 변경해 엔진으로 재계산한 값입니다.</div><div><b>협업 시 고도화</b>회신 반영, 내부 자료 분석, 시뮬레이션의 순서로 추정을 고도화합니다.</div></div>
       <div class="grid g-7-5">
         <div class="card" data-r>
-          <div class="card-h"><h2>정밀해지는 순서</h2><span class="sub">지금은 v0</span></div>
+          <div class="card-h"><h2>추정 고도화 단계</h2><span class="sub">현재 v0</span></div>
           <div class="steps4" id="vSteps"></div>
         </div>
         <div class="card" data-r>
-          <div class="card-h"><h2>서로 얻는 것</h2></div>
-          <div class="rowk" style="align-items:start"><span><b>고려아연 · MBK</b><br><span class="small muted">숫자와 출처가 붙은 의사결정 근거, 과제·KPI가 정해진 실행안, 성과를 재는 체계</span></span></div>
-          <div class="rowk" style="align-items:start;border-bottom:0"><span><b>우리 팀</b><br><span class="small muted">실제 데이터로 엔진 검증, 제조업 밸류업 레퍼런스, 다른 포트폴리오 기업으로 확장</span></span></div>
+          <div class="card-h"><h2>협업 효과</h2></div>
+          <div class="rowk" style="align-items:start"><span><b>고려아연 · MBK</b><br><span class="small muted">출처가 명시된 의사결정 근거, 과제·KPI가 정의된 실행 계획, 성과 측정 체계</span></span></div>
+          <div class="rowk" style="align-items:start;border-bottom:0"><span><b>우리 팀</b><br><span class="small muted">실제 데이터 기반 엔진 검증, 제조업 밸류업 레퍼런스, 포트폴리오 기업 확장</span></span></div>
         </div>
       </div>
       <div class="grid g2" style="margin-top:16px" id="qCards"></div>
       <div style="display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap" data-r>
-        <button class="btn" id="qCopy">답변 요약 복사</button>
-        <span class="small muted" id="qStatus">답변은 이 화면에만 남고 어디로도 보내지 않습니다.</span>
+        <button class="btn" id="qCopy">회신 요약 복사</button>
+        <span class="small muted" id="qStatus">기록 내용은 이 기기에만 저장되며 외부로 전송되지 않습니다.</span>
       </div>
       <textarea id="qOut" aria-label="답변 요약" style="position:absolute;left:-9999px;width:1px;height:1px" readonly></textarea>
     </section>
@@ -767,9 +731,9 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
         <div class="seg" id="agmTabs" data-r></div>
       </div>
       <div class="explain" data-r>
-        <div><b>이 화면</b>주총 안건과 연결되는 가치 동인, 정량화할 수 있는 안건의 주당 효과입니다.</div>
-        <div><b>숫자의 출처</b>안건은 주총 설명자료(B), 주주 측 의견은 C. 주당 효과는 08의 현재 시나리오 위에서 계산합니다.</div>
-        <div><b>협업하면</b>회사 측 설명자료를 같은 표에 붙여 양쪽을 나란히 봅니다.</div>
+        <div><b>화면 구성</b>주총 안건과 연결되는 가치 동인, 정량화 가능한 안건의 주당 효과로 구성됩니다.</div>
+        <div><b>데이터 출처</b>안건은 주총 설명자료(B), 주주 측 의견은 C 등급입니다. 주당 효과는 08의 현재 시나리오를 기준으로 계산합니다.</div>
+        <div><b>협업 시 고도화</b>회사 측 설명자료를 같은 형식으로 병기합니다.</div>
       </div>
       <div class="grid g4" id="agmStats"></div>
       <div class="tblwrap" style="margin-top:16px" data-r><table class="tbl"><thead><tr><th style="width:68px">의안</th><th>안건</th><th>제안</th><th>주주 측 의견 <span class="grade C">C</span></th><th>연결 동인</th><th style="text-align:right">엔진 정량화</th></tr></thead><tbody id="agmRows"></tbody></table></div>
@@ -782,13 +746,13 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
         <div>
           <div class="eyebrow" data-r>참고 · Events &amp; risk radar</div>
           <h1 data-r>이벤트 타임라인과 리스크</h1>
-          <p class="lede" data-r>규제기관 조치(A등급)와 당사자 주장(C등급)을 구분해 시간순으로 놓고, 엔진이 계산할 수 있는 것은 주당 효과로 바꿉니다.</p>
+          <p class="lede" data-r>규제기관 조치(A등급)와 당사자 주장(C등급)을 구분해 시간순으로 정리하고, 정량화가 가능한 항목은 주당 효과로 환산합니다.</p>
         </div>
       </div>
       <div class="explain" data-r>
-        <div><b>이 화면</b>시간순 이벤트, 금감원 회계감리 조치, 위험이 생겼을 때와 관리 장치를 둘 때의 주당 변화입니다.</div>
-        <div><b>숫자의 출처</b>감리 조치는 A(규제기관), 공시·보도는 B, 당사자 주장은 C입니다.</div>
-        <div><b>협업하면</b>위험별 관리 장치를 실제 계약·정관 조건으로 바꿔 다시 계산합니다.</div>
+        <div><b>화면 구성</b>주요 이벤트, 금융감독원 회계감리 조치, 위험 발생 시와 관리 장치 적용 시의 주당가치 변화로 구성됩니다.</div>
+        <div><b>데이터 출처</b>감리 조치는 A(규제기관), 공시·보도는 B, 당사자 주장은 C 등급입니다.</div>
+        <div><b>협업 시 고도화</b>위험별 관리 장치를 실제 계약·정관 조건으로 대체해 재산정합니다.</div>
       </div>
       <div class="grid g-7-5">
         <div class="card" data-r>
@@ -936,21 +900,21 @@ function drawRamp(months,anim){const S=$('#ramp');S.innerHTML='';const W=640,H=2
 /* ── tree ─────────────────────────────────────────────────────────── */
 const ROLE={core:['회복 · 본론','core','var(--accent)'],grow:['성장','edge','var(--s1)'],base:['인정','base','var(--good)'],cap:['자본 효율','p2','var(--ink-3)'],ext:['외부 변수','p2','var(--ink-4)']};
 const TREE=[
- {id:'root',p:null,t:'주당 내재가치',s:'본업 + 방안별 증분',k:'root',def:'주당가치 = (자기자본 + 앞으로 벌 이익 중 자본비용을 넘는 부분의 현재가치) ÷ 발행주식수. 크루서블은 07에서 따로 봅니다.',kpi:'ROE, 주당순자산, 사업별 ROIC'},
- {id:'B1',p:'root',t:'① 제련 본업',s:'잘하는 영역 · 기준선',k:'branch',r:'base',def:'아연·연·동 통합 제련, 아연 회수율 98~99%(보도). 성과를 먼저 인정하고 그 위에 더할 것만 봅니다.',kpi:'금속별 회수율, 가격 고정 기준 영업이익'},
- {id:'mkt',p:'B1',t:'금속 가격·환율',s:'통제 불가 · 양쪽 동일',k:'ext',r:'ext',set:['은 $65 → $40',{ag:40}],def:'이익을 가장 크게 흔들지만 누가 경영하든 통제할 수 없습니다. 방안 비교에서는 고정합니다.',g:'D'},
+ {id:'root',p:null,t:'주당 내재가치',s:'본업 + 방안별 증분',k:'root',def:'주당가치 = (자기자본 + 자본비용을 초과하는 미래 이익의 현재가치) ÷ 발행주식수. 크루서블은 07에서 별도로 평가합니다.',kpi:'ROE, 주당순자산, 사업별 ROIC'},
+ {id:'B1',p:'root',t:'① 제련 본업',s:'잘하는 영역 · 기준선',k:'branch',r:'base',def:'아연·연·동 통합 제련, 아연 회수율 98~99%(보도). 현재의 운영 성과를 기준선으로 두고 추가 개선분만 반영합니다.',kpi:'금속별 회수율, 가격 고정 기준 영업이익'},
+ {id:'mkt',p:'B1',t:'금속 가격·환율',s:'통제 불가 · 양쪽 동일',k:'ext',r:'ext',set:['은 $65 → $40',{ag:40}],def:'이익 변동이 가장 큰 요인이나 경영 주체가 통제할 수 없는 변수이므로 방안 비교에서는 고정합니다.',g:'D'},
  {id:'agrec',p:'B1',t:'부산물 회수율',s:'은 2,500톤/년',k:'ctl',r:'grow',range:['+0.05 / +0.1 / +0.2%p',{axAg:.05},{axAg:.1},{axAg:.2}],def:'은·인듐·게르마늄은 단가가 높아 0.1%p만 올라도 금액이 큽니다. 성장형 AX의 첫 과제 후보입니다.',kpi:'금속별 회수율',g:'B/D'},
  {id:'B2',p:'root',t:'② 신사업',s:'회복과 성장이 함께',k:'branch',def:'2차전지 소재는 목표에 크게 못 미쳤고, 자원순환은 흑자 전환, 반도체·고부가 소재는 성장 축입니다. 한데 묶지 않습니다.',kpi:'자회사별 ROIC'},
  {id:'bat',p:'B2',t:'2차전지 소재',s:'켐코 · 한국전구체',k:'part',r:'core',range:['가동률 +5 / +15 / +25%p',{batU:5,batM:.5},{batU:15,batM:1.5},{batU:25,batM:2.5}],def:'2023~2025 영업손실 433 → 576 → 318억. 2025 매출 목표 1.3조 대비 4,827억. 데모 본론(04).',kpi:'가동률, 가공 마진',g:'B/D'},
- {id:'semi',p:'B2',t:'반도체·고부가 소재',s:'희소금속 4,580억',k:'part',r:'grow',range:['매출 5,500 / 7,100 / 8,200억',{pfrev:5500},{pfrev:7100},{pfrev:8200}],def:'반도체 황산 국내 수요 60%, 인듐 세계 수요 11%(보도). 금속 가격에 덜 흔들리는 고마진 사업입니다.',kpi:'고부가 매출 비중',g:'B/D'},
+ {id:'semi',p:'B2',t:'반도체·고부가 소재',s:'희소금속 4,580억',k:'part',r:'grow',range:['매출 5,500 / 7,100 / 8,200억',{pfrev:5500},{pfrev:7100},{pfrev:8200}],def:'반도체 황산 국내 수요 60%, 인듐 세계 수요 11%(보도). 금속 가격 민감도가 낮은 고마진 사업입니다.',kpi:'고부가 매출 비중',g:'B/D'},
  {id:'pp',p:'B2',t:'자원순환 (페달포인트)',s:'첫 흑자 · 인정',k:'part',r:'base',range:['ROIC 1.6% → 3 / 5 / 9%',{pp:1.4},{pp:3.4},{pp:7.4}],def:'2025 상반기 영업이익 약 70억원으로 첫 흑자. 성과를 인정합니다.',kpi:'투하자본이익률',g:'B/D'},
  {id:'B3',p:'root',t:'③ 성장형 AX',s:'성과 공유 · 05',k:'branch',r:'grow',def:'AX 성과의 일부를 직원·팀에 돌려 성과를 키우는 구조입니다. 공정 과제가 이 안으로 들어옵니다. 노드 값은 공유 전 성과입니다.',kpi:'과제별 검증 성과, 공유 후 주주 몫'},
  {id:'ruOn',p:'B3',t:'동 건식 램프업',s:'3.5만톤 · 2026',k:'ctl',r:'grow',range:['1 / 3 / 6개월 단축',{ruOn:1},{ruOn:3},{ruOn:6}],def:'온산 운전 데이터로 학습한 모델을 새 설비에 옮겨 설계 용량 도달을 앞당깁니다.',kpi:'설계 용량 도달 개월',g:'B/D'},
  {id:'axproc',p:'B3',t:'전력·예지보전',s:'세아 방법론 이전',k:'ctl',r:'grow',range:['전력 1/1.5/3% · 가동률 +0.25/0.5/1%',{axE:1,axU:.25},{axE:1.5,axU:.5},{axE:3,axU:1}],def:'전해 전력 부하 최적화, 비계획 정지를 줄이는 예지보전. AX 비용(초기 300억·연 50억)을 뺀 값입니다.',kpi:'전력원단위, 계획 외 정지',g:'B/D'},
- {id:'B4',p:'root',t:'④ 자본 효율',s:'D 가정 비중 큼',k:'branch',r:'cap',def:'재고·차입·영업외 유출. 숫자가 크게 나오지만 가정 비중이 커서 질문 7로 먼저 확인합니다.',kpi:'순차입금, 재고일수'},
+ {id:'B4',p:'root',t:'④ 자본 효율',s:'D 가정 비중 큼',k:'branch',r:'cap',def:'재고·차입·영업외 손실. 산정 효과는 크지만 가정 의존도가 높아 협의 사항 7의 확인이 선행되어야 합니다.',kpi:'순차입금, 재고일수'},
  {id:'leak',p:'B4',t:'영업외 유출',s:'이자 외 4,383억',k:'ctl',r:'cap',range:['유출 0 / 10 / 15% 축소',{leak:0},{leak:10},{leak:15}],def:'핵심은 파생상품 손실이라 성격 확인이 먼저입니다.',kpi:'파생상품 손익',g:'B/D'},
  {id:'wc',p:'B4',t:'재고·차입',s:'재고 6.7조',k:'ctl',r:'cap',range:['재고 0.5 / 1 / 1.5조 회수',{wc:5000},{wc:10000},{wc:15000}],def:'재고를 줄여 차입을 갚으면 이자가 줄어듭니다.',kpi:'재고일수, 순차입금/EBITDA',g:'B/D'},
- {id:'B5',p:'root',t:'⑤ 신시장',s:'해외 광산 JV · 06',k:'branch',r:'grow',def:'돈과 광물을 가진 중동 파트너에 기술과 판로를 넣는 구조입니다. 계산 방식이 달라 별도 모듈로 셉니다.',kpi:'JV 지분 이익, 수수료'},
+ {id:'B5',p:'root',t:'⑤ 신시장',s:'해외 광산 JV · 06',k:'branch',r:'grow',def:'자본과 광물을 보유한 중동 파트너에 기술과 판로를 출자하는 구조입니다. 산정 방식이 달라 별도 모듈로 계산합니다.',kpi:'JV 지분 이익, 수수료'},
  {id:'jv',p:'B5',t:'중동 JV (기술 출자)',s:'현금 투입 0 가정',k:'part',r:'grow',jv:true,def:'고려아연은 기술·운영·판로로 지분 20%와 수수료를 받는다고 가정합니다(D).',kpi:'JV 영업이익, 수수료',g:'B/D'}];
 
 /* ── plans & scenarios ────────────────────────────────────────────── */
@@ -961,7 +925,7 @@ const OPTIONS=[
  {id:'exit',name:'단계적 축소',desc:'손실 흐름을 끊고 투하자본 일부 회수, 일회성 비용 차감',lo:{batExit:1,batSalv:25},base:{batExit:1,batSalv:40},hi:{batExit:1,batSalv:60}}];
 const PLANS=[
  {id:'bat',no:'A',name:'2차전지 소재 정상화',short:'2차전지',axis:'회복',ac:'core',go:'battery',when:'2028년 정착',grade:'B·D',
-  what:'가동률·가공 마진을 올리고, 고객을 다변화하고, 투자 단계마다 성과 게이트를 둡니다.',
+  what:'가동률과 가공 마진을 개선하고 고객을 다변화하며, 투자 단계별로 성과 기준을 적용합니다.',
   why:'3년 누적 영업손실 1,327억 · 가동률 약 40%로 손익분기(약 62%) 아래',
   who:[['우리 · 소규모','ours'],['우리','ours'],['고객 다변화 필요',''],['니켈 원료 · 외부 조달','']]},
  {id:'ax',no:'B',name:'성장형 AX · 성과 공유',short:'성장형 AX',axis:'성장',ac:'grow',go:'ax',when:'2026~2027 파일럿',grade:'B·D',share:true,
@@ -1047,8 +1011,8 @@ const PROV={
    ['시가총액',eok(d.PX*d.SH*1e4/1e8),'주가 × 발행주식수','계산'],
    ['참고 · 52주 범위','877,000 ~ 2,188,000원','한국경제 시세 페이지','B']],
   calc:['주가는 본업 기준가치 계산에 들어가지 않습니다(자기자본·이익·자본비용으로만 계산). 주가가 바뀌면 "주가가 전제하는 ROE"와 "현재 주가 대비" 비율만 바뀝니다.',`이전 엔진 기준가 1,033,000원(프로토타입 입력일)을 쓰면 주가가 전제하는 ROE는 ${pct(impliedRoe(1033000),1)}였고, 지금 주가로는 ${pct(IR,1)}입니다.`],
-  next:'stockbot 어댑터가 KIS 시세(현재가·상장주식수)를 매 영업일 장 마감 후 읽어 이 값을 자동으로 바꿉니다(읽기 전용).'}),
- core:()=>({t:'본업 기준가치',v:won(CV.ps)+'원',sub:'지금 ROE가 이어질 때의 주당가치 · 크루서블 제외',rows:[
+  next:'시세 수집 모듈이 매 영업일 장 마감 후 현재가와 상장주식수를 읽어 자동으로 갱신합니다(읽기 전용).'}),
+ core:()=>({t:'본업 기준가치',v:won(CV.ps)+'원',sub:'현재 ROE 유지 시 주당가치 · 크루서블 제외',rows:[
    ['지배주주 자기자본',nf.format(d.B0)+'억','DART 재무 집계 · 2026년 2분기 말 (분기보고서 원문 대조 예정)',SRC.B0.grade],
    ['지배주주 순이익 (최근 4분기)',nf.format(d.NI0)+'억',SRC.NI0.source,SRC.NI0.grade],
    ['발행주식수',nf.format(d.SH)+'만주','DART 집계 · 2025년 자사주 204만주 소각과 크루서블 제3자배정 반영',SRC.SH.grade],
@@ -1056,11 +1020,11 @@ const PROV={
    ['자기자본비용',d.COE+'%','팀 가정 · 무위험수익률 약 3% + 주식 위험 프리미엄 약 6%','D'],
    ['장기 성장률',d.G+'%','팀 가정 · 장기 명목 성장 하단','D']],
   calc:[`ROE = 순이익 ${nf.format(d.NI0)}억 ÷ 자기자본 ${nf.format(d.B0)}억 = ${pct(RP.ROE,2)}`,
-   '이 ROE가 10년 동안 이어지고, 이익의 40%를 주주에게 돌려주며 나머지는 자본에 쌓인다고 둡니다.',
-   `해마다 '자본비용 ${d.COE}%를 넘는 이익' = (ROE − ${d.COE}%) × 자본 = 약 ${(RP.ROE*100-d.COE).toFixed(2)}%p × 자본으로, 조금 마이너스입니다.`,
+   '이 ROE가 10년간 유지되고, 이익의 40%는 주주에게 환원되며 나머지는 자기자본에 유보된다고 가정합니다.',
+   `해마다 '자본비용 ${d.COE}%를 넘는 이익' = (ROE − ${d.COE}%) × 자기자본 = 약 ${(RP.ROE*100-d.COE).toFixed(2)}%p × 자기자본으로, 소폭 음(−)의 값입니다.`,
    `그 10년치 현재가치 ${eok(RP.pv)} + 11년째 이후 ${eok(RP.tv)} = ${eok(RP.pv+RP.tv)}`,
    `가치 = ${nf.format(d.B0)}억 ${RP.pv+RP.tv<0?'−':'+'} ${nf.format(Math.abs(Math.round(RP.pv+RP.tv)))}억 = ${eok(RP.V)} ÷ ${nf.format(d.SH)}만주 = <b>${won(CV.ps)}원</b>`],
-  note:`주당 장부가(${won(BPS)}원)보다 조금 낮은 이유는 지금 ROE(${pct(RP.ROE,1)})가 자본비용(${d.COE}%)보다 약간 낮기 때문입니다. 크루서블(주당 ${man(QSENS.cru)})은 07에서 따로 봅니다.`,
+  note:`주당순자산(${won(BPS)}원)보다 낮게 산정되는 것은 현재 ROE(${pct(RP.ROE,1)})가 자기자본비용(${d.COE}%)을 소폭 밑돌기 때문입니다. 크루서블(주당 ${man(QSENS.cru)})은 07에서 따로 봅니다.`,
   next:'사업부별 자본·이익(내부 자료)이 들어오면 사업부별 가치를 따로 계산해 더합니다. 로컬 LLM이 사업보고서 주석에서 사업부 숫자를 뽑아 이 표를 채웁니다.'}),
  iroe:()=>{const mc=d.PX*d.SH*1e4/1e8,pb=mc/d.B0;return {t:'주가가 전제하는 ROE',v:pct(IR,1),rows:[
    ['현재 주가',won(d.PX)+'원',`${PXDATE} 종가`,SRC.PX.grade],['시가총액',eok(mc),'주가 × 발행주식수','계산'],['지배주주 자기자본',nf.format(d.B0)+'억','DART 집계 · 2026년 2분기 말','B'],['자기자본비용 · 장기 성장률',d.COE+'% · '+d.G+'%','팀 가정','D']],
@@ -1070,7 +1034,7 @@ const PROV={
  scen:()=>{const e=scenarioEval(LEVELS.base,{batOpt:'improve'});return {t:'기준 시나리오',v:won(e.core)+'원',sub:`보수 ${won(scenarioEval(LEVELS.lo,{batOpt:'improve'}).core)} ~ 낙관 ${won(scenarioEval(LEVELS.hi,{batOpt:'improve'}).core)}원 · JV·크루서블 제외`,
   rows:[['본업 기준가치',won(e.base)+'원','근거 · 본업 기준가치','계산'],...e.rows.map(r=>[`방안 ${r.p.no} · ${r.p.name}`,wonS(r.dps),setTxt(planSet(r.p,'base','improve')),'B·D'])],
   calc:['본업 기준 상태에 방안 A→D의 기준값 레버를 차례로 더해 같은 잔여이익모형으로 다시 계산했습니다.','성장형 AX는 성과의 10%를 직원과 나누므로 그 증분에서 10%를 뺐습니다(근사).','중동 JV(E)와 크루서블은 계산 방식이 달라 08에서 따로 켭니다.'],
-  note:'증분의 상당 부분이 팀 가정(D)에 기댑니다. 특히 자본 효율이 큽니다. 09의 질문으로 먼저 확인할 대상입니다.',
+  note:'증분의 상당 부분이 분석팀 가정(D)에 의존하며, 특히 자본 효율 항목의 비중이 큽니다. 09 협의 요청 사항으로 우선 확인할 대상입니다.',
   next:'내부 데이터가 들어오면 로컬 LLM이 방안별 가정을 근거 문서와 함께 제안하고, 몬테카를로 시뮬레이션으로 P10~P90 분포를 냅니다.'}},
  scenNow:()=>{const e=scenarioEval(scen.level,{cru:scen.cru});return {t:'지금 고른 시나리오',v:won(e.total)+'원',sub:`2차전지 선택지: ${OPTIONS.find(o=>o.id===scen.batOpt).name}`,
   rows:[['본업 기준가치',won(e.base)+'원','근거 · 본업 기준가치','계산'],...e.rows.map(r=>[`방안 ${r.p.no} · ${r.p.name} (${LVNAME[scen.level[r.p.id]]})`,r.off?'끔':wonS(r.dps),r.off?'—':setTxt(planSet(r.p,scen.level[r.p.id])),r.off?'':'B·D']),
@@ -1084,12 +1048,12 @@ const PROV={
    ['완전 가동 시 매출','1.2조','팀 가정 · 황산니켈 8만t·전구체 2만t 설계 기준 추정','D'],
    ['공헌이익률','12%','팀 가정 · 가공 마진 벤치마크로 교체 예정','D'],
    ['고려아연 경제적 지분','80%','팀 가정 · 켐코 지분과 한국전구체(켐코 51%) 가중','D']],
-  ['가동률을 보수 +5 / 기준 +15 / 낙관 +25%p, 공헌이익률을 +0.5 / +1.5 / +2.5%p 올린다고 둡니다.','영업이익 = 완전 가동 매출 × 가동률 × 공헌이익률 − 고정비(지금 손실에서 역산한 약 897억).','늘어난 영업이익의 세후 금액 × 고려아연 지분 80%를 2028년부터 받는다고 보고 현재가치로 바꿉니다.'],
-  '자회사별 실제 가동률·가공 마진·고객 계약(질문 1)이 들어오면 D 가정 세 개가 실제 값으로 바뀝니다.'),
+  ['가동률은 보수 +5 / 기준 +15 / 낙관 +25%p, 공헌이익률은 +0.5 / +1.5 / +2.5%p 개선을 가정합니다.','영업이익 = 완전 가동 매출 × 가동률 × 공헌이익률 − 고정비(지금 손실에서 역산한 약 897억).','증가한 영업이익의 세후 금액에 고려아연 지분 80%를 곱해, 2028년부터 귀속되는 것으로 보고 현재가치로 환산합니다.'],
+  '자회사별 실제 가동률·가공 마진·고객 계약(협의 사항 1)을 반영하면 D 가정 세 개를 실제 값으로 대체합니다.'),
  batutil:()=>{const b=value(CORE).bat;return {t:'가동률과 손익분기',v:`${pct(b.util0,0)} → 손익분기 ${pct(b.beUtil,0)}`,rows:[
    ['2차전지 소재 매출 2025','4,827억','기획서 v1 정리','B'],['영업이익 2025','−318억','기획서 v1 정리','B'],['완전 가동 시 매출','1.2조','팀 가정','D'],['공헌이익률','12%','팀 가정','D']],
   calc:[`현재 가동률 = 4,827억 ÷ 1.2조 = ${pct(b.util0,1)}`,`고정비 = 1.2조 × ${pct(b.util0,1)} × 12% − (−318억) = 약 ${eok(b.fixed)}`,`손익분기 가동률 = 고정비 ÷ (1.2조 × 12%) = ${pct(b.beUtil,1)}`],
-  note:'완전 가동 매출과 공헌이익률이 둘 다 팀 가정이라, 이 두 숫자가 바뀌면 손익분기 위치도 함께 움직입니다.',next:'자회사별 설비 능력·실제 마진(질문 1)으로 바꿉니다.'}},
+  note:'완전 가동 매출과 공헌이익률이 둘 다 팀 가정이라, 이 두 숫자가 바뀌면 손익분기 위치도 함께 움직입니다.',next:'자회사별 설비 능력과 실제 마진(협의 사항 1)으로 대체합니다.'}},
  plan_ax:planProv('ax',[
    ['은 생산능력','2,500톤/년','시대일보 2025.12 (기획서 v1)','B'],
    ['은 가격 기준','$65/oz','엔진 기준값 · 최근 4분기 평균 추정','D'],
@@ -1099,8 +1063,8 @@ const PROV={
    ['제련 본업 영업이익','1.5조','팀 가정','D'],
    ['AX 비용','초기 300억 · 연 50억','팀 가정','D'],
    ['성과 공유율','10%','SK하이닉스 PS 재원(영업이익의 10%) 참고','B']],
-  ['과제 네 개: 은 회수율, 동 건식 램프업 단축, 전력 절감, 예지보전 가동률. 단계별 값은 아래 범위 표에 있습니다.','은 회수율 0.1%p = 2.5톤 × 32,150.7oz/t × $65 × 환율 ≈ 세전 74억/년. 전력 1.5% = 30억/년. 예지보전 0.5% = 75억/년.','AX 비용을 빼고, 남은 증분의 10%를 직원·팀에 나눈 뒤의 주주 몫만 셉니다(근사).'],
-  '공정 데이터(질문 3)와 파일럿 성과(질문 2)가 들어오면 과제별 효과와 성과 배수가 실측 값으로 바뀝니다.'),
+  ['과제 네 개: 은 회수율, 동 건식 램프업 단축, 전력 절감, 예지보전 가동률. 단계별 값은 아래 범위 표에 있습니다.','은 회수율 0.1%p = 2.5톤 × 32,150.7oz/t × $65 × 환율 ≈ 세전 74억/년. 전력 1.5% = 30억/년. 예지보전 0.5% = 75억/년.','AX 비용을 차감하고, 남은 증분의 10%를 수행 조직에 배분한 뒤의 주주 귀속분만 반영합니다(근사).'],
+  '공정 데이터(협의 사항 3)와 파일럿 성과(협의 사항 2)를 반영하면 과제별 효과와 성과 배수를 실측 값으로 대체합니다.'),
  plan_semi:planProv('semi',[
    ['고부가 소재(희소금속) 매출','4,580억','4Q25 IR 희소금속 매출','B'],
    ['반도체 황산','국내 수요 60% · 생산능력 28→32만t, 최대 50만t 계획','2026년 언론 보도','B'],
@@ -1108,7 +1072,7 @@ const PROV={
    ['신규 매출 영업이익률','25%','5N Plus 조정 EBITDA 마진 27.7%(2025년 3분기) 참고','B·D'],
    ['매출 1원당 투자','1.5원','팀 가정','D'],
    ['이익 안정 → 할인율','고부가 이익 비중 10%p당 −10bp','팀 가정','D']],
-  ['목표 매출(2030년)을 보수 5,500 / 기준 7,100 / 낙관 8,200억으로 둡니다. 기준 7,100억은 반도체 황산 증설 계획 비율(32→50만t, +56%)을 고부가 소재 전체에 적용한 값입니다.','늘어난 매출 × 25% = 추가 영업이익, 투자비(증분 매출 × 1.5)는 차감합니다.','금속 가격에 덜 흔들리는 이익 비중이 커지면 할인율이 조금 내려간다고 둡니다.'],
+  ['2030년 목표 매출을 보수 5,500 / 기준 7,100 / 낙관 8,200억 원으로 가정합니다. 기준 7,100억은 반도체 황산 증설 계획 비율(32→50만t, +56%)을 고부가 소재 전체에 적용한 값입니다.','늘어난 매출 × 25% = 추가 영업이익, 투자비(증분 매출 × 1.5)는 차감합니다.','금속 가격 민감도가 낮은 이익의 비중이 커지면 할인율이 소폭 낮아진다고 가정합니다.'],
   '제품별 매출·마진·반도체 고객 계약 자료가 들어오면 목표 매출을 제품 단위로 다시 세웁니다.'),
  plan_cap:planProv('cap',[
    ['이자 외 영업외 유출','4,383억','DART 집계 영업외손익 분해','B'],
@@ -1117,7 +1081,7 @@ const PROV={
    ['유출 축소율 · 재고 회수액','단계별 값은 아래 범위 표','팀 가정','D'],
    ['총주주환원율 (낙관)','50%','회사 목표 40% 이상에서 상향 가정','D']],
   ['재고를 줄여 회수한 돈으로 차입을 갚으면 이자(3.1%)가 줄어듭니다.','영업외 유출 중 통제할 수 있는 부분을 줄이면 순이익이 늘어납니다.','순이익이 늘면 ROE가 오르고, 그 효과가 잔여이익모형에서 해마다 쌓여 주당 증분이 크게 나옵니다.'],
-  '재고 목표와 차입 계획, 유출의 성격(질문 7)이 들어오면 D 가정 두 개가 실제 값이 됩니다.',
+  '재고 목표, 차입 계획, 영업외 손실의 성격(협의 사항 7)을 반영하면 D 가정 두 개를 실제 값으로 대체합니다.',
   '영업외 유출의 핵심은 파생상품 손실이라 통제 가능한 몫이 작을 수 있습니다. 이 방안의 숫자는 성격 확인 전까지 예시로 봐야 합니다.'),
  plan_jv:()=>{const b=jvVal(JVL.base),lo=jvVal(JVL.lo),hi=jvVal(JVL.hi);return {t:'방안 E · 중동 광산 JV',v:man(b.ps),sub:`주당 효과 기준값 · 보수 ${man(lo.ps)} ~ 낙관 ${man(hi.ps)} · 고려아연 현금 투입 0 가정`,rows:[
    ['JV 연 영업이익 (기준)','2,000억','팀 가정 · 아연 20만t × 고려아연 제련 톤당 영업이익의 약 70%','D'],
@@ -1129,15 +1093,15 @@ const PROV={
   calc:['고려아연 연 수입 = (지분 20% × JV 영업이익 + 수수료) × (1 − 세율)',`할인율 = 자본비용 ${d.COE}% + 국가 위험 2%p = ${pct(b.r,0)}`,'가동 시작부터 매년 같은 수입이 이어진다고 보고 현재가치로 바꾼 뒤, 가동 연도까지 다시 할인합니다.',`기준: 연 세후 ${eok(b.annual)} → 현재가치 ${eok(b.pv)} → 주당 ${man(b.ps)}`],
   range:`<table><tbody>${['lo','base','hi'].map(l=>{const j=JVL[l];return `<tr><td><b>${LVNAME[l]}</b><span class="src">영업이익 ${nf.format(j.O)}억 · 지분 ${j.s}% · 수수료 ${j.F}억 · 국가 위험 ${j.c}%p · ${j.Y}년</span></td><td class="v">${man(jvVal(j).ps)}</td></tr>`}).join('')}</tbody></table>`,
   note:'JV 규모·지분·수수료는 모두 팀 가정입니다. 구조를 보여주기 위한 예시 계산입니다.',
-  next:'우선 국가·광종이 정해지면(질문 4) 광산 프로젝트 단위 데이터(매장량·품위·투자비·전력 단가)로 바꿉니다.'}},
+  next:'우선 국가와 광종이 정해지면(협의 사항 4) 광산 프로젝트 단위 데이터(매장량·품위·투자비·전력 단가)로 대체합니다.'}},
  me:()=>({t:'중동 시장 근거',v:'돈·광물 ○ · 시장·기술 ✕',rows:[
    ['사우디 미개발 광물 가치','2.5조 달러 (2016년 1.3조에서 상향)','사우디 광업부 장관, 2024.1 (Kitco·Mining.com)','B'],
    ['Manara Minerals','Ma\'aden + PIF 합작 · Vale Base Metals 지분 10% 약 25억 달러','AGBI 2024.5','B'],
    ['Manara 투자 실적','출범(2023) 후 성사 1건 · Ivanhoe·Reko Diq 기회는 놓침','Enterprise 2025.9','B'],
    ['UAE IRH','잠비아 Mopani 지분 51% 6.2억 달러 + 주주대출 최대 4억 달러','Mining.com·Gulf News 2023.12','B'],
    ['IRH Mopani 목표','2029년 연 30만t','IRH 발표 (당사자)','C']],
-  calc:['돈: 국부펀드·국영 광산사가 해외 지분 투자를 직접 합니다(Manara, IRH).','광물: 사우디는 미개발 광물 가치를 2.5조 달러로 봅니다.','기술·운영: 투자 의지에 비해 성사 건수가 적고 기존 광산 인수 위주라, 제련·운영 기술 파트너가 비어 있다고 해석할 수 있습니다(팀 해석).'],
-  next:'우선 국가·광종이 정해지면(질문 4) 프로젝트 단위 데이터와 국가 위험 프리미엄을 붙이고, 오만·카타르도 같은 틀로 비교합니다.'}),
+  calc:['돈: 국부펀드·국영 광산사가 해외 지분 투자를 직접 합니다(Manara, IRH).','광물: 사우디는 미개발 광물 가치를 2.5조 달러로 추정합니다.','기술·운영: 투자 의지에 비해 성사 건수가 적고 기존 광산 인수 위주라, 제련·운영 기술 파트너가 비어 있다고 해석할 수 있습니다(팀 해석).'],
+  next:'우선 국가와 광종이 정해지면(협의 사항 4) 프로젝트 단위 데이터와 국가 위험 프리미엄을 붙이고, 오만·카타르도 같은 틀로 비교합니다.'}),
  kzus:()=>({t:'고려아연 · 미국 칸 근거',v:'',rows:[
    ['아연 회수율','98~99%','언론 보도 (기획서 v1)','B'],['반도체 황산','국내 수요 60%','2026년 언론 보도','B'],['인듐','세계 수요 약 11%','언론 보도','B'],['게르마늄','록히드마틴 공급·구매 MOU','2025.8 보도','B'],
    ['크루서블 자금','차입 6.8조 · 고려아연 보증 55억 달러','보도','B'],['미국 정부 지원','CHIPS 보조금 3,100억 · 정부 대출 30억 달러','보도','B'],['미국 제련 램프업 사례','Aurubis 미국 공장 1단계 정상화 1~2년 지연','2026.8 발표','B']],
@@ -1145,20 +1109,20 @@ const PROV={
   next:'자체 광산 지분·정광 조달 구조(사업보고서)를 확인해 고려아연 광물 칸을 확정합니다.'}),
  hynix:()=>({t:'SK하이닉스 성과급(PS) 구조',v:'영업이익의 10%',rows:[
    ['PS 재원','전년도 영업이익의 10%','2025.9 노사 합의 보도 (파이낸셜뉴스·헤럴드경제)','B'],['상한','기본급 1,000% 상한 폐지 · 10년 유지','같은 보도','B'],['지급 방식','80% 당해 + 20% 2년 이연','같은 보도','B'],['2026 임단협 잠정합의','PS 40% 현금 + 60% 자사주','SBS Biz·스마트투데이 2026.8 (잠정안)','B']],
-  calc:['회사 전체 PS를 그대로 옮기지 않고 AX 과제 단위로 바꿉니다. 검증된 과제 성과의 일정 비율(기본 10%)을 그 과제를 수행한 팀에 나눕니다.','이연 지급은 성과가 이어지는지 확인하는 장치, 자사주 지급은 직원과 주주의 이해를 맞추는 장치로 그대로 가져옵니다.'],
-  note:'하이닉스 숫자는 언론 보도 기준이며, 2026년 안은 잠정합의 단계입니다.',next:'고려아연의 현행 성과급 제도와 노사 여건(질문 2)을 받아 공유율·지급 방식을 맞춥니다.'}),
+  calc:['회사 전체 PS가 아닌 AX 과제 단위로 적용합니다. 검증된 과제 성과의 일정 비율(기본 10%)을 해당 과제 수행 조직에 배분합니다.','이연 지급은 성과의 지속성을 확인하는 장치로, 자사주 지급은 수행 조직과 주주의 이해를 일치시키는 장치로 채택합니다.'],
+  note:'하이닉스 숫자는 언론 보도 기준이며, 2026년 안은 잠정합의 단계입니다.',next:'고려아연의 현행 성과급 제도와 노사 여건(협의 사항 2)을 반영해 공유율과 지급 방식을 확정합니다.'}),
  gain:()=>{const G=axGross();return {t:'성과 공유 계산',v:`손익분기 성과 배수 ${(1/(1-axUI.s/100)).toFixed(2)}배`,sub:`공유율 ${axUI.s}% 기준`,rows:AXTASKS.map(t=>[t.name+(t.on?'':' (꺼짐)'),eok(t.v())+'/년',t.src,t.src.includes('(D)')?'D':'B']),
   calc:[`선택한 과제의 연간 성과(세전) 합 = ${eok(G)}`,'직원·팀 몫 = 성과 × 성과 배수 × 공유율','주주 몫 = 성과 × 성과 배수 × (1 − 공유율)',`공유가 주주에게도 이득이려면 성과 배수가 1 ÷ (1 − 공유율) = ${(1/(1-axUI.s/100)).toFixed(3)}배를 넘어야 합니다.`],
   note:'성과 배수(공유가 성과를 얼마나 키우는지)는 근거 있는 값이 아직 없어 기본값을 1.0배로 뒀습니다. 파일럿에서 잴 값입니다.',
   next:'파일럿 과제 하나에 공유제를 적용해 기준선 대비 성과를 재면, 배수가 실측 값으로 바뀝니다.'}},
  seah:()=>({t:'세아창원특수강 공정 AI 4건',v:'4건',rows:[
-   ['수행 과제','권취 품질 · 산세 최적화 · 열간 압출력 · 제강 개재물 저감','기획서 v1 (교수님·AX팀 수행 이력)','팀'],['방법론 분류','품질 예측·예지보전 · 화학 공정 최적화 · 운전 조건 추천 · 불순물 원인 분석','팀 정리','팀'],['과제별 성과 수치','—','기획서에 없음 · 팀 보유 자료로 채움','—']],
-  calc:['과제 이름과 방법론으로 고려아연 공정에 대응시켰습니다. 대응 근거는 같은 종류의 공정(고온, 산 기반 화학, 불순물 관리)이라는 점입니다.','효과 크기는 이 대응만으로 정하지 않고, 05의 과제 계산(은 회수율·전력·예지보전)에서 따로 셉니다.'],
+   ['수행 과제','권취 품질 · 산세 최적화 · 열간 압출력 · 제강 개재물 저감','기획서 v1 (교수님·AX팀 수행 이력)','팀'],['방법론 분류','품질 예측·예지보전 · 화학 공정 최적화 · 운전 조건 추천 · 불순물 원인 분석','팀 정리','팀'],['과제별 성과 수치','—','별도 협의 시 제시','—']],
+  calc:['과제 이름과 방법론으로 고려아연 공정에 대응시켰습니다. 대응 근거는 같은 종류의 공정(고온, 산 기반 화학, 불순물 관리)이라는 점입니다.','효과 규모는 이 대응만으로 산정하지 않고, 05의 과제별 계산(은 회수율·전력·예지보전)에서 별도로 반영합니다.'],
   next:'세아 과제별 개선률(불량률·정지 시간·원단위)을 넣으면 고려아연 적용 시 효과 범위를 그 비율로 다시 계산합니다.'}),
  cru:()=>{const c=cruCalc(cruState);return {t:'크루서블 (별도)',v:man(c.ps),sub:`지금 조건 · 정상 가동 ROIC ${cruState.croic}% · 지연 ${cruState.cdelay}년 · 공사비 초과 ${cruState.cover}% · 실행 확률 ${cruState.cprob}%`,rows:[
    ['총투자','10조','2025년 12월 크루서블 공시 보도','B'],['차입','6.8조','같은 보도','B'],['보조금 (CHIPS)','3,100억','보도','B'],['고려아연 보증 한도','55억 달러','미국 정부 대출 30억 + 신디케이트론 25억 달러 보도','B'],['가동 시작','2029년','보도','B'],['정상 가동 ROIC (세전)','10%','팀 가정 · 고려아연 현재 ROIC 10.3% 근방','D'],['차입 이자율','5%','팀 가정','D']],
-  calc:[`고려아연 자기자본 투입 = 10조 × (1 + 공사비 초과) − 차입 6.8조 − 보조금 0.31조 = ${eok(c.E)}`,'정상 가동 이익 = 투자 × ROIC − 이자 → 세후 → 가동 시작부터 매년 받는다고 보고 현재가치로 바꿉니다(지연 기간 이자는 비용).',`NPV = 이익의 현재가치 − 자기자본 투입 − 지연 이자 = ${eok(c.npv)} → × 실행 확률 → 주당 ${man(c.ps)}`,`손익분기 ROIC = ${c.be!=null?c.be.toFixed(2)+'%':'—'} (이보다 낮으면 NPV가 마이너스)`],
-  note:'본업 기준가치에 합산하지 않습니다. 08에서 켜면 그 시나리오에만 더해집니다.',next:'공정률·누적 투자·계약 조건(JV 수수료, 미국 측 지분 취득권)이 들어오면 조건을 실제 값으로 바꿉니다(질문 5).'}}
+  calc:[`고려아연 자기자본 투입 = 10조 × (1 + 공사비 초과) − 차입 6.8조 − 보조금 0.31조 = ${eok(c.E)}`,'정상 가동 이익(투자 × ROIC − 이자)을 세후 기준으로 가동 시점부터 매년 인식해 현재가치로 환산합니다(지연 기간 이자는 비용 처리).',`NPV = 이익의 현재가치 − 자기자본 투입 − 지연 이자 = ${eok(c.npv)} → × 실행 확률 → 주당 ${man(c.ps)}`,`손익분기 ROIC = ${c.be!=null?c.be.toFixed(2)+'%':'—'} (이보다 낮으면 NPV가 마이너스)`],
+  note:'본업 기준가치에 합산하지 않습니다. 08에서 켜면 그 시나리오에만 더해집니다.',next:'공정률·누적 투자·계약 조건(JV 수수료, 미국 측 지분 취득권)을 실제 값으로 대체합니다(협의 사항 5).'}}
 };
 const dw=$('#drawer'),scrim=$('#scrim');let lastFocus=null;
 function openProv(id){const f=PROV[id];if(!f)return;const p=f();$('#dwT').textContent=p.t;let h=`<div class="dw-v">${p.v||''}</div>`;if(p.sub)h+=`<div class="small muted">${p.sub}</div>`;
@@ -1166,7 +1130,7 @@ function openProv(id){const f=PROV[id];if(!f)return;const p=f();$('#dwT').textCo
   if(p.calc&&p.calc.length)h+=`<h3>계산 과정</h3><ol>${p.calc.map(c=>`<li>${c}</li>`).join('')}</ol>`;
   if(p.range)h+=`<h3>보수 · 기준 · 낙관</h3>${p.range}`;
   if(p.note)h+=`<div class="callout warn">${p.note}</div>`;
-  if(p.next)h+=`<div class="callout"><b>협업하면</b><br><span class="small">${p.next}</span></div>`;
+  if(p.next)h+=`<div class="callout"><b>협업 시 고도화</b><br><span class="small">${p.next}</span></div>`;
   h+=`<div class="dw-legend"><span>${GR('A')} 공시·규제기관</span><span>${GR('B')} 공시 집계·IR·보도</span><span>${GR('C')} 이해관계 주장</span><span>${GR('D')} 팀 가정</span></div>`;
   $('#dwB').innerHTML=h;$('#dwB').scrollTop=0;dw.classList.add('on');scrim.classList.add('on');dw.setAttribute('aria-hidden','false');lastFocus=document.activeElement;setTimeout(()=>$('#dwX').focus(),30)}
 function closeProv(){if(!dw.classList.contains('on'))return;dw.classList.remove('on');scrim.classList.remove('on');dw.setAttribute('aria-hidden','true');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
@@ -1175,7 +1139,7 @@ $('#dwX').onclick=closeProv;scrim.onclick=closeProv;
 
 /* ── router ───────────────────────────────────────────────────────── */
 const SCREENS=[['overview','개요','방안과 예측','밸류업 리포트'],['tree','가치 구조','동인 트리'],['plans','밸류업 방안','다섯 가지'],['battery','2차전지 진단','방안 A · 본론'],['ax','성장형 AX','방안 B · 성과 공유'],['jv','신시장 · 해외 JV','방안 E · 중동'],['cru','크루서블','별도 분석'],
- ['scen','예측 시나리오','방안 조합 · 범위','시나리오 · 협업'],['ask','함께 정할 질문','고려아연 · MBK'],['agenda','주총 안건','참고','참고'],['risk','이벤트·리스크','참고']];
+ ['scen','예측 시나리오','방안 조합 · 범위','시나리오 · 협업'],['ask','협의 요청 사항','MBK · 회사 자료'],['agenda','주총 안건','참고','참고'],['risk','이벤트·리스크','참고']];
 const ALIAS={process:'ax',sim:'scen'};
 const rail=$('#railItems');
 SCREENS.forEach(([id,t,s,grp],i)=>{if(grp)rail.appendChild(el('div',{class:'grp'},grp));const b=el('button',{'data-go':id,'aria-current':'false'},`<span class="n">${String(i+1).padStart(2,'0')}</span><span><span class="t">${t}</span><span class="s">${s}</span></span>`);b.onclick=()=>go(id);rail.appendChild(b)});
@@ -1237,9 +1201,9 @@ RENDER.overview=function(){const b=CV,ir=IR;const o={batOpt:'improve'};const e=s
   const jvb=jvVal(JVL.base).ps,cru=QSENS.cru;
   bridge($('#ovBridge'),[{name:'본업 기준가치',v:e.base,total:1},...e.rows.map(r=>({name:r.p.no+' '+r.p.short,v:r.dps})),{name:'기준 시나리오',v:e.core,total:1},{name:'E 중동 JV',v:jvb,sep:1},{name:'크루서블',v:cru,sep:1}],{price:d.PX});
   const gapPx=1-e.core/d.PX;const big=e.rows.reduce((a,r)=>r.dps>a.dps?r:a);
-  $('#ovRead').innerHTML=`<div class="callout"><b>본업만 보면</b><br><span class="small">ROE ${pct(b.ROE)}가 자본비용 ${d.COE}%보다 조금 낮아, 본업 가치(${won(b.ps)}원)는 주당 장부가(${won(BPS)}원)보다 약간 낮습니다.</span></div>
-   <div class="callout warn"><b>현재 주가와의 차이</b><br><span class="small">기준 시나리오는 현재 주가보다 ${(gapPx*100).toFixed(0)}% 낮습니다. 주가에는 이 엔진이 다루지 않는 요인(경영권 분쟁 프리미엄, 은 가격 기대, 장기 성장 옵션)이 섞여 있다는 뜻이며, 이 차이를 어떻게 볼지는 09의 질문으로 넘깁니다.</span></div>
-   <div class="callout"><b>가장 큰 증분</b><br><span class="small">${big.p.name} ${man(big.dps)}.${big.p.id==='cap'?' 다만 팀 가정(D) 비중이 커서 질문 7로 먼저 확인합니다.':''}</span></div>`;
+  $('#ovRead').innerHTML=`<div class="callout"><b>본업 가치</b><br><span class="small">ROE ${pct(b.ROE)}가 자기자본비용 ${d.COE}%를 소폭 밑돌아 본업 가치(${won(b.ps)}원)가 주당순자산(${won(BPS)}원)보다 낮게 산정됩니다.</span></div>
+   <div class="callout warn"><b>현재 주가와의 차이</b><br><span class="small">기준 시나리오는 현재 주가 대비 ${(gapPx*100).toFixed(0)}% 낮습니다. 주가에는 경영권 분쟁 프리미엄, 은 가격 전망, 장기 성장 옵션 등 본 분석 범위 밖의 요인이 반영된 것으로 판단하며, 평가 기준은 협의 사항 5·6에서 정합니다.</span></div>
+   <div class="callout"><b>최대 증분 항목</b><br><span class="small">${big.p.name} ${man(big.dps)}.${big.p.id==='cap'?' 분석팀 가정(D) 의존도가 높아 협의 사항 7의 확인이 선행되어야 합니다.':''}</span></div>`;
   const host=$('#ovPlans');host.innerHTML='';const mx=Math.max(...PLANS.map(p=>Math.abs(planPS(p,'hi'))),cru)*1.08;
   PLANS.forEach(p=>{const l=planPS(p,'lo'),bs=planPS(p,'base'),h=planPS(p,'hi');const c=el('div',{class:'card tilt mini','data-r':'',tabindex:'0',role:'button','aria-label':p.name+' 자세히'});
     c.innerHTML=`<div class="z"><div style="display:flex;gap:8px;align-items:center"><span class="mono muted tiny">방안 ${p.no}</span><span class="axchip ${p.ac}">${p.axis}</span><button class="pv" data-prov="plan_${p.id}" style="margin-left:auto">근거</button></div><div class="t">${p.name}</div><div class="small muted">${p.why}</div><div class="v ${bs>=0?'pos':'neg'}">${man(bs)} <span class="tiny muted" style="font-family:var(--sans);font-weight:600">기준</span></div></div>`;
@@ -1323,7 +1287,7 @@ RENDER.ax=function(first){
   if(first){const s=$('#axS'),m=$('#axM');s.oninput=()=>{axUI.s=+s.value;axUpd()};m.oninput=()=>{axUI.m=+m.value;axUpd()}}
   axUpd();
   const S=$('#seahCards');S.innerHTML='';SEAH.forEach(c=>{const e=el('div',{class:'card tilt case','data-r':''},`<div class="z"><div class="tiny muted">세아 과제</div><h3>${c.t}</h3><div class="small" style="color:var(--accent);font-weight:650;margin-top:2px">${c.m}</div>
-    <dl><dt>고려아연</dt><dd>${c.kz}</dd><dt>장점</dt><dd>${c.adv}</dd><dt>추적 지표</dt><dd>${c.kpi}</dd><dt>세아 성과</dt><dd><span class="ph">팀 보유 자료로 채움</span></dd></dl></div>`);S.appendChild(e)});
+    <dl><dt>고려아연</dt><dd>${c.kz}</dd><dt>장점</dt><dd>${c.adv}</dd><dt>추적 지표</dt><dd>${c.kpi}</dd><dt>세아 성과</dt><dd><span class="ph">별도 협의 시 제시</span></dd></dl></div>`);S.appendChild(e)});
   const ro=$('#ro');function rupd(anim){const on=+ro.value;fillRange(ro);$('#ro-v').textContent=on+'개월';$('#ro-h').textContent='주당 '+wonS(sens(CORE,{ruOn:on})*(1-AXSHARE))+' (공유 후) · 세후 약 '+nf.format(Math.round(on*d.RUON*d.RUGAP*(1-d.TAX/100)/1200))+'억 일회성';drawRamp(on,anim)}
   if(first)ro.oninput=()=>rupd(false);rupd(first);
   const Hd=$('#hundred');Hd.innerHTML='';[['D1–20','데이터·제도 진단','공정 데이터 위치와 품질, 현행 성과급 제도, 기준선'],['D21–40','파일럿 과제 선정','효과 × 데이터 준비도 × 현장 수용성, 공유 규칙 합의'],['D41–80','모델 개발·적용','회수율·전류효율·예지보전 모델, 성과 측정 방식 고정'],['D81–100','성과 측정·공유','기준선 대비 KPI, 공유분 지급, 확산 결정']].forEach((h,i)=>{const e=el('div',{class:'ev'},`<div class="d">${h[0]}</div><div class="t">${h[1]}</div><div class="s">${h[2]}</div>`);Hd.appendChild(e);rin(e,400+i*160)});
@@ -1336,7 +1300,7 @@ function axUpd(){const s=axUI.s/100,m=axUI.m,G=axGross();$('#axS-v').textContent
   const diff=sh-G;$('#axLogic').innerHTML=`<div class="rowk"><span>선택한 과제의 연간 성과 (공유 전)</span><span class="mono">${eok(G)}</span></div>
    <div class="rowk"><span>직원·팀 몫</span><span class="mono" style="color:var(--s1)">${eok(emp)}</span></div>
    <div class="rowk"><span>주주 몫 (공유 없음 대비)</span><span class="mono ${diff>=0?'pos':'neg'}">${eok(sh)} (${diff>=0?'+':'−'}${eok(Math.abs(diff)).replace('−','')})</span></div>
-   <div class="callout" style="margin-top:12px"><b>손익분기 ${be.toFixed(2)}배</b><br><span class="small">공유율 ${axUI.s}%면 성과가 ${((be-1)*100).toFixed(1)}% 이상 늘어날 때부터 주주에게도 이득입니다. 그 아래면 직원만 득을 봅니다.</span></div>
+   <div class="callout" style="margin-top:12px"><b>손익분기 ${be.toFixed(2)}배</b><br><span class="small">공유율이 ${axUI.s}%이면 성과가 ${((be-1)*100).toFixed(1)}% 이상 증가해야 주주 귀속분도 공유 이전보다 커집니다.</span></div>
    <div class="small muted" style="margin-top:10px;line-height:1.7">설계 원칙 · ① 기준선 대비 검증된 성과만(금속 가격 효과 제외) ② 2년 이연으로 성과가 이어지는지 확인 ③ 일부 자사주 지급으로 주주와 이해 일치 ④ 과제 단위로 공유율을 미리 고정</div>`}
 function drawLoop(){const S=$('#axLoop');S.innerHTML='';const steps=[['AX 과제 선정','회수율·전력·정비'],['성과 측정','기준선 대비 · 검증'],['성과의 10% 공유','팀 지급 · 일부 이연'],['몰입·확산','다음 과제로'],['더 큰 성과','주주 몫도 증가']];
   const bw=108,gap=(640-bw*5)/4,y=40,h=74;steps.forEach((s,i)=>{const x=i*(bw+gap);const hi=i===2;sv('rect',{x,y,width:bw,height:h,rx:12,fill:hi?css('--accent'):css('--surface-2'),stroke:hi?css('--accent'):css('--line-2')},S);
@@ -1390,7 +1354,7 @@ function cruUpd(){for(const k of ['croic','cdelay','cover','cprob']){const i=$('
 
 RENDER.scen=function(first){const Tb=$('#scenTabs');if(first){[['lo','보수'],['base','기준'],['hi','낙관']].forEach(([k,l])=>{const b=el('button',{class:'btn','data-lv':k},l);b.onclick=()=>{['bat','ax','semi','cap'].forEach(id=>scen.level[id]=k);syncScenCtl();scenUpd()};Tb.appendChild(b)});buildScenCtl()}
   syncScenCtl();scenUpd();
-  const F=$('#scFlow');if(first||!F.children.length){F.innerHTML='';[['지금 · v0','공개 데이터 + 팀 가정','레버마다 보수·기준·낙관 세 값으로 계산 (이 화면)'],['질문 답변 · v1','가정 확정','09의 답으로 D 가정을 실제 값으로 바꿈'],['내부 데이터 + 로컬 LLM · v2','시나리오 후보 생성','A100에서 LLM이 내부 문서를 읽고 가정 후보와 근거를 제안, 엔진이 계산'],['시뮬레이션 · v3','분포와 추적','몬테카를로로 P10~P90 분포, 분기 KPI로 실제 성과와 비교']].forEach((h,i)=>{const e=el('div',{class:'ev'},`<div class="d">${h[0]}</div><div class="t">${h[1]}</div><div class="s">${h[2]}</div>`);F.appendChild(e);rin(e,300+i*150)})}};
+  const F=$('#scFlow');if(first||!F.children.length){F.innerHTML='';[['지금 · v0','공개 데이터 + 팀 가정','레버마다 보수·기준·낙관 세 값으로 계산 (이 화면)'],['질문 답변 · v1','가정 확정','09 회신으로 D 가정을 실제 값으로 대체'],['내부 데이터 + 로컬 LLM · v2','시나리오 후보 생성','A100에서 LLM이 내부 문서를 읽고 가정 후보와 근거를 제안, 엔진이 계산'],['시뮬레이션 · v3','분포와 추적','몬테카를로로 P10~P90 분포, 분기 KPI로 실제 성과와 비교']].forEach((h,i)=>{const e=el('div',{class:'ev'},`<div class="d">${h[0]}</div><div class="t">${h[1]}</div><div class="s">${h[2]}</div>`);F.appendChild(e);rin(e,300+i*150)})}};
 function buildScenCtl(){const C=$('#scCtl');C.innerHTML='<div class="card-h"><h2>방안 조합</h2><button class="pv" data-prov="scenNow">근거</button></div>';
   const seg=(key,opts,get,set,id)=>{const s=el('div',{class:'seg sm',role:'group','aria-label':key,id});opts.forEach(([v,l])=>{const b=el('button',{'aria-pressed':String(get()===v),'data-v':v},l);b.onclick=()=>{set(v);s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));scenUpd()};s.appendChild(b)});return s};
   const LVO=[['off','끔'],['lo','보수'],['base','기준'],['hi','낙관']];
@@ -1427,7 +1391,7 @@ RENDER.ask=function(first){const V=$('#vSteps');V.innerHTML=[['v0','공개 데�
     $('#qCopy').onclick=copyAnswers}drawQ()};
 function drawQ(){const H=$('#qCards');H.innerHTML='';QUESTIONS.filter(q=>qFilter==='all'||q.who===qFilter||q.who==='both').forEach((q,i)=>{const c=el('div',{class:'card q','data-r':''});
   c.innerHTML=`<div class="qh"><span class="qn">Q${QUESTIONS.indexOf(q)+1}</span><span class="axchip ${q.who==='mbk'?'grow':q.who==='kz'?'core':'sep'}">${q.to}</span><span class="tiny muted">관련 방안 ${q.plan}</span></div><div class="qq">${q.q}</div>
-   <dl><dt>흔들리는 숫자</dt><dd>${q.why()}</dd><dt>답하면 얻는 것</dt><dd>${q.get}</dd></dl><label class="tiny muted" for="qa-${q.id}">답변</label><textarea id="qa-${q.id}" placeholder="받은 답을 적어 두세요"></textarea>`;
+   <dl><dt>영향 받는 추정</dt><dd>${q.why()}</dd><dt>회신 시 제공</dt><dd>${q.get}</dd></dl><label class="tiny muted" for="qa-${q.id}">회신 내용</label><textarea id="qa-${q.id}" placeholder="회신 내용 기록"></textarea>`;
   const ta=c.querySelector('textarea');ta.value=answers[q.id]||'';ta.oninput=()=>{answers[q.id]=ta.value;try{localStorage.setItem('kz-q-answers',JSON.stringify(answers))}catch(e){}};H.appendChild(c)})}
 function copyAnswers(){const txt=['고려아연 밸류업 · 함께 정할 질문 답변 ('+new Date().toLocaleDateString('ko-KR')+')',''].concat(QUESTIONS.map((q,i)=>`Q${i+1}. [${q.to}] ${q.q}\n답변: ${(answers[q.id]||'').trim()||'(미기입)'}\n`)).join('\n');
   const st=$('#qStatus'),out=$('#qOut');out.value=txt;const fallback=()=>{out.style.cssText='width:100%;min-height:160px;margin-top:10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);font:inherit;font-size:12.5px;padding:10px';out.select();st.textContent='복사가 막혀 있어 아래 칸에 펼쳤습니다. 전체 선택 후 복사하세요.'};

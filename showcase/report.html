@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고려아연 밸류업 검토 보고서</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+/* layout: single reading column (report), numbered chapters, tables carry the figures */
+:root{
+  color-scheme:light;
+  --bg:#f5f7f9;--surface:#ffffff;--surface-2:#eef2f5;--line:#dce3e9;--line-2:#c3cdd6;
+  --ink:#15212c;--ink-2:#3a4855;--ink-3:#65727e;
+  --accent:#0b6b61;--accent-soft:#e2f0ee;--navy:#24466f;--amber:#9a6410;--amber-soft:#f8efdf;
+  --pos:#1b7a3b;--neg:#b23d2c;
+  --ga:#2f6fbd;--gb:#1f8a63;--gc:#c25a2a;--gd:#7c8893;
+  --serif:"Noto Serif KR","Nanum Myeongjo","Apple SD Gothic Neo",serif;
+  --sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;--bg:#0f141a;--surface:#151c24;--surface-2:#1b242e;--line:#26313c;--line-2:#36434f;
+  --ink:#e6ecf2;--ink-2:#b6c1cc;--ink-3:#8795a2;--accent:#4fc1b0;--accent-soft:rgba(79,193,176,.12);--navy:#93b6e8;--amber:#e1a84f;--amber-soft:rgba(225,168,79,.1);
+  --pos:#6fcf8a;--neg:#ef8b7a;}}
+:root[data-theme="dark"]{
+  color-scheme:dark;--bg:#0f141a;--surface:#151c24;--surface-2:#1b242e;--line:#26313c;--line-2:#36434f;
+  --ink:#e6ecf2;--ink-2:#b6c1cc;--ink-3:#8795a2;--accent:#4fc1b0;--accent-soft:rgba(79,193,176,.12);--navy:#93b6e8;--amber:#e1a84f;--amber-soft:rgba(225,168,79,.1);
+  --pos:#6fcf8a;--neg:#ef8b7a;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:940px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.num,td.n,.fig b{font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--serif);color:var(--ink);text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:23px;margin:0 0 6px;display:flex;gap:12px;align-items:baseline}
+h2 .no{font-family:var(--sans);font-size:14px;font-weight:700;color:var(--accent);min-width:22px}
+h3{font-size:17px;margin:28px 0 8px}
+p{margin:8px 0;max-width:72ch}
+.lead{color:var(--ink-2)}
+section.ch{padding:44px 0 8px;border-top:1px solid var(--line);margin-top:40px}
+.sub{font-size:13px;color:var(--ink-3)}
+ul.k{margin:8px 0;padding-left:20px;max-width:74ch}
+ul.k li{margin:5px 0}
+/* cover */
+.cover{border-bottom:2px solid var(--ink);padding-bottom:28px}
+.cover .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--amber);background:var(--amber-soft);padding:3px 10px;border-radius:4px}
+.cover h1{font-size:38px;line-height:1.3;margin:18px 0 8px}
+.cover .st{font-size:17px;color:var(--ink-2);margin:0}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px;font-size:13px}
+.meta div{border-top:1px solid var(--line-2);padding-top:8px;min-width:0}
+.meta b{display:block;font-size:11.5px;color:var(--ink-3);font-weight:600;letter-spacing:.04em}
+.notice{margin-top:22px;font-size:12.5px;color:var(--ink-3);border-left:3px solid var(--line-2);padding:4px 0 4px 12px;max-width:none}
+/* key figures */
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 6px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;min-width:0}
+.fig span{display:block;font-size:12.5px;color:var(--ink-3)}
+.fig b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.3;margin-top:2px}
+.fig b small{font-size:14px;font-weight:600;color:var(--ink-3);margin-left:2px}
+.fig em{display:block;font-style:normal;font-size:12px;color:var(--ink-3);margin-top:2px}
+.fig.hl b{color:var(--accent)}
+/* summary */
+ol.sum{margin:14px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}
+ol.sum li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+ol.sum li::before{content:counter(s);font-family:var(--serif);font-weight:700;color:var(--accent);font-size:18px;line-height:1.5}
+ol.sum b{color:var(--ink)}
+.toc{columns:2;column-gap:28px;margin:12px 0 0;padding:0;list-style:none;font-size:14px}
+.toc li{break-inside:avoid;padding:3px 0;border-bottom:1px dotted var(--line-2)}
+.toc a{text-decoration:none;color:var(--ink-2)}
+.toc a:hover{color:var(--accent)}
+.toc span{color:var(--accent);font-weight:700;display:inline-block;width:26px}
+/* tables */
+.tw{overflow-x:auto;margin:12px 0 4px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.55}
+.tw table{min-width:640px}
+.tw.sm table{min-width:0}
+th{text-align:left;font-weight:600;font-size:12.5px;color:var(--ink-3);background:var(--surface-2);padding:9px 12px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:700;background:var(--surface-2)}
+td .s{display:block;font-size:12px;color:var(--ink-3);margin-top:1px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.g{display:inline-block;min-width:18px;text-align:center;font-size:11px;font-weight:700;color:#fff;border-radius:3px;padding:0 4px;line-height:18px}
+.g.A{background:var(--ga)}.g.B{background:var(--gb)}.g.C{background:var(--gc)}.g.D{background:var(--gd)}
+.src{font-size:12px;color:var(--ink-3);margin:6px 0 0;max-width:none}
+.box{background:var(--accent-soft);border-left:3px solid var(--accent);padding:12px 16px;border-radius:0 6px 6px 0;margin:14px 0;font-size:14px;max-width:none}
+.box.warn{background:var(--amber-soft);border-color:var(--amber)}
+.box b{color:var(--ink)}
+.dep{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px}
+.dep.lo{background:var(--accent-soft);color:var(--accent)}.dep.mid{background:var(--surface-2);color:var(--ink-2)}.dep.hi{background:var(--amber-soft);color:var(--amber)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.two>*{min-width:0}
+/* charts */
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 12px 6px;margin:12px 0;overflow-x:auto}
+.chart svg{display:block;width:100%;height:auto;min-width:600px}
+.chart text{font-family:var(--sans);font-size:12px;fill:var(--ink-2)}
+.chart .v{font-weight:700;fill:var(--ink)}
+.chart .muted{fill:var(--ink-3);font-size:11px}
+.b-tot{fill:var(--surface-2);stroke:var(--line-2)}
+.b-pos{fill:var(--accent)}
+.b-sep{fill:none;stroke:var(--amber);stroke-width:1.6;stroke-dasharray:4 3}
+.ln{stroke:var(--line-2);stroke-dasharray:2 3}
+.ln-px{stroke:var(--ink-3);stroke-dasharray:6 5}
+.nd{fill:var(--surface-2);stroke:var(--line-2)}
+.nd-a{fill:var(--surface-2);stroke:var(--navy);stroke-width:1.6}
+.nd-b{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.6}
+.nd-j{fill:var(--amber-soft);stroke:var(--amber);stroke-width:1.6}
+.ar{fill:none;stroke-width:1.6}
+.ar-a{stroke:var(--navy)}.ar-b{stroke:var(--accent)}.ar-c{stroke:var(--ink-3)}
+.hd-a{fill:var(--navy)}.hd-b{fill:var(--accent)}.hd-c{fill:var(--ink-3)}
+.t-a{fill:var(--navy);font-weight:700}.t-b{fill:var(--accent);font-weight:700}.t-c{fill:var(--ink-3);font-weight:600}
+.lg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink-3);margin:4px 2px 6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+footer{margin-top:56px;padding-top:16px;border-top:2px solid var(--ink);font-size:12px;color:var(--ink-3)}
+footer p{max-width:none}
+.theme{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.theme:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:760px){.meta,.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.toc{columns:1}.cover h1{font-size:29px}h2{font-size:20px}}
+@media print{body{background:#fff;font-size:11pt}.theme{display:none}section.ch{break-before:page;border-top:0;margin-top:0}.tw,.chart{break-inside:avoid}.wrap{padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="cover">
+  <span class="tag">검토용 초안 · v0 · 공개정보 기준</span>
+  <h1>고려아연 밸류업 시나리오 검토</h1>
+  <p class="st">공개 데이터 기반 본업 가치 산정과 방안별 효과 추정</p>
+  <div class="meta">
+    <div><b>대상</b>고려아연 (010130)</div>
+    <div><b>수신</b>MBK파트너스</div>
+    <div><b>작성</b>첨단소재밸류업AX팀</div>
+    <div><b>기준일</b><span data-v="asof"></span></div>
+  </div>
+  <p class="notice">본 자료는 공시·회사 IR·언론 보도 등 공개정보만으로 작성한 분석 초안이며, 특정 증권의 매매를 권유하지 않는다. 수치는 표시된 가정에 따른 추정치이고, 각 가정의 출처와 신뢰 등급은 본문과 부록에 밝혔다. 회사 측 발표와 이해관계자의 주장은 구분해 인용했다.</p>
+</header>
+
+<section style="margin-top:34px">
+  <h2>요약</h2>
+  <div class="figs">
+    <div class="fig"><span>현재 주가</span><b data-v="px"></b><em data-v="pxNote"></em></div>
+    <div class="fig"><span>본업 기준가치 (주당)</span><b data-v="core"></b><em>크루서블 별도</em></div>
+    <div class="fig hl"><span>기준 시나리오 (주당)</span><b data-v="scen"></b><em data-v="scenRange"></em></div>
+    <div class="fig"><span>주가에 내재된 ROE</span><b data-v="iroe"></b><em data-v="roeNow"></em></div>
+  </div>
+  <ol class="sum" id="summary"></ol>
+  <h3 style="margin-top:30px">목차</h3>
+  <ul class="toc">
+    <li><a href="#c1"><span>1</span>분석 기준과 방법</a></li>
+    <li><a href="#c2"><span>2</span>본업 기준가치</a></li>
+    <li><a href="#c3"><span>3</span>밸류업 방안 개요</a></li>
+    <li><a href="#c4"><span>4</span>2차전지 소재 수익성 진단</a></li>
+    <li><a href="#c5"><span>5</span>성장형 AX: 성과 공유 기반 실행</a></li>
+    <li><a href="#c6"><span>6</span>신시장: 중동 광산 합작투자</a></li>
+    <li><a href="#c7"><span>7</span>프로젝트 크루서블 (별도 평가)</a></li>
+    <li><a href="#c8"><span>8</span>시나리오 종합</a></li>
+    <li><a href="#c9"><span>9</span>협의 요청 사항</a></li>
+    <li><a href="#c10"><span>10</span>향후 진행 방안</a></li>
+    <li><a href="#ap"><span>부</span>주요 가정·출처·용어</a></li>
+  </ul>
+</section>
+
+<section class="ch" id="c1">
+  <h2><span class="no">1</span>분석 기준과 방법</h2>
+  <p>평가는 잔여이익모형(RIM)을 따른다. 기업가치를 현재 자기자본에 앞으로 자본비용을 넘어 벌어들일 이익의 현재가치를 더한 값으로 보는 방식이다. 자본 집약적인 제련업은 장부가치의 설명력이 높고, 방안별 효과를 ROE와 자기자본 변화로 바로 연결할 수 있어 이 방식을 택했다.</p>
+  <div class="tw sm"><table>
+    <thead><tr><th>항목</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>예측 기간</td><td>10년 + 영구가치(장기성장률 <span data-v="g"></span>)</td></tr>
+      <tr><td>자기자본비용</td><td><span data-v="coe"></span> (무위험수익률 약 3% + 주식위험프리미엄 약 6%, 팀 가정)</td></tr>
+      <tr><td>이익 기준</td><td>최근 4분기(2025년 3분기~2026년 2분기) 지배주주 순이익</td></tr>
+      <tr><td>주주환원율</td><td>40% (회사 목표 40% 이상, 2024~2026)</td></tr>
+      <tr><td>추정 표시</td><td>방안별 보수·기준·낙관 3단계. 단일값은 기준 시나리오</td></tr>
+      <tr><td>크루서블</td><td>본업 가치와 분리해 조건부로 평가 (7장)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>데이터 신뢰 등급</h3>
+  <div class="tw sm"><table>
+    <thead><tr><th style="width:56px">등급</th><th>정의</th><th>사용 원칙</th></tr></thead>
+    <tbody>
+      <tr><td><span class="g A">A</span></td><td>공시·규제기관 자료 (DART 잠정실적, 금융감독원 조치 등)</td><td>사실로 인용</td></tr>
+      <tr><td><span class="g B">B</span></td><td>회사 IR, 공시 집계, 주요 언론 보도</td><td>출처를 붙여 인용, 원문 대조 대상</td></tr>
+      <tr><td><span class="g C">C</span></td><td>이해관계자의 주장</td><td>주장으로만 표기하고 계산에 쓰지 않음</td></tr>
+      <tr><td><span class="g D">D</span></td><td>분석팀 가정</td><td>범위로 제시하고 협의 요청 사항(9장)으로 연결</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="ch" id="c2">
+  <h2><span class="no">2</span>본업 기준가치</h2>
+  <p class="lead">현재의 수익성이 유지된다고 가정할 때 고려아연 본업의 주당 가치는 <b data-v="core"></b>으로 산정된다. ROE(<span data-v="roe"></span>)가 자기자본비용(<span data-v="coe"></span>)을 소폭 밑돌아 주당순자산(<span data-v="bps"></span>)보다 낮게 나타난다.</p>
+  <h3>최근 4분기 실적</h3>
+  <div class="tw"><table>
+    <thead><tr><th>구분 (억원)</th><th class="n">2025.3Q</th><th class="n">2025.4Q</th><th class="n">2026.1Q</th><th class="n">2026.2Q</th><th class="n">최근 4분기</th></tr></thead>
+    <tbody id="ttm"></tbody>
+  </table></div>
+  <p class="src">출처: 고려아연 영업(잠정)실적 공정공시(2025.11, 2026.2, 2026.5, 2026.8), 4Q25 IR 자료. † 표시는 공시된 전년·전분기 증감률과 연간 합계로 역산한 값이며, 분기보고서 원문으로 대조할 예정이다.</p>
+  <h3>산정 과정</h3>
+  <div class="tw sm"><table>
+    <thead><tr><th>단계</th><th class="n">값</th><th>근거</th></tr></thead>
+    <tbody id="coreSteps"></tbody>
+  </table></div>
+  <h3>주가와의 비교</h3>
+  <p>현재 주가 <span data-v="px"></span> 기준 시가총액은 <span data-v="mcap"></span>, 주가순자산비율(P/B)은 <span data-v="pb"></span>이다. ROE가 장기간 유지된다는 전제에서 P/B = (ROE − g) ÷ (자기자본비용 − g)가 성립하므로, 현재 주가에 내재된 ROE는 <b data-v="iroe"></b>로 역산된다. 현재 ROE와의 차이(<span data-v="roeGap"></span>)는 시장이 기대하는 수익성 개선 폭으로 해석할 수 있으나, 경영권 분쟁에 따른 프리미엄과 은 가격 전망 등 운영 외 요인도 함께 반영되어 있다.</p>
+</section>
+
+<section class="ch" id="c3">
+  <h2><span class="no">3</span>밸류업 방안 개요</h2>
+  <p class="lead">공개정보로 효과를 추정할 수 있는 방안을 다섯 가지로 정리했다. 2차전지 소재 정상화는 손실 사업의 회복, 성장형 AX와 고부가 소재 확대는 본업의 성장, 자본 효율은 재무 구조, 중동 합작투자는 신시장 진출에 해당한다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>방안</th><th>주요 내용</th><th>실현 시점</th><th class="n">주당 효과 (보수 / 기준 / 낙관)</th><th>가정 의존도</th></tr></thead>
+    <tbody id="planTable"></tbody>
+  </table></div>
+  <p class="src">주당 효과는 본업 기준가치 대비 증분이다. 성장형 AX는 성과의 10%를 수행 조직에 배분한 뒤의 주주 귀속분이며, 중동 합작투자와 크루서블은 별도 모듈로 계산했다.</p>
+  <div class="box warn"><b>해석상 유의점.</b> 자본 효율 방안의 증분이 가장 크지만, 재고 회수 규모와 영업외 손실 중 통제 가능한 비중이 모두 분석팀 가정이다. 영업외 손실의 대부분이 파생상품 관련 손실로 추정되는 만큼, 회사 자료로 성격을 확인하기 전에는 참고 수치로 다루는 것이 적절하다(9장 협의 사항 7).</div>
+</section>
+
+<section class="ch" id="c4">
+  <h2><span class="no">4</span>2차전지 소재 수익성 진단</h2>
+  <p class="lead">켐코와 한국전구체의 2025년 합산 매출은 4,827억 원으로, 2023년 IR에서 제시한 목표 1.3조 원의 37% 수준이다. 영업손실은 2023년 433억 원, 2024년 576억 원, 2025년 318억 원으로 3년간 1,327억 원이 누적되었다.</p>
+  <div class="two">
+    <div class="tw sm"><table>
+      <thead><tr><th>지표</th><th class="n">값</th><th style="width:44px"></th></tr></thead>
+      <tbody>
+        <tr><td>2025 매출 (켐코 2,897 + 한국전구체 1,930)</td><td class="n">4,827억</td><td><span class="g B">B</span></td></tr>
+        <tr><td>2025 매출 목표 (2023년 IR)</td><td class="n">1.3조</td><td><span class="g B">B</span></td></tr>
+        <tr><td>영업이익 2023 / 2024 / 2025</td><td class="n">−433 / −576 / −318억</td><td><span class="g B">B</span></td></tr>
+        <tr><td>순이익 2023 / 2024 / 2025</td><td class="n">−1,704 / −869 / −160억</td><td><span class="g B">B</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="tw sm"><table>
+      <thead><tr><th>추정 지표</th><th class="n">값</th><th style="width:44px"></th></tr></thead>
+      <tbody>
+        <tr><td>완전 가동 시 매출 (설계 능력 기준)</td><td class="n">1.2조</td><td><span class="g D">D</span></td></tr>
+        <tr><td>현재 가동률 (매출 ÷ 완전 가동 매출)</td><td class="n" data-v="util0"></td><td><span class="g D">D</span></td></tr>
+        <tr><td>공헌이익률</td><td class="n">12%</td><td><span class="g D">D</span></td></tr>
+        <tr><td>손익분기 가동률 (고정비 ÷ 완전 가동 공헌이익)</td><td class="n" data-v="beUtil"></td><td><span class="g D">D</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <p>손실의 원인은 두 갈래로 나눌 수 있다. 니켈·리튬 가격 하락, 하이니켈 수요 둔화 등 시장 요인은 경영 주체와 무관하다. 반면 공정 수율, 가동률, 원가, 고객 집중도(한국전구체는 단일 고객 의존), 투자 단계별 성과 관리는 운영으로 개선할 수 있는 영역이다.</p>
+  <h3>선택지별 주당 효과</h3>
+  <div class="tw"><table>
+    <thead><tr><th>선택지</th><th>내용</th><th class="n">보수</th><th class="n">기준</th><th class="n">낙관</th></tr></thead>
+    <tbody id="batOpts"></tbody>
+  </table></div>
+  <p class="src">현재 손실 수준이 지속되는 경우 대비 증분. 개선은 가동률 +5/+15/+25%p와 공헌이익률 +0.5/+1.5/+2.5%p, 파트너 유치는 지분 30~50% 매각(투하자본 대비 0.6~1.0배), 단계적 축소는 투하자본 25~60% 회수를 가정했다.</p>
+  <div class="box" id="batNote"></div>
+</section>
+
+<section class="ch" id="c5">
+  <h2><span class="no">5</span>성장형 AX: 성과 공유 기반 실행</h2>
+  <p class="lead">AX(AI 전환) 과제에서 검증된 성과의 일정 비율을 해당 과제를 수행한 조직에 배분하는 방식이다. 공정 개선의 성과가 현장의 보상으로 이어지도록 해 과제 발굴과 실행 속도를 높이는 것이 목적이며, 회수율·램프업·전력·설비 보전 과제는 이 체계 안에서 실행 수단이 된다.</p>
+  <h3>참고 사례: SK하이닉스 초과이익분배금(PS)</h3>
+  <div class="tw sm"><table>
+    <thead><tr><th>항목</th><th>내용</th><th style="width:44px"></th></tr></thead>
+    <tbody>
+      <tr><td>재원</td><td>전년도 영업이익의 10% (2025년 노사 합의, 10년 유지)</td><td><span class="g B">B</span></td></tr>
+      <tr><td>상한</td><td>기존 기본급 1,000% 상한 폐지</td><td><span class="g B">B</span></td></tr>
+      <tr><td>지급 방식</td><td>80% 당해 지급, 20% 2년 이연</td><td><span class="g B">B</span></td></tr>
+      <tr><td>2026년 임단협 잠정합의</td><td>PS의 40% 현금, 60% 자사주 지급</td><td><span class="g B">B</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">출처: 파이낸셜뉴스·헤럴드경제(2025.9), SBS Biz·스마트투데이(2026.8). 2026년 안은 잠정합의 기준이다.</p>
+  <h3>고려아연 적용 설계</h3>
+  <ul class="k">
+    <li>회사 전체가 아닌 AX 과제 단위로 운영하고, 과제 착수 전에 공유율과 성과 측정 방식을 확정한다.</li>
+    <li>기준선 대비 검증된 성과만 대상으로 하며, 금속 가격과 환율 변동 효과는 제외한다.</li>
+    <li>지급액의 일부는 2년간 이연해 성과의 지속 여부를 확인한다.</li>
+    <li>일부를 자사주로 지급해 수행 조직과 주주의 이해를 일치시킨다.</li>
+  </ul>
+  <h3>과제별 연간 성과와 배분 (공유율 10% 기준)</h3>
+  <div class="tw"><table>
+    <thead><tr><th>과제</th><th>산정 근거</th><th class="n">연간 성과 (세전)</th></tr></thead>
+    <tbody id="axTasks"></tbody>
+  </table></div>
+  <p>공유율이 10%이면 성과가 약 <b data-v="axBe"></b> 이상 늘어날 때부터 주주 귀속분도 공유 이전보다 커진다. 이 성과 증가 폭은 현재 근거 자료가 없어 추정에 반영하지 않았으며(1.0배 가정), 파일럿 과제에서 실측할 대상이다.</p>
+  <h3>세아창원특수강 공정 AI 수행 과제의 적용</h3>
+  <p>분석팀은 세아창원특수강에서 공정 AI 과제 4건을 수행했다. 두 회사 모두 고온·산(酸) 기반의 연속 공정으로 온도·농도·전류·하중 시계열과 품질 데이터의 구조가 유사해, 검증된 방법론을 짧은 기간 안에 옮길 수 있다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>세아 과제</th><th>방법론</th><th>고려아연 적용 대상</th><th>기대 효과 · 추적 지표</th></tr></thead>
+    <tbody>
+      <tr><td><b>권취 품질</b></td><td>품질 예측, 예지보전</td><td>배소로·전해 정류기·펌프 등 핵심 설비, 온산 동 건식제련소 가동 초기 이상 감지</td><td>비계획 정지 감소, 램프업 단축 · 계획 외 정지 시간</td></tr>
+      <tr><td><b>산세 최적화</b></td><td>산 기반 화학 공정 조건 최적화</td><td>아연 침출·정액 공정의 황산 농도·온도·약품 투입, 황산니켈·전구체 수율</td><td>습식 공정 간 모델 이전 용이 · 침출률, 약품 원단위</td></tr>
+      <tr><td><b>열간 압출력</b></td><td>공정 변수 회귀, 운전 조건 추천</td><td>원료 품위 변화에 따른 배소 조건, 전해 전류효율·전력 부하 예측</td><td>숙련자 판단의 규칙화, 신규·해외 설비 이전 · 전류효율, 전력원단위</td></tr>
+      <tr><td><b>제강 개재물 저감</b></td><td>불순물 제어, 원인 분석</td><td>정광 불순물별 원료 배합, 은·인듐·게르마늄 부산물 회수율</td><td>회수율 0.1%p 개선 시 은 기준 세전 약 74억 원/년 · 금속별 회수율</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">세아 과제별 정량 성과는 별도 협의 시 제시한다.</p>
+  <h3>도입 첫 100일</h3>
+  <div class="tw sm"><table>
+    <thead><tr><th style="width:96px">기간</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>1~20일</td><td>공정 데이터 소재·품질 점검, 현행 성과급 제도 검토, 기준선 설정</td></tr>
+      <tr><td>21~40일</td><td>파일럿 과제 선정(효과, 데이터 준비도, 현장 수용성), 공유 규칙 합의</td></tr>
+      <tr><td>41~80일</td><td>회수율·전류효율·예지보전 모델 개발과 현장 적용, 성과 측정 방식 고정</td></tr>
+      <tr><td>81~100일</td><td>기준선 대비 성과 측정, 공유분 산정, 확산 여부 결정</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="ch" id="c6">
+  <h2><span class="no">6</span>신시장: 중동 광산 합작투자</h2>
+  <p class="lead">중동 국가는 자본과 광물 자원을 보유하고 있으나 비철 제련 기술과 판로는 부족하다. 고려아연이 기술·운영·판로를 출자하고 현지 파트너가 자본과 광물을 대는 합작투자는, 미국 프로젝트처럼 고려아연이 대규모 자본을 투입하는 구조와 달리 현금 부담 없이 지분과 수수료를 확보할 수 있는 방안이다.</p>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>정책 지원</th><th>자본</th><th>광물</th><th>시장</th><th>기술</th></tr></thead>
+    <tbody>
+      <tr><td><b>고려아연</b></td><td>—</td><td>△ 대규모 해외 투자는 차입·보증 의존 (크루서블 차입 6.8조 원, 보증 55억 달러)</td><td>△ 정광 매입 후 제련하는 구조</td><td>○ 반도체 황산 국내 수요 60%, 인듐 세계 수요 약 11%</td><td>○ 아연 회수율 98~99%, 아연·연·동 통합 제련</td></tr>
+      <tr><td><b>미국</b></td><td>○ 정부 대출 30억 달러, CHIPS 보조금</td><td>○ 정부·금융권 조달</td><td>—</td><td>○ 북미 공급망 수요</td><td>✕ 제련 램프업 경험 부족 (Aurubis 미국 공장 정상화 1~2년 지연)</td></tr>
+      <tr><td><b>중동</b></td><td>○ 국가 주도 광업 육성 (사우디 비전 2030)</td><td>○ PIF·Manara Minerals, IRH의 해외 광산 투자</td><td>○ 사우디 미개발 광물 가치 2.5조 달러 추정</td><td>✕ 역내 비철 제련 수요처 제한</td><td>✕ 운영·기술 파트너 부족 (Manara 출범 후 투자 성사 1건)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">○ 강점 △ 제약 ✕ 부족. 출처: 사우디 광업부 장관 발언(2024.1, Kitco·Mining.com), AGBI(2024.5), Enterprise(2025.9), Mining.com·Gulf News(2023.12), Aurubis 발표(2026.8), 고려아연 관련 보도. 고려아연의 자체 광산 지분 현황은 사업보고서로 확인할 예정이다.</p>
+  <div class="chart"><svg id="jvSvg" viewBox="0 0 680 300" role="img" aria-label="기술 출자형 합작투자 구조">
+    <rect class="nd-a" x="10" y="10" width="210" height="104" rx="8"/><text x="26" y="36" class="v" style="font-size:13.5px">중동 파트너</text><text x="26" y="60">자본 (국부펀드·국영 광산사)</text><text x="26" y="80">광물·부지</text><text x="26" y="100">에너지·인프라</text>
+    <rect class="nd-b" x="460" y="10" width="210" height="104" rx="8"/><text x="476" y="36" class="v" style="font-size:13.5px">고려아연</text><text x="476" y="60">제련 기술·공정 AX</text><text x="476" y="80">운영 인력·교육</text><text x="476" y="100">판로 (오프테이크)</text>
+    <rect class="nd-j" x="215" y="182" width="250" height="80" rx="8"/><text x="231" y="208" class="v" style="font-size:13.5px">현지 합작법인</text><text x="231" y="230">광산 + 제련</text><text x="231" y="250">지분 예시: 파트너 80 · 고려아연 20</text>
+    <path class="ar ar-a" d="M60 114 V222 H207"/><path class="hd-a" d="M215 222 l-9 -5 v10 z"/><text x="68" y="166" class="t-a">자본·광물 출자</text>
+    <path class="ar ar-b" d="M620 114 V222 H473"/><path class="hd-b" d="M465 222 l9 -5 v10 z"/><text x="612" y="166" class="t-b" text-anchor="end">기술·운영·판로 출자</text>
+    <path class="ar ar-c" d="M270 182 V150 H160 V122"/><path class="hd-c" d="M160 114 l-5 9 h10 z"/><text x="215" y="144" class="t-c" text-anchor="middle">지분 이익</text>
+    <path class="ar ar-c" d="M410 182 V150 H520 V122"/><path class="hd-c" d="M520 114 l-5 9 h10 z"/><text x="465" y="144" class="t-c" text-anchor="middle">지분 이익·수수료·판매 마진</text>
+    <text x="340" y="290" text-anchor="middle" class="muted">예시 구조이며 지분율과 수수료는 협상 대상이다</text>
+  </svg></div>
+  <h3>가치 추정 (예시)</h3>
+  <div class="tw"><table>
+    <thead><tr><th>가정</th><th class="n">보수</th><th class="n">기준</th><th class="n">낙관</th></tr></thead>
+    <tbody id="jvTable"></tbody>
+  </table></div>
+  <p class="src">고려아연 연간 수입 = (지분율 × 합작법인 영업이익 + 기술·운영 수수료) × (1 − 세율). 할인율은 자기자본비용에 국가 위험 프리미엄을 더했다. 합작법인 영업이익은 아연 20만 톤 규모를 가정해 고려아연 제련 이익률의 약 70%를 적용했다. 모든 가정은 분석팀 가정(D)이다.</p>
+  <h3>국가별 공개 정보</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:120px">국가</th><th>투자 주체</th><th>최근 거래·지표</th><th>추가 확인 사항</th></tr></thead>
+    <tbody>
+      <tr><td><b>사우디아라비아</b></td><td>Ma'aden, PIF, Manara Minerals(Ma'aden·PIF 합작)</td><td>미개발 광물 가치 2.5조 달러 추정(2024.1). Manara, Vale Base Metals 지분 10%를 약 25억 달러에 인수(2024). 출범 후 성사 1건(2025.9 보도)</td><td>아연·동 광상, 전력 단가, 투자 인센티브, 국가 위험 프리미엄</td></tr>
+      <tr><td><b>아랍에미리트</b></td><td>International Resource Holding (IRH, 아부다비)</td><td>잠비아 Mopani 지분 51%를 6.2억 달러에 인수하고 최대 4억 달러 주주대출 제공(2023). 2029년 연 30만 톤 목표(IRH 발표)</td><td>역내 제련 수요, 파트너 조건, 국가 위험 프리미엄</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="ch" id="c7">
+  <h2><span class="no">7</span>프로젝트 크루서블 (별도 평가)</h2>
+  <p class="lead">미국 테네시 통합 제련소 프로젝트는 양측의 주요 쟁점이므로 본업 가치에 합산하지 않고, 공개된 투자 구조에 수익률 가정을 적용해 기존 주주에게 유리한 조건을 따로 계산했다.</p>
+  <div class="two">
+    <div class="tw sm"><table>
+      <thead><tr><th>투자 구조</th><th class="n">값</th><th style="width:44px"></th></tr></thead>
+      <tbody>
+        <tr><td>총투자</td><td class="n">10조 원</td><td><span class="g B">B</span></td></tr>
+        <tr><td>차입</td><td class="n">6.8조 원</td><td><span class="g B">B</span></td></tr>
+        <tr><td>보조금 (CHIPS)</td><td class="n">3,100억 원</td><td><span class="g B">B</span></td></tr>
+        <tr><td>고려아연 자기자본 투입</td><td class="n" data-v="cruE"></td><td>계산</td></tr>
+        <tr><td>가동 시작</td><td class="n">2029년</td><td><span class="g B">B</span></td></tr>
+        <tr><td>정상 가동 ROIC (세전)</td><td class="n">10%</td><td><span class="g D">D</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="tw sm"><table>
+      <thead><tr><th>평가 결과</th><th class="n">값</th></tr></thead>
+      <tbody>
+        <tr><td>NPV (ROIC 10%, 지연 없음)</td><td class="n" data-v="cruNpv"></td></tr>
+        <tr><td>주당 가치 (실행 확률 100%)</td><td class="n" data-v="cruPs"></td></tr>
+        <tr><td>손익분기 ROIC</td><td class="n" data-v="cruBe"></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <h3>조건별 주당 가치</h3>
+  <div class="tw"><table>
+    <thead><tr><th>정상 가동 ROIC</th><th class="n">지연 없음</th><th class="n">1년 지연</th><th class="n">2년 지연</th><th class="n">공사비 20% 초과</th></tr></thead>
+    <tbody id="cruGrid"></tbody>
+  </table></div>
+  <div class="two">
+    <div class="box"><b>회사 측 설명</b> <span class="g B">B</span><br>북미 핵심광물 공급망 확보를 위한 통합 제련소. 미국 정부 대출(30억 달러)과 CHIPS 보조금 지원.</div>
+    <div class="box warn"><b>주주 측 우려</b> <span class="g C">C</span><br>대규모 차입과 고려아연 보증(55억 달러), 2025년 제3자배정 증자(약 10%, 할인율 10.31%), 미국 측의 자회사 지분 취득권(최대 34%, 보도)에 따른 희석.</div>
+  </div>
+</section>
+
+<section class="ch" id="c8">
+  <h2><span class="no">8</span>시나리오 종합</h2>
+  <p class="lead">본업 기준가치에 방안 A~D를 기준 수준으로 차례로 반영하면 주당가치는 <b data-v="scen"></b>으로 추정된다. 중동 합작투자와 크루서블은 성격이 달라 별도로 표시했다.</p>
+  <div class="chart"><svg id="bridgeSvg" viewBox="0 0 760 300" role="img" aria-label="본업 기준가치에서 기준 시나리오까지의 주당가치 브리지"></svg>
+    <div class="lg"><span><i style="background:var(--surface-2);border:1px solid var(--line-2)"></i>합계</span><span><i style="background:var(--accent)"></i>방안별 증분</span><span><i style="border:1.5px dashed var(--amber)"></i>별도 평가</span><span>단위: 주당 만원</span></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>구성</th><th class="n">보수</th><th class="n">기준</th><th class="n">낙관</th></tr></thead>
+    <tbody id="scenTable"></tbody>
+  </table></div>
+  <p class="src">보수·기준·낙관은 방안 A~D를 같은 단계로 둔 결과다. 방안 간 상호작용을 반영하기 위해 A부터 D까지 순차적으로 적용했다.</p>
+</section>
+
+<section class="ch" id="c9">
+  <h2><span class="no">9</span>협의 요청 사항</h2>
+  <p class="lead">아래 사항은 추정 범위를 좁히는 데 필요한 확인 사항이다. 회신 내용에 따라 해당 추정치를 갱신하고, 회신 주체가 바로 활용할 수 있는 결과물을 함께 제공한다.</p>
+  <div class="tw"><table>
+    <thead><tr><th style="width:34px">No.</th><th>확인 사항</th><th style="width:96px">확인 경로</th><th>영향 받는 추정</th><th>회신 시 제공</th></tr></thead>
+    <tbody id="qTable"></tbody>
+  </table></div>
+  <p class="src">"회사 자료"는 거래 진행 단계에서 접근 가능한 범위로 한정한다. 인수 이전에는 공개정보 원칙을 유지한다.</p>
+</section>
+
+<section class="ch" id="c10">
+  <h2><span class="no">10</span>향후 진행 방안</h2>
+  <div class="tw"><table>
+    <thead><tr><th style="width:150px">단계</th><th>내용</th><th>산출물</th></tr></thead>
+    <tbody>
+      <tr><td><b>v0 공개정보</b> (현재)</td><td>DART·IR·보도·시세와 분석팀 가정으로 방안별 범위 추정</td><td>본 보고서, 시나리오 화면</td></tr>
+      <tr><td><b>v1 협의 반영</b></td><td>9장 회신으로 가정 확정, 추정 범위 축소</td><td>갱신 보고서, 방안 우선순위</td></tr>
+      <tr><td><b>v2 내부 자료 분석</b></td><td>전용 GPU 서버의 로컬 언어모델로 내부 문서를 처리해 가정 후보와 근거를 생성하고 엔진으로 재계산. 내부 자료는 서버 밖으로 반출하지 않음</td><td>사업부·공정 단위 가치 분해</td></tr>
+      <tr><td><b>v3 시뮬레이션·모니터링</b></td><td>확률 분포(P10~P90) 산출, 분기 KPI로 실제 성과와 비교</td><td>대시보드, 분기 점검 보고</td></tr>
+    </tbody>
+  </table></div>
+  <p>수치 계산은 엔진이 담당하고 언어모델은 문서 해석과 서술만 맡는다. 보고서의 모든 수치는 엔진 실행 결과 또는 출처가 등록된 자료와 대조해 검증한다.</p>
+</section>
+
+<section class="ch" id="ap">
+  <h2><span class="no">부</span>주요 가정·출처·용어</h2>
+  <h3>주요 입력값</h3>
+  <div class="tw"><table>
+    <thead><tr><th>항목</th><th class="n">값</th><th>출처</th><th style="width:44px">등급</th></tr></thead>
+    <tbody id="inputs"></tbody>
+  </table></div>
+  <h3>출처</h3>
+  <ul class="k" style="font-size:13px;max-width:none">
+    <li>고려아연 영업(잠정)실적 공정공시 · 2026년 2분기: <a href="https://www.mt.co.kr/industry/2026/08/05/2026080516394956047">머니투데이 (2026.8.5)</a> · 2026년 1분기: <a href="https://www.digitaltoday.co.kr/news/articleView.html?idxno=663087">디지털투데이 (2026.5.6)</a> · 2025년 3분기: <a href="https://www.smarttoday.co.kr/ko-kr/articles/95469">스마트투데이 (2025.11)</a></li>
+    <li>2025년 연간 실적: <a href="https://investors.koreazinc.co.kr/media/vjjc0mta/25q4-korea-zinc-ir-presentation-kr.pdf">고려아연 4Q25 IR 자료</a>, <a href="https://www.joongangenews.com/news/articleView.html?idxno=494419">중앙이코노미뉴스</a></li>
+    <li>주가: <a href="https://news.jkn.co.kr/post/1027858">재경일보 마감분석 (2026.10.16)</a></li>
+    <li>반도체 황산·희소금속: <a href="https://biz.sbs.co.kr/amp/article/20000333448">SBS Biz</a>, 게르마늄 MOU: <a href="https://www.smarttoday.co.kr/ko-kr/articles/89397">스마트투데이</a></li>
+    <li>SK하이닉스 PS: <a href="https://www.fnnews.com/news/202509011824310367">파이낸셜뉴스</a>, <a href="https://www.heraldk.com/article/2025090103430208041">헤럴드경제</a>, <a href="https://biz.sbs.co.kr/amp/article/20000329754">SBS Biz (2026 잠정합의)</a></li>
+    <li>중동: <a href="https://www.kitco.com/news/article/2024-01-10/saudi-arabia-ups-mineral-resource-estimates-25-trillion-minister">Kitco (사우디 광물 추정치)</a>, <a href="https://www.agbi.com/mining/2024/05/manara-minerals-2-5bn-for-stake-in-brazilian-vale-mining-giant/">AGBI (Manara–Vale)</a>, <a href="https://enterpriseam.com/ksa/2025/09/22/maadens-strategy-refresh-in-the-spotlight/">Enterprise (Manara 투자 실적)</a>, <a href="https://www.mining.com/web/abu-dhabis-irh-to-invest-1-1-billion-in-zambias-mopani-copper-mines/">Mining.com (IRH–Mopani)</a></li>
+  </ul>
+  <h3>용어</h3>
+  <div class="tw sm"><table>
+    <tbody>
+      <tr><td style="width:150px"><b>잔여이익모형 (RIM)</b></td><td>자기자본에 자본비용을 초과하는 이익의 현재가치를 더해 기업가치를 산정하는 방법</td></tr>
+      <tr><td><b>내재 ROE</b></td><td>현재 주가를 정당화하기 위해 장기간 유지되어야 하는 자기자본이익률</td></tr>
+      <tr><td><b>최근 4분기 (TTM)</b></td><td>직전 4개 분기 실적의 합계</td></tr>
+      <tr><td><b>램프업</b></td><td>신규 설비가 설계 능력에 도달하기까지의 기간</td></tr>
+      <tr><td><b>오프테이크</b></td><td>생산물의 장기 구매 계약</td></tr>
+      <tr><td><b>AX</b></td><td>AI 전환. 공정·설비 데이터에 AI를 적용해 운영을 개선하는 활동</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>
+  <p>고려아연 밸류업 시나리오 검토 · 검토용 초안 v0 · 첨단소재밸류업AX팀 · 기준일 <span data-v="asof"></span></p>
+  <p>본 자료의 수치는 공개정보와 표시된 가정에 따른 추정치로, 실제 결과와 다를 수 있다. 본 자료는 경영 개선 검토를 위한 것이며 투자 권유가 아니다. 이해관계자의 주장은 해당 주체의 주장으로만 인용했다.</p>
+</footer>
+</div>
+<button class="theme" id="theme" aria-label="밝기 테마 전환"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+
+<script>
+const PACK = {"version": "kz-agm-0.2.0", "company": "고려아연", "target": "2027년 3월 정기주총", "asof": "2026-Q2", "note": "prototype/value-up-engine.html 입력과 기획서 v1(docs/business-plan-v1.md) 공개 수치. B등급도 원문 대조 전이며, D등급은 엔진 가정이다.", "data": [{"id": "B0", "label": "지배주주 자기자본(억원)", "v": 113430, "grade": "B", "source": "DART 집계(밸류라인), 2026년 2분기"}, {"id": "NI0", "label": "최근 4분기 지배순이익(억원)", "v": 9846, "grade": "A", "source": "최근 4분기 지배주주 순이익 = 2026 상반기 7,032억(1Q 3,546 + 2Q 3,486, 공시) + 2025 연간 7,750억(4Q25 IR, 연결 당기순이익) − 2025 상반기 4,936억(공시 전년비 증가율로 역산)", "asof": "2026-08-05"}, {"id": "OP0", "label": "최근 4분기 영업이익(억원)", "v": 20356, "grade": "A", "source": "최근 4분기 영업이익 = 2025.3Q 2,734억 + 4Q 4,290억 + 2026.1Q 7,461억 + 2Q 5,871억 (잠정실적 공시 합)", "asof": "2026-08-05"}, {"id": "SH", "label": "발행주식수(만주)", "v": 2087, "grade": "B", "source": "DART 집계"}, {"id": "PX", "label": "현재 주가(원)", "v": 946000, "grade": "B", "source": "2026.10.16 종가 946,000원 (전일 938,000원 대비 +0.85%, 재경일보 마감분석). 이전 엔진 기준가 1,033,000원은 프로토타입 입력일 시세", "asof": "2026-10-16"}, {"id": "LEAKX", "label": "이자 외 영업외 유출(억원)", "v": 4383, "grade": "B", "source": "DART 집계 영업외손익 분해"}, {"id": "TAX", "label": "실효세율(%)", "v": 29.3, "grade": "B", "source": "DART 집계"}, {"id": "RATE", "label": "차입 이자율(%)", "v": 3.1, "grade": "B", "source": "DART 집계 이자비용/차입금"}, {"id": "AGS", "label": "은 $1/oz당 세전이익(억원)", "v": 110, "grade": "D", "source": "엔진 가정"}, {"id": "AG0", "label": "기준 은 가격($/oz)", "v": 65, "grade": "D", "source": "엔진 가정"}, {"id": "ZNV", "label": "아연 판매량(톤)", "v": 600000, "grade": "D", "source": "엔진 가정"}, {"id": "FM", "label": "아연 프리메탈 비율(%)", "v": 10, "grade": "D", "source": "엔진 가정"}, {"id": "ZN0", "label": "기준 아연 가격($/t)", "v": 3000, "grade": "D", "source": "엔진 가정"}, {"id": "FX0", "label": "기준 환율(원/$)", "v": 1420, "grade": "D", "source": "엔진 가정"}, {"id": "USD", "label": "달러 연동 이익 비중(%)", "v": 80, "grade": "D", "source": "엔진 가정"}, {"id": "COE", "label": "자기자본비용(%)", "v": 9, "grade": "D", "source": "엔진 가정"}, {"id": "G", "label": "장기성장률(%)", "v": 2, "grade": "D", "source": "엔진 가정"}, {"id": "CI", "label": "크루서블 총투자(억원)", "v": 100000, "grade": "B", "source": "2025년 12월 크루서블 공시 보도"}, {"id": "CD", "label": "크루서블 차입금(억원)", "v": 68000, "grade": "B", "source": "2025년 12월 크루서블 공시 보도"}, {"id": "CG", "label": "크루서블 보조금(억원)", "v": 3100, "grade": "B", "source": "CHIPS 지원 보도"}, {"id": "KD", "label": "크루서블 차입 이자율(%)", "v": 5, "grade": "D", "source": "엔진 가정"}, {"id": "CY", "label": "크루서블 가동 시작 연도", "v": 2029, "grade": "B", "source": "크루서블 일정 보도"}, {"id": "GUAR", "label": "고려아연 보증 한도($억)", "v": 55, "grade": "B", "source": "미국 정부 대출 $3.0B + 신디케이트론 $2.5B 보도"}, {"id": "REV0", "label": "최근 4분기 매출(억원)", "v": 213677, "grade": "A", "source": "최근 4분기 매출 = 2025.3Q 41,598억 + 4Q 47,633억 + 2026.1Q 60,720억 + 2Q 63,726억 (잠정실적 공시 합)", "asof": "2026-08-05"}, {"id": "HV0", "label": "현재 고부가 소재 매출(억원)", "v": 4580, "grade": "B", "source": "4Q25 IR 희소금속 매출"}, {"id": "HVM", "label": "현재 고부가 소재 영업이익률(%)", "v": 40, "grade": "D", "source": "엔진 가정"}, {"id": "PFY", "label": "포트폴리오 전환 목표 연도", "v": 2030, "grade": "D", "source": "엔진 가정"}, {"id": "PWR", "label": "연간 전력비(억원)", "v": 2000, "grade": "B", "source": "지속가능경영보고서 2024 온산 전력비 1,921억원"}, {"id": "MV", "label": "제련 처리 금속 가치(억원)", "v": 100000, "grade": "D", "source": "엔진 가정"}, {"id": "CONS", "label": "소모품·수선비(억원)", "v": 5000, "grade": "D", "source": "엔진 가정"}, {"id": "SOP", "label": "제련 본업 영업이익(억원)", "v": 15000, "grade": "D", "source": "엔진 가정"}, {"id": "AXC", "label": "AX 초기 투자(억원)", "v": 300, "grade": "D", "source": "엔진 가정"}, {"id": "AXO", "label": "AX 연간 운영비(억원)", "v": 50, "grade": "D", "source": "엔진 가정"}, {"id": "PPIC", "label": "미국 자원순환(Pedalpoint) 투하자본(억원)", "v": 10600, "grade": "B", "source": "인수·투자 누계 보도(약 1.06조원), 원문 대조 전"}, {"id": "PPOP", "label": "미국 자원순환 영업이익(억원)", "v": 170, "grade": "B", "source": "2025년 영업이익 약 $1,200만 × 1,420원, 원문 대조 전"}, {"id": "BATREV", "label": "2차전지 소재 매출 2025(억원) · 켐코+한국전구체", "v": 4827, "grade": "B", "source": "기획서 v1: 켐코 2,897 + 한국전구체 1,930"}, {"id": "BATTGT", "label": "2차전지 소재 2025 매출 목표(억원)", "v": 13000, "grade": "B", "source": "2023년 IR 목표 (기획서 v1)"}, {"id": "BATOP", "label": "2차전지 소재 영업이익 2025(억원)", "v": -318, "grade": "B", "source": "기획서 v1: 2023 −433, 2024 −576, 2025 −318"}, {"id": "BATCAP", "label": "2차전지 소재 완전 가동 시 매출(억원)", "v": 12000, "grade": "D", "source": "엔진 가정: 황산니켈 8만톤·전구체 2만톤 설계 기준 추정"}, {"id": "BATM", "label": "2차전지 소재 공헌이익률(%)", "v": 12, "grade": "D", "source": "엔진 가정 (가공 마진 벤치마크로 교체 예정)"}, {"id": "BATIC", "label": "2차전지 소재 투하자본(억원)", "v": 15000, "grade": "D", "source": "엔진 가정: 니켈 제련소 5,063억 등 출자 누계 추정"}, {"id": "BATECON", "label": "고려아연 경제적 지분(%)", "v": 80, "grade": "D", "source": "엔진 가정: 켐코 지분·한국전구체(켐코 51%) 가중"}, {"id": "BATY", "label": "2차전지 개선 효과 정착 연도", "v": 2028, "grade": "D", "source": "엔진 가정"}, {"id": "BATCLOSE", "label": "단계적 축소 시 일회성 비용(억원)", "v": 1500, "grade": "D", "source": "엔진 가정: 인력·계약 해지·환경 복구"}, {"id": "AGCAP", "label": "온산 은 생산능력(톤/년)", "v": 2500, "grade": "B", "source": "시대일보 2025-12 (기획서 v1)"}, {"id": "RUON", "label": "온산 동 건식제련소 설계 기준 연 영업이익(억원)", "v": 700, "grade": "D", "source": "엔진 가정: 3.5만톤 × 톤당 마진 약 200만원"}, {"id": "RUGAP", "label": "램프업 기간 평균 가동률 부족분(%)", "v": 40, "grade": "D", "source": "엔진 가정: 신규 제련 설비 일반 사례"}], "groups": [{"id": "market", "label": "시장 가정 (양쪽 안 공통)"}, {"id": "crucible", "label": "크루서블 프로젝트 (양쪽 안 공통)"}, {"id": "battery", "label": "2차전지 소재 (데모 본론)"}, {"id": "portfolio", "label": "신사업 포트폴리오"}, {"id": "ops", "label": "수익성 레버"}, {"id": "ax", "label": "공정 AI 실행안 (첨단소재밸류업AX팀 차별점)"}, {"id": "capital", "label": "자본배분 (2단계 제안)"}, {"id": "gov", "label": "주식 발행·자본비용"}], "levers": [{"id": "ag", "label": "은 가격", "unit": "$/oz", "min": 20, "max": 110, "step": 1, "def": 65, "hint": "최근 4분기 평균 추정 $65, 2025년 평균 약 $40", "group": "market", "grade": "D"}, {"id": "zn", "label": "아연 가격", "unit": "$/t", "min": 2000, "max": 4000, "step": 50, "def": 3000, "hint": "기준 $3,000/t 가정", "group": "market", "grade": "D"}, {"id": "fx", "label": "원/달러 환율", "unit": "원", "min": 1200, "max": 1600, "step": 10, "def": 1420, "hint": "2025년 4분기 평균 수준", "group": "market", "grade": "D"}, {"id": "croic", "label": "투하자본수익률(세전, 정상 가동 시)", "unit": "%", "min": 2, "max": 20, "step": 0.5, "def": 10, "hint": "기본값은 고려아연 현재 ROIC 10.3% 근방", "group": "crucible", "grade": "D"}, {"id": "cdelay", "label": "정상 가동 지연", "unit": "년", "min": 0, "max": 5, "step": 1, "def": 0, "hint": "Aurubis 미국 공장은 1단계 정상화가 1~2년 지연(2026년 8월 발표). 지연 기간 이자는 비용으로 반영", "group": "crucible", "grade": "D"}, {"id": "cover", "label": "공사비 초과", "unit": "%", "min": 0, "max": 50, "step": 5, "def": 0, "hint": "초과분은 고려아연 자기자본으로 충당한다고 가정. 수익은 원래 투자 기준", "group": "crucible", "grade": "D"}, {"id": "tcsa", "label": "JV 서비스 수수료", "unit": "백만달러/년", "min": 0, "max": 100, "step": 5, "def": 0, "hint": "고려아연이 크루서블 JV에 연 최대 1억달러 지급(가처분 심리 보도). 실제 지급액 미공개라 기본값 0", "group": "crucible", "grade": "D"}, {"id": "tcsaY", "label": "수수료 지급 기간", "unit": "년", "min": 1, "max": 30, "step": 1, "def": 15, "hint": "계약 기간 미공개. 기본값은 미국 정부 대출 보증 만기(2040년)에 맞춤", "group": "crucible", "grade": "D"}, {"id": "cshare", "label": "고려아연 귀속 비율", "unit": "%", "min": 60, "max": 100, "step": 1, "def": 100, "hint": "미국 측이 자회사 지분 최대 34% 취득권 보유(보도). 대가 없는 희석으로 보수 반영", "group": "crucible", "grade": "D"}, {"id": "batU", "group": "battery", "label": "가동률 개선", "unit": "%p", "min": 0, "max": 40, "step": 1, "grade": "D", "hint": "현재 가동률 약 40%(매출 4,827억 ÷ 완전 가동 1.2조, 가정). 손익분기 가동률 약 62%", "def": 0}, {"id": "batM", "group": "battery", "label": "공헌이익률 개선", "unit": "%p", "min": 0, "max": 8, "step": 0.5, "grade": "D", "hint": "현재 12% 가정. 수율·원가 개선, 장기 계약 가공 마진", "def": 0}, {"id": "batSell", "group": "battery", "label": "전략적 파트너 지분 유치", "unit": "%", "min": 0, "max": 60, "step": 5, "grade": "D", "hint": "고려아연 경제적 지분 중 파트너에게 넘기는 비율. 이후 손익도 그만큼 분담", "def": 0}, {"id": "batPB", "group": "battery", "label": "지분 매각 가격 (투하자본 대비)", "unit": "배", "min": 0.4, "max": 1.6, "step": 0.1, "grade": "D", "hint": "1.0배 = 투하자본 장부가에 매각", "def": 1.0}, {"id": "batExit", "group": "battery", "label": "단계적 축소 (0 유지 · 1 축소)", "unit": "", "min": 0, "max": 1, "step": 1, "grade": "D", "hint": "축소 시 손실 흐름을 끊고 투하자본 일부 회수, 일회성 비용 차감", "def": 0}, {"id": "batSalv", "group": "battery", "label": "축소 시 투하자본 회수율", "unit": "%", "min": 10, "max": 90, "step": 5, "grade": "D", "hint": "설비·부지 매각, 운전자본 회수", "def": 40}, {"id": "pfrev", "label": "목표 고부가 소재 매출", "unit": "억원", "min": 4580, "max": 40000, "step": 500, "def": 4580, "hint": "2025년 희소금속 매출 약 4,580억원(IR). 고순도 갈륨·게르마늄, 타깃·광학소재 등", "group": "portfolio", "grade": "D"}, {"id": "pfm", "label": "신규 고부가 매출 영업이익률", "unit": "%", "min": 10, "max": 70, "step": 1, "def": 25, "hint": "5N Plus 조정 EBITDA 마진 27.7%(2025년 3분기) 참고", "group": "portfolio", "grade": "D"}, {"id": "pfci", "label": "매출 1원당 필요 투자", "unit": "배", "min": 0.5, "max": 3, "step": 0.1, "def": 1.5, "hint": "투하자본 ÷ 매출. 낮을수록 적은 투자로 매출을 만듦", "group": "portfolio", "grade": "D"}, {"id": "pfk", "label": "고부가 이익 비중 10%p당 자본비용 하락", "unit": "bp", "min": 0, "max": 30, "step": 1, "def": 10, "hint": "이익이 금속 가격에 덜 흔들리면 시장이 할인율을 낮춘다는 가정", "group": "portfolio", "grade": "D"}, {"id": "pp", "group": "portfolio", "label": "미국 자원순환 ROIC 개선(세전)", "unit": "%p", "min": 0, "max": 12, "step": 0.5, "def": 0, "grade": "D", "hint": "투하자본 약 1.06조원, 2025년 영업이익 약 170억원 → 현재 세전 ROIC 약 1.6%. 자본비용 9% 수준까지 올리려면 약 +7.4%p"}, {"id": "leak", "label": "영업외 유출 축소", "unit": "%", "min": 0, "max": 60, "step": 5, "def": 0, "hint": "이자 외 손실 4,383억원 대비. 2025년 분해상 통제 가능 비중은 작고 핵심은 파생상품 손실(성격 확인 필요). 예시값 15%", "group": "ops", "grade": "D"}, {"id": "wc", "label": "운전자본 회수 → 차입 상환", "unit": "억원", "min": 0, "max": 30000, "step": 1000, "def": 0, "hint": "재고 6.7조원(2024년 말 3.8조원). 회수액만큼 이자 절감", "group": "ops", "grade": "D"}, {"id": "axAg", "group": "ax", "label": "은 부산물 회수율 개선", "unit": "%p", "min": 0, "max": 0.3, "step": 0.01, "grade": "D", "hint": "은 생산능력 연 2,500톤(공개). 0.1%p = 연 2.5톤 · 현재 은 가격으로 세전 약 74억원", "def": 0}, {"id": "ruOn", "group": "ax", "label": "온산 동 건식제련소 램프업 단축", "unit": "개월", "min": 0, "max": 12, "step": 1, "grade": "D", "hint": "3.5만톤, 2026년 가동. 앞당긴 개월 × 월 설계 이익 × 가동률 부족분", "def": 0}, {"id": "ruCru", "group": "ax", "label": "크루서블 램프업 단축", "unit": "개월", "min": 0, "max": 12, "step": 1, "grade": "D", "hint": "2029년 완공 목표. 팀 역할은 부산물 회수·전해 등 특정 공정 지원으로 한정", "def": 0}, {"id": "axR", "label": "회수율 개선 (프리메탈)", "unit": "%p", "min": 0, "max": 0.5, "step": 0.01, "def": 0, "hint": "처리 금속 가치 약 10조원(엔진 가정) 대비. 0.1%p = 세전 약 100억원. 침출 산농도·온도, 배소 온도·공기량 최적화", "group": "ax", "grade": "D"}, {"id": "axC", "label": "소모품 절감 (아연 분말·석회 등)", "unit": "%", "min": 0, "max": 15, "step": 1, "def": 0, "hint": "소모품·수선비 약 5,000억원(엔진 가정) 대비. Hindustan Zinc가 정액 소모품 AI 자동 투입 도입(절감액 미공개)", "group": "ax", "grade": "D"}, {"id": "axE", "label": "에너지 절감 (전해 전력 등)", "unit": "%", "min": 0, "max": 10, "step": 0.5, "def": 0, "hint": "온산 전력비 1,921억원(2024년, 원가 비중 2.6%). 인도 알루미늄 제련소 디지털 트윈 1.5% 절감 사례", "group": "ax", "grade": "B"}, {"id": "axU", "label": "설비 가동률 개선 (예측 정비)", "unit": "%", "min": 0, "max": 5, "step": 0.5, "def": 0, "hint": "제련 본업 영업이익 약 1.5조원(엔진 가정) 대비 생산량 증가분", "group": "ax", "grade": "D"}, {"id": "nc", "label": "비핵심 자산 매각 → 자사주 소각", "unit": "억원", "min": 0, "max": 20000, "step": 1000, "def": 0, "hint": "장부가 기준. 장부가의 80%에 매각, 현재가로 매입·소각", "group": "capital", "grade": "D"}, {"id": "pay", "label": "총주주환원율", "unit": "%", "min": 20, "max": 100, "step": 5, "def": 40, "hint": "회사 목표 40% 이상(2024~2026)", "group": "capital", "grade": "B"}, {"id": "inv", "label": "추가 성장투자(크루서블 외)", "unit": "억원", "min": 0, "max": 100000, "step": 5000, "def": 0, "hint": "자기자본으로 조달되는 순투자액", "group": "capital", "grade": "D"}, {"id": "roic", "label": "추가 투자 수익률", "unit": "%", "min": 2, "max": 20, "step": 0.5, "def": 9, "hint": "자본비용과 같으면 가치 영향 0", "group": "capital", "grade": "D"}, {"id": "coe", "label": "지배구조 개선에 따른 자본비용 하락", "unit": "bp", "min": 0, "max": 150, "step": 10, "def": 0, "hint": "가장 논쟁적인 가정", "group": "gov", "grade": "D"}, {"id": "iss", "label": "추가 제3자배정 신주", "unit": "%", "min": 0, "max": 15, "step": 1, "def": 0, "hint": "발행주식 대비. 2025년 크루서블 증자 약 10%", "group": "gov", "grade": "D"}, {"id": "disc", "label": "신주 할인율", "unit": "%", "min": 0, "max": 20, "step": 1, "def": 10, "hint": "크루서블 증자 할인율 10.31%", "group": "gov", "grade": "B"}], "hidden": {"cprob": 100, "issX": 0, "discX": 0, "invX": 0, "roicX": 0}, "presets": [{"id": "base", "label": "현상 유지", "set": {}}, {"id": "cycle", "label": "사이클 정상화", "set": {"ag": 40}}, {"id": "growth", "label": "성장투자 지속", "set": {"ag": 40, "inv": 50000, "roic": 8, "iss": 5, "disc": 10}}, {"id": "pipe", "label": "발표된 소재 파이프라인", "set": {"ag": 40, "pfrev": 5610, "pfm": 50, "pfci": 2.2, "pfk": 10}}, {"id": "ax", "label": "제련 AX (기존 4개 레버)", "set": {"axR": 0.1, "axC": 5, "axE": 3, "axU": 1}}, {"id": "batImp", "label": "2차전지 · 개선 (기준)", "set": {"batU": 15, "batM": 1.5}}, {"id": "batPartner", "label": "2차전지 · 파트너 유치", "set": {"batU": 10, "batM": 1, "batSell": 40, "batPB": 0.8}}, {"id": "batExit", "label": "2차전지 · 단계적 축소", "set": {"batExit": 1, "batSalv": 40}}, {"id": "procAI", "label": "공정 AI 실행안 (기준)", "set": {"axAg": 0.1, "ruOn": 3, "ruCru": 3}}, {"id": "capital", "label": "자본 효율 개선 (2단계 예시)", "set": {"leak": 15, "wc": 15000, "nc": 5000, "pay": 60}}], "planKeys": [{"k": "batU", "label": "2차전지 가동률 개선(%p)"}, {"k": "batM", "label": "2차전지 공헌이익률 개선(%p)"}, {"k": "axAg", "label": "은 회수율 개선(%p)"}, {"k": "ruOn", "label": "온산 램프업 단축(개월)"}, {"k": "ruCru", "label": "크루서블 램프업 단축(개월)"}, {"k": "leak", "label": "영업외 유출 축소(%)"}, {"k": "wc", "label": "운전자본 회수(억원)"}, {"k": "nc", "label": "비핵심 매각·소각(억원)"}, {"k": "pay", "label": "총주주환원율(%)"}, {"k": "inv", "label": "추가 성장투자(억원)"}, {"k": "roic", "label": "추가 투자 수익률(%)"}, {"k": "coe", "label": "자본비용 하락(bp)"}, {"k": "iss", "label": "추가 신주(%)"}, {"k": "disc", "label": "신주 할인율(%)"}, {"k": "cprob", "label": "크루서블 실행 확률(%)"}, {"k": "pfrev", "label": "고부가 소재 목표 매출(억원)"}], "plans": {"co": {"label": "현재 계획 (회사 발표 기준)", "set": {"leak": 0, "wc": 0, "nc": 0, "pay": 40, "inv": 0, "roic": 9, "coe": 0, "iss": 0, "disc": 10, "cprob": 100, "pfrev": 10000, "batU": 0, "batM": 0, "axAg": 0, "ruOn": 0, "ruCru": 0}}, "mbk": {"label": "운영 개선 시나리오 (예시)", "set": {"leak": 15, "wc": 15000, "nc": 5000, "pay": 60, "inv": 0, "roic": 12, "coe": 0, "iss": 0, "disc": 10, "cprob": 100, "pfrev": 10000, "batU": 15, "batM": 1.5, "axAg": 0.1, "ruOn": 3, "ruCru": 3}}}, "steps": [{"k": "ag", "name": "은 가격", "how": "(은 가격 − 기준) × 민감도 × (1 − 세율)"}, {"k": "zn", "name": "아연 가격", "how": "(가격 − 기준) × 판매량 × 프리메탈 비율 × 환율"}, {"k": "fx", "name": "환율", "how": "영업이익 × 달러 연동 비중 × 환율 변화율"}, {"k": "croic", "name": "크루서블 수익률", "how": "주주 몫 순이익의 할인 영구가치 − 자기자본 투입", "with": ["cshare"]}, {"k": "tcsa", "name": "JV 서비스 수수료", "how": "연 수수료 × (1 − 세율)을 지급 기간 동안 할인한 현재가치", "with": ["tcsaY"]}, {"k": "cdelay", "name": "크루서블 지연", "how": "수익 시작이 늦어지는 만큼 할인 + 지연 기간 이자 비용", "with": ["cover"]}, {"k": "batU", "name": "2차전지 소재", "how": "고려아연 몫 × [(개선 후 영업이익 − 현재) × (1 − 세율) ÷ 자본비용, 정착 연도까지 할인] + 지분 유치 대금 − 넘긴 몫, 또는 축소 시 손실 중단 + 회수 − 일회성 비용", "with": ["batM", "batSell", "batPB", "batExit", "batSalv"]}, {"k": "pfrev", "name": "소재 전환 이익", "how": "(목표 매출 − 현재) × 마진 × (1 − 세율)의 현재가치 − 투자비", "with": ["pfm", "pfci"]}, {"k": "pfk", "name": "이익 안정 → 할인율", "how": "고부가 이익 비중 상승분 × 10%p당 자본비용 하락폭"}, {"k": "pp", "name": "미국 자원순환 ROIC", "how": "투하자본 × ROIC 개선폭 × (1 − 세율)"}, {"k": "leak", "name": "영업외 유출 축소", "how": "이자 외 유출 × 축소율 × (1 − 세율)"}, {"k": "wc", "name": "운전자본 회수", "how": "회수액 × 차입 이자율 × (1 − 세율)"}, {"k": "axAg", "name": "은 부산물 회수율", "how": "은 생산능력 × 회수율 개선 × 은 가격 × 환율 × (1 − 세율)"}, {"k": "ruOn", "name": "램프업 단축", "how": "앞당긴 개월 × 월 설계 이익 × 가동률 부족분 × (1 − 세율), 가동 시점까지 할인 (크루서블은 귀속 비율·실행 확률 반영)", "with": ["ruCru"]}, {"k": "axR", "name": "제련 공정 AX", "how": "(금속 가치 × 회수율 개선 + 소모품 × 절감률 + 전력비 × 절감률 + 제련 이익 × 가동률 개선 − 운영비) × (1 − 세율), 초기 투자는 가치에서 차감", "with": ["axC", "axE", "axU"]}, {"k": "nc", "name": "비핵심 매각·소각", "how": "장부가 80%에 매각, 현재가로 매입·소각"}, {"k": "pay", "name": "주주환원율", "how": "유보 이익 축소로 ROE < 자본비용 구간의 가치 잠식 감소"}, {"k": "inv", "name": "추가 성장투자", "how": "투자액 × (수익률 − 자본비용) ÷ 자본비용", "with": ["roic"]}, {"k": "coe", "name": "자본비용 하락", "how": "잔여이익 할인율과 자본비용 동시 하향"}, {"k": "iss", "name": "신주 발행", "how": "공정가 발행은 가치 중립으로 보고, 시장가 대비 할인분만 기존 주주에게서 이전된 가치로 차감. 조달액을 자본비용보다 낮은 수익률에 쓰면 그 차이도 차감", "with": ["disc", "issX", "discX", "invX", "roicX"]}], "risks": [{"id": "overrun", "name": "공사비 초과 → 할인 증자", "how": "크루서블 공사비 20% 초과(약 2조원)를 10% 할인 제3자배정 증자로 조달", "mitHow": "초과 10%에서 이사회 재승인으로 멈추고, 필요 자금은 할인 없는 주주배정으로 조달", "guard": "초과분 할인 증자 금지, 대규모 증자 주총 승인, 초과 한도 재승인", "ops": [{"op": "add", "k": "cover", "v": 20}, {"op": "issue_for_overrun", "cover": 20, "disc": 10}], "mitOps": [{"op": "add", "k": "cover", "v": 10}, {"op": "issue_for_overrun", "cover": 10, "disc": 0}]}, {"id": "downcycle", "name": "가격 하락 + 투자 정점", "how": "은 $40, 아연 15% 하락, 자금 압박으로 가동 1년 지연", "mitHow": "단계별 집행과 재무 기준 연동으로 무리한 일정 강행을 피함(지연 없음). 가격 하락 자체는 막지 못함", "guard": "투자 단계와 순차입금·현금흐름 기준 연동, 보증 확대 특별결의", "ops": [{"op": "min", "k": "ag", "v": 40}, {"op": "scale", "k": "zn", "v": 0.85}, {"op": "add", "k": "cdelay", "v": 1}], "mitOps": [{"op": "min", "k": "ag", "v": 40}, {"op": "scale", "k": "zn", "v": 0.85}]}, {"id": "late", "name": "문제가 늦게 드러남", "how": "크루서블 수익률이 3%p 낮은 사실이 늦게 드러나 2년 지연, 공사비 10% 추가 투입, 신뢰 하락으로 자본비용 0.25%p 상승", "mitHow": "단계별 목표 공시로 조기에 발견해 추가 투입을 멈춤(지연 1년, 추가 투입 없음, 신뢰 하락 없음)", "guard": "단계별 목표·투입 자본 공시, 독립 감사위원회 분기 점검", "ops": [{"op": "add", "k": "croic", "v": -3}, {"op": "add", "k": "cdelay", "v": 2}, {"op": "add", "k": "cover", "v": 10}, {"op": "add", "k": "coe", "v": -25}], "mitOps": [{"op": "add", "k": "croic", "v": -3}, {"op": "add", "k": "cdelay", "v": 1}]}, {"id": "ally", "name": "동맹 우선 협상", "how": "시장가보다 낮은 판매 조건으로 크루서블 수익률 1.5%p 하락, 미국 측이 자회사 지분 34%를 대가 없이 취득, JV 서비스 수수료 최대치(연 1억달러) 지급", "mitHow": "계약 조건 공시와 독립 이사 승인으로 손실을 줄임(수익률 0.5%p 하락, 귀속 비율 90%, 수수료는 실제 판매 실적에 연동해 연 3천만달러)", "guard": "주요 계약 조건 공시, 수수료 산정 근거 연간 공시, 독립 이사 별도 승인", "ops": [{"op": "add", "k": "croic", "v": -1.5}, {"op": "min", "k": "cshare", "v": 66}, {"op": "max", "k": "tcsa", "v": 100}], "mitOps": [{"op": "add", "k": "croic", "v": -0.5}, {"op": "min", "k": "cshare", "v": 90}, {"op": "max", "k": "tcsa", "v": 30}]}, {"id": "reissue", "name": "반복 증자", "how": "호주 등 신규 프로젝트를 명분으로 발행주식 10%를 10% 할인 제3자배정, 조달액은 자본비용보다 1%p 낮은 수익률의 사업에 투입", "mitHow": "일정 비율 이상 제3자배정은 주총 특별결의로 막음(추가 증자 없음)", "guard": "제3자배정 요건 강화, 증자 시 수익 목표 공시", "ops": [{"op": "dilutive_issue", "pct": 10, "disc": 10, "roic_gap": -1}], "mitOps": []}], "latestAsof": "2026-10-16"};
+</script>
+<script>
+(function(){
+'use strict';
+/* ── engine (port of apps/studio/src/engine/rim.ts) ─────────────────── */
+const d = Object.fromEntries(PACK.data.map(x=>[x.id,x.v]));
+const DEF = Object.assign(Object.fromEntries(PACK.levers.map(l=>[l.id,l.def])), PACK.hidden);
+const g0=(s,k)=>s[k]??0;
+function crucible(s,r){const t=d.TAX/100,E=d.CI*(1+g0(s,'cover')/100)-d.CD-d.CG;const ni=(d.CI*g0(s,'croic')/100-d.CD*d.KD/100)*(1-t);
+  const base=Math.max(0,d.CY-2026)+1,delay=base+g0(s,'cdelay');let carry=0;for(let y=base;y<delay;y++)carry+=d.CD*d.KD/100*(1-t)/Math.pow(1+r,y);
+  const pv=ni/r/Math.pow(1+r,delay);const fee=g0(s,'tcsa')*1e6*d.FX0/1e8*(1-t),Y=s.tcsaY||15,feePV=fee*(1-Math.pow(1+r,-Y))/r;const share=g0(s,'cshare')/100;
+  return {npv:share*pv-E-carry-feePV,E,pv:share*pv,carry,feePV}}
+function portfolio(s){const t=d.TAX/100,dRev=Math.max(0,g0(s,'pfrev')-d.HV0),dOP=dRev*g0(s,'pfm')/100,I=dRev*g0(s,'pfci');const hv0op=d.HV0*d.HVM/100,sh0=hv0op/d.OP0,sh1=(hv0op+dOP)/(d.OP0+dOP);
+  return {dNI:dOP*(1-t),I,dr:g0(s,'pfk')*((sh1-sh0)*100/10)/10000,delay:Math.max(1,d.PFY-2026)}}
+function battery(s,r){const t=d.TAX/100,util0=d.BATREV/d.BATCAP,m0=d.BATM/100,fixed=d.BATCAP*util0*m0-d.BATOP;const util=util0+g0(s,'batU')/100,margin=m0+g0(s,'batM')/100,opF=d.BATCAP*util*margin-fixed;
+  const econ=d.BATECON/100,dly=Math.max(0,d.BATY-2026),vBase=econ*d.BATOP*(1-t)/r;let val;
+  if(g0(s,'batExit')>=1)val=econ*(d.BATIC*g0(s,'batSalv')/100-d.BATCLOSE);else{const sell=g0(s,'batSell')/100;val=econ*(1-sell)*(d.BATOP*(1-t)/r+(opF-d.BATOP)*(1-t)/r/Math.pow(1+r,dly))+econ*sell*d.BATIC*(s.batPB??1)}
+  return {util0,util,margin,fixed,opF,beUtil:fixed/(d.BATCAP*margin),dV:val-vBase}}
+function rampUp(s,r){const t=d.TAX/100,gap=d.RUGAP/100;const on=g0(s,'ruOn')*d.RUON/12*gap*(1-t)/(1+r);const start=Math.max(0,d.CY-2026)+1+g0(s,'cdelay');
+  return on+g0(s,'ruCru')*(d.CI*g0(s,'croic')/100)/12*gap*(1-t)*(g0(s,'cshare')/100)*(g0(s,'cprob')/100)/Math.pow(1+r,start)}
+const OZ=32150.7466;
+function value(s){const pf=portfolio(s),t=d.TAX/100,r=(d.COE-g0(s,'coe')/100)/100-pf.dr,g=d.G/100;let B=d.B0-g0(s,'eqAdj'),sh=d.SH*1e4,NI=d.NI0;
+  NI+=(g0(s,'ag')-d.AG0)*d.AGS*(1-t);NI+=(g0(s,'zn')-d.ZN0)*d.ZNV*(d.FM/100)*d.FX0/1e8*(1-t);NI+=d.OP0*(d.USD/100)*(g0(s,'fx')/d.FX0-1)*(1-t);
+  NI+=d.LEAKX*(g0(s,'leak')/100)*(1-t);NI+=g0(s,'wc')*(d.RATE/100)*(1-t);NI+=(d.PPIC||0)*(g0(s,'pp')/100)*(1-t);NI+=(d.AGCAP||0)*g0(s,'axAg')/100*OZ*g0(s,'ag')*d.FX0/1e8*(1-t);
+  const axOn=g0(s,'axR')+g0(s,'axC')+g0(s,'axE')+g0(s,'axU')>0;const axOP=d.MV*g0(s,'axR')/100+d.CONS*g0(s,'axC')/100+d.PWR*g0(s,'axE')/100+d.SOP*g0(s,'axU')/100-(axOn?d.AXO:0);NI+=axOP*(1-t);
+  NI-=g0(s,'payX')*(1-t);
+  if(g0(s,'nc')>0){const P=g0(s,'nc')*.8;B-=g0(s,'nc');sh-=P*1e8/d.PX}
+  let x=0;if(g0(s,'iss')>0)x+=d.SH*1e4*g0(s,'iss')/100*d.PX*(g0(s,'disc')/100)/1e8;if(g0(s,'issX')>0)x+=d.SH*1e4*g0(s,'issX')/100*d.PX*(g0(s,'discX')/100)/1e8;
+  const ROE=NI/B;let V=B,Bt=B;for(let y=1;y<=10;y++){const ni=ROE*Bt;V+=(ni-r*Bt)/Math.pow(1+r,y);Bt+=ni*(1-g0(s,'pay')/100)}
+  V+=(ROE-r)*Bt/((r-g)*Math.pow(1+r,10));V+=g0(s,'inv')*(g0(s,'roic')/100-r)/r;V+=g0(s,'cprob')/100*crucible(s,r).npv;
+  V+=pf.dNI/r/Math.pow(1+r,pf.delay)-pf.I/Math.pow(1+r,pf.delay/2);V-=x;if(axOn)V-=d.AXC;V+=g0(s,'invX')*(g0(s,'roicX')/100-r)/r;
+  const bat=battery(s,r);V+=bat.dV;V+=rampUp(s,r);
+  return {ps:V*1e8/sh,ROE,NI,r,sh,bat}}
+const impliedRoe=(px=d.PX)=>{const r=d.COE/100,g=d.G/100,pbr=px*d.SH*1e4/1e8/d.B0;return r+(pbr-1)*(r-g)};
+const sens=(st,set)=>value(Object.assign({},st,set||{})).ps-value(st).ps;
+function applyOps(s,ops){const o=Object.assign({},s);for(const op of ops){if(op.op==='add')o[op.k]=g0(o,op.k)+op.v;else if(op.op==='min')o[op.k]=Math.min(g0(o,op.k),op.v);else if(op.op==='max')o[op.k]=Math.max(g0(o,op.k),op.v);else if(op.op==='scale')o[op.k]=Math.round(g0(o,op.k)*op.v);else if(op.op==='set')o[op.k]=op.v;
+  else if(op.op==='issue_for_overrun'){const A=d.CI*op.cover/100,n=A*1e8/(d.PX*(1-op.disc/100));o.issX=g0(o,'issX')+n/(d.SH*1e4)*100;o.discX=op.disc}
+  else if(op.op==='dilutive_issue'){o.iss=g0(o,'iss')+op.pct;o.disc=op.disc;o.invX=g0(o,'invX')+d.SH*1e4*(op.pct/100)*d.PX*(1-op.disc/100)/1e8;o.roicX=d.COE+op.roic_gap}}return o}
+window.__engine={value,DEF,impliedRoe};
+const nf=new Intl.NumberFormat('ko-KR');
+const won=v=>nf.format(Math.round(v))+'원';
+const manS=v=>{const x=Math.round(v/1000)/10;return (x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1)+'만원'};
+const eok=v=>(Math.round(v)<0?'−':'')+nf.format(Math.abs(Math.round(v)))+'억 원';
+const eokN=v=>(Math.round(v)<0?'−':'')+nf.format(Math.abs(Math.round(v)));
+const pct=(v,dg=1)=>(v*100).toFixed(dg)+'%';
+const cls=v=>v>0.5?'pos':v<-0.5?'neg':'';
+const $=s=>document.querySelector(s);
+const SRC=Object.fromEntries(PACK.data.map(x=>[x.id,x]));
+const fmtDate=s=>{if(!s)return '';const [y,m,dd]=s.split('-');return `${y}년 ${+m}월 ${+dd}일`};
+const CORE=Object.assign({},DEF,{cprob:0});
+const CV=value(CORE),IR=impliedRoe(),BPS=d.B0*1e8/(d.SH*1e4),SHN=d.SH*1e4;
+/* plan definitions: identical to the service screens (showcase/template.html) */
+const AXSHARE=.10;
+const OPTIONS=[
+ {id:'improve',name:'개선',desc:'수율·가동률 개선, 장기 공급 계약, 투자 단계별 성과 관리',lo:{batU:5,batM:.5},base:{batU:15,batM:1.5},hi:{batU:25,batM:2.5}},
+ {id:'partner',name:'파트너 유치',desc:'전략적 파트너 지분 유치로 추가 자본 부담 축소',lo:{batSell:30,batPB:.6,batU:5,batM:.5},base:{batSell:40,batPB:.8,batU:10,batM:1},hi:{batSell:50,batPB:1,batU:15,batM:1.5}},
+ {id:'exit',name:'단계적 축소',desc:'손실 흐름 차단, 투하자본 일부 회수, 일회성 비용 반영',lo:{batExit:1,batSalv:25},base:{batExit:1,batSalv:40},hi:{batExit:1,batSalv:60}}];
+const PLANS=[
+ {id:'bat',no:'A',name:'2차전지 소재 정상화',what:'가동률·가공 마진 개선, 고객 다변화, 투자 단계별 성과 관리',when:'2028년 정착',dep:['mid','중간']},
+ {id:'ax',no:'B',name:'성장형 AX',what:'AX 과제 성과의 10%를 수행 조직에 배분하고 회수율·램프업·전력·예지보전 과제 실행',when:'2026~2027년 파일럿',dep:['mid','중간'],share:true,lv:{lo:{axAg:.05,ruOn:1,axE:1,axU:.25},base:{axAg:.1,ruOn:3,axE:1.5,axU:.5},hi:{axAg:.2,ruOn:6,axE:3,axU:1}}},
+ {id:'semi',no:'C',name:'반도체·고부가 소재 확대',what:'반도체 황산·인듐·게르마늄 등 고부가 소재 매출을 증설 계획에 맞춰 확대 (2030년 7,100억 원 기준)',when:'2030년',dep:['lo','낮음'],lv:{lo:{pfrev:5500},base:{pfrev:7100},hi:{pfrev:8200}}},
+ {id:'cap',no:'D',name:'자본 효율',what:'재고 축소에 따른 차입 상환, 통제 가능한 영업외 손실 축소',when:'1~2년',dep:['hi','높음'],lv:{lo:{wc:5000},base:{leak:10,wc:10000},hi:{leak:15,wc:15000,pay:50}}},
+ {id:'jv',no:'E',name:'중동 광산 합작투자',what:'현지 파트너의 자본·광물에 제련 기술·운영·판로를 출자',when:'2029~2031년 가동',dep:['hi','높음'],ext:true}];
+const P=id=>PLANS.find(p=>p.id===id);
+const JVL={lo:{O:1200,s:15,F:100,c:3,Y:2031},base:{O:2000,s:20,F:150,c:2,Y:2030},hi:{O:3000,s:25,F:200,c:1.5,Y:2029}};
+function jvVal(j){const t=d.TAX/100,r=d.COE/100+j.c/100;const annual=(j.s/100*j.O+j.F)*(1-t);const pv=annual/r/Math.pow(1+r,Math.max(0,j.Y-2026));return {annual,pv,r,ps:pv*1e8/SHN}}
+function planSet(p,lv){if(p.id==='bat')return OPTIONS[0][lv];return p.lv?p.lv[lv]:null}
+function planPS(p,lv){if(p.ext)return jvVal(JVL[lv]).ps;let v=sens(CORE,planSet(p,lv));if(p.share)v*=1-AXSHARE;return v}
+function scenario(lv){const st=Object.assign({},CORE);let prev=value(st).ps;const base=prev,rows=[];
+  for(const p of PLANS){if(p.ext)continue;Object.assign(st,planSet(p,lv));const v=value(st).ps;let dv=v-prev;prev=v;if(p.share)dv*=1-AXSHARE;rows.push({p,dv})}
+  return {base,rows,total:base+rows.reduce((a,r)=>a+r.dv,0),ROE:value(st).ROE}}
+function withData(patch,fn){const old={};for(const k in patch){old[k]=d[k];d[k]=patch[k]}try{return fn()}finally{Object.assign(d,old)}}
+function cru(cs){const r=d.COE/100;const s=Object.assign({},DEF,cs);const c=crucible(s,r);return {npv:c.npv,E:c.E,ps:c.npv*(cs.cprob??100)/100*1e8/SHN}}
+function cruBe(cs){const r=d.COE/100;const s=Object.assign({},DEF,cs);const f=x=>crucible(Object.assign({},s,{croic:x}),r).npv;let lo=0,hi=40;if(!(f(lo)<0&&f(hi)>0))return null;for(let k=0;k<50;k++){const m=(lo+hi)/2;if(f(m)>0)hi=m;else lo=m}return (lo+hi)/2}
+
+/* figures */
+const S={lo:scenario('lo'),base:scenario('base'),hi:scenario('hi')};
+const mcap=d.PX*SHN/1e8,pb=mcap/d.B0;
+const r=d.COE/100,g=d.G/100,ROE=d.NI0/d.B0;let Bt=d.B0,pv=0;for(let y=1;y<=10;y++){const ni=ROE*Bt;pv+=(ni-r*Bt)/Math.pow(1+r,y);Bt+=ni*(1-.4)}const tv=(ROE-r)*Bt/((r-g)*Math.pow(1+r,10));
+const c0=cru({croic:10,cdelay:0,cover:0,cprob:100}),be0=cruBe({croic:10,cdelay:0,cover:0});
+const AXT=[['은 부산물 회수율 +0.1%p','은 생산능력 2,500톤/년 × 0.1%p × $65/oz',d.AGCAP*.1/100*OZ*d.AG0*d.FX0/1e8],['전해 전력 1.5% 절감','온산 전력비 약 2,000억 원 (2024년 1,921억 원)',d.PWR*1.5/100],['예지보전에 따른 가동률 +0.5%','제련 본업 영업이익 1.5조 원(가정) × 0.5%',d.SOP*.5/100]];
+const axG=AXT.reduce((a,x)=>a+x[2],0);
+const V={asof:fmtDate(PACK.latestAsof||SRC.PX.asof),px:won(d.PX),pxNote:`${fmtDate(SRC.PX.asof)} 종가`,core:won(CV.ps),scen:won(S.base.total),scenRange:`보수 ${won(S.lo.total)} ~ 낙관 ${won(S.hi.total)}`,
+ iroe:pct(IR),roeNow:`현재 ROE ${pct(ROE)}`,roe:pct(ROE),coe:d.COE+'%',g:d.G+'%',bps:won(BPS),mcap:(mcap/10000).toFixed(1)+'조 원',pb:pb.toFixed(2)+'배',roeGap:((IR-ROE)*100).toFixed(1)+'%p',
+ util0:pct(value(CORE).bat.util0,0),beUtil:pct(value(CORE).bat.beUtil,0),axBe:pct(1/(1-AXSHARE)-1,1),cruE:eok(c0.E),cruNpv:eok(c0.npv),cruPs:manS(c0.ps),cruBe:be0!=null?be0.toFixed(1)+'%':'—'};
+document.querySelectorAll('[data-v]').forEach(n=>{const k=n.dataset.v;if(V[k]!=null)n.textContent=V[k]});
+
+/* summary */
+const big=S.base.rows.reduce((a,x)=>x.dv>a.dv?x:a);
+$('#summary').innerHTML=[
+ `<span><b>본업 기준가치는 주당 ${won(CV.ps)}이다.</b> 최근 4분기 지배주주 순이익 ${nf.format(d.NI0)}억 원과 자기자본 ${(d.B0/10000).toFixed(2)}조 원을 기준으로 한 ROE ${pct(ROE)}가 자기자본비용 ${d.COE}%를 소폭 밑돌아, 주당순자산(${won(BPS)})보다 낮게 산정된다. 크루서블은 별도로 평가했다.</span>`,
+ `<span><b>방안 A~D를 기준 수준으로 실행하면 주당가치는 ${won(S.base.total)}(보수 ${won(S.lo.total)}~낙관 ${won(S.hi.total)})으로 추정된다.</b> 증분의 상당 부분은 ${big.p.name}(${manS(big.dv)})에서 발생하나, 이 항목은 가정 의존도가 높아 회사 자료 확인이 선행되어야 한다.</span>`,
+ `<span><b>현재 주가 ${won(d.PX)}은 ROE ${pct(IR)}를 전제한다.</b> 기준 시나리오와의 차이(약 ${Math.round((1-S.base.total/d.PX)*100)}%)에는 경영권 분쟁 프리미엄, 은 가격 전망, 장기 성장 옵션 등 본 분석의 범위 밖에 있는 요인이 반영된 것으로 판단한다.</span>`,
+ `<span><b>실행 차별화 수단으로 성장형 AX와 중동 광산 합작투자를 제안한다.</b> 성장형 AX는 과제 성과를 수행 조직과 공유하는 방식으로 세아창원특수강 수행 경험을 적용하며, 중동 합작투자는 기술 출자로 현금 부담 없이 신규 자원과 시장을 확보하는 구조다(기준 주당 ${manS(jvVal(JVL.base).ps)}).</span>`].map(x=>`<li>${x}</li>`).join('');
+
+/* trailing four quarters */
+const TTM=[['매출',[41598,47633,60720,63726],null],['영업이익',[2734,4290,7461,5871],null],['지배주주 순이익',[d.NI0-(2092+3546+3486),2092,3546,3486],[true,true,false,false]]];
+$('#ttm').innerHTML=TTM.map(([k,q,dv])=>`<tr><td>${k}</td>${q.map((v,i)=>`<td class="n">${nf.format(Math.round(v))}${dv&&dv[i]?'†':''}</td>`).join('')}<td class="n"><b>${nf.format(q.reduce((a,b)=>a+b,0))}</b></td></tr>`).join('');
+$('#coreSteps').innerHTML=[
+ ['지배주주 자기자본 (2026년 2분기 말)',eokN(d.B0)+'억','DART 재무 집계 (B)'],
+ ['ROE = 최근 4분기 순이익 ÷ 자기자본',pct(ROE,2),`${nf.format(d.NI0)}억 ÷ ${nf.format(d.B0)}억`],
+ ['10년간 초과이익의 현재가치',eokN(pv)+'억','(ROE − 9%) × 기초 자기자본, 이익의 60% 유보'],
+ ['11년차 이후 잔존가치',eokN(tv)+'억',`장기성장률 ${d.G}%`],
+ ['기업가치',eokN(d.B0+pv+tv)+'억','자기자본 + 초과이익 현재가치 + 잔존가치'],
+ ['발행주식수',nf.format(d.SH)+'만 주','DART 집계 (B)']].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="s" style="font-size:12.5px;color:var(--ink-3)">${r[2]}</td></tr>`).join('')+`<tr class="tot"><td>주당 본업 기준가치</td><td class="n">${won(CV.ps)}</td><td></td></tr>`;
+
+/* plans */
+$('#planTable').innerHTML=PLANS.map(p=>{const l=planPS(p,'lo'),b=planPS(p,'base'),h=planPS(p,'hi');return `<tr><td><b>${p.no}. ${p.name}</b></td><td>${p.what}</td><td style="white-space:nowrap">${p.when}</td><td class="n">${manS(l)} / <b class="${cls(b)}">${manS(b)}</b> / ${manS(h)}</td><td><span class="dep ${p.dep[0]}">${p.dep[1]}</span></td></tr>`}).join('')
+ +`<tr><td><b>별도. 크루서블</b></td><td>미국 테네시 통합 제련소. 본업과 합산하지 않음</td><td>2029년 가동</td><td class="n">ROIC 10% 기준 ${manS(c0.ps)}</td><td><span class="dep hi">높음</span></td></tr>`;
+
+/* battery options */
+const bo=OPTIONS.map(o=>({o,lo:sens(CORE,o.lo),base:sens(CORE,o.base),hi:sens(CORE,o.hi)}));
+$('#batOpts').innerHTML=bo.map(x=>`<tr><td><b>${x.o.name}</b></td><td>${x.o.desc}</td><td class="n">${manS(x.lo)}</td><td class="n"><b class="${cls(x.base)}">${manS(x.base)}</b></td><td class="n">${manS(x.hi)}</td></tr>`).join('');
+const top=bo.reduce((a,x)=>x.base>a.base?x:a);
+$('#batNote').innerHTML=`<b>시사점.</b> 현재 가정에서는 ${top.o.name}의 기준값이 가장 높게 나타나지만, 선택지 간 순위는 완전 가동 매출, 공헌이익률, 투하자본 회수율, 지분 매각 가격 등 분석팀 가정에 크게 좌우된다. 따라서 결론은 특정 선택지가 아니라 "어떤 조건에서 어느 선택지가 유리한가"의 형태로 제시하며, 자회사별 가동률·마진·계약 자료(9장 협의 사항 1)로 경계 조건을 확정한다.`;
+
+/* growth AX */
+$('#axTasks').innerHTML=AXT.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td class="n">${eokN(x[2])}억</td></tr>`).join('')
+ +`<tr class="tot"><td>합계</td><td></td><td class="n">${eokN(axG)}억</td></tr><tr><td>수행 조직 배분 (10%)</td><td></td><td class="n">${eokN(axG*AXSHARE)}억</td></tr><tr><td>주주 귀속 (90%)</td><td></td><td class="n">${eokN(axG*(1-AXSHARE))}억</td></tr>`;
+
+/* JV */
+const jl=['lo','base','hi'].map(k=>[JVL[k],jvVal(JVL[k])]);
+$('#jvTable').innerHTML=[['합작법인 연간 영업이익',j=>nf.format(j.O)+'억 원'],['고려아연 지분 (기술 출자)',j=>j.s+'%'],['기술·운영 수수료 (연간)',j=>j.F+'억 원'],['국가 위험 프리미엄',j=>j.c+'%p'],['가동 시작',j=>j.Y+'년']].map(([k,f])=>`<tr><td>${k}</td>${jl.map(([j])=>`<td class="n">${f(j)}</td>`).join('')}</tr>`).join('')
+ +`<tr><td>고려아연 연간 세후 수입</td>${jl.map(([,v])=>`<td class="n">${eokN(v.annual)}억 원</td>`).join('')}</tr><tr class="tot"><td>주당 가치</td>${jl.map(([,v])=>`<td class="n">${manS(v.ps)}</td>`).join('')}</tr>`;
+
+/* crucible grid */
+$('#cruGrid').innerHTML=[6,8,10,12].map(x=>`<tr><td>${x}%</td>${[{cdelay:0},{cdelay:1},{cdelay:2},{cover:20}].map(o=>{const v=cru(Object.assign({croic:x,cdelay:0,cover:0,cprob:100},o)).ps;return `<td class="n ${cls(v)}">${manS(v)}</td>`}).join('')}</tr>`).join('');
+
+/* scenario table */
+$('#scenTable').innerHTML=`<tr><td>본업 기준가치</td>${['lo','base','hi'].map(k=>`<td class="n">${won(S[k].base)}</td>`).join('')}</tr>`
+ +PLANS.filter(p=>!p.ext).map((p,i)=>`<tr><td>${p.no}. ${p.name}</td>${['lo','base','hi'].map(k=>`<td class="n">${manS(S[k].rows[i].dv)}</td>`).join('')}</tr>`).join('')
+ +`<tr class="tot"><td>시나리오 주당가치 (A~D)</td>${['lo','base','hi'].map(k=>`<td class="n">${won(S[k].total)}</td>`).join('')}</tr>`
+ +`<tr><td>시나리오 ROE</td>${['lo','base','hi'].map(k=>`<td class="n">${pct(S[k].ROE)}</td>`).join('')}</tr>`
+ +`<tr><td>현재 주가 대비</td>${['lo','base','hi'].map(k=>{const u=S[k].total/d.PX-1;return `<td class="n ${u>=0?'pos':'neg'}">${u>=0?'+':'−'}${Math.abs(u*100).toFixed(1)}%</td>`}).join('')}</tr>`
+ +`<tr><td>별도 · 중동 합작투자</td>${jl.map(([,v])=>`<td class="n">${manS(v.ps)}</td>`).join('')}</tr>`
+ +`<tr><td>별도 · 크루서블</td><td colspan="3" style="text-align:center">정상 가동 ROIC 10%, 지연 없음 기준 ${manS(c0.ps)} (조건별 값은 7장)</td></tr>`;
+
+/* bridge chart */
+(function(){const svg=$('#bridgeSvg'),NSs='http://www.w3.org/2000/svg';const mk=(t,a,txt)=>{const e=document.createElementNS(NSs,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e};
+  const b=S.base,items=[{n:'본업 기준가치',v:b.base,t:1},...b.rows.map(x=>({n:x.p.no+'. '+x.p.name.replace('반도체·고부가 소재 확대','고부가 소재').replace('2차전지 소재 정상화','2차전지'),v:x.dv})),{n:'기준 시나리오',v:b.total,t:1},{n:'E. 중동 JV',v:jvVal(JVL.base).ps,s:1},{n:'크루서블',v:c0.ps,s:1}];
+  let run=0;const bars=items.map(it=>{let a,z;if(it.t){a=0;z=it.v;run=it.v}else{a=run;z=run+it.v;run=z}return Object.assign({a,z},it)});
+  const W=760,H=300,m={t:26,b:52,l:8,r:8},floor=460000,top=Math.max(...bars.map(x=>Math.max(x.a,x.z)))*1.03;const y=v=>m.t+(top-v)/(top-floor)*(H-m.t-m.b);const bw=(W-m.l-m.r)/bars.length;
+  bars.forEach((x,i)=>{const X=m.l+i*bw+bw*.17,w=bw*.66;const y1=x.t?y(x.z):y(Math.max(x.a,x.z)),h=x.t?y(floor)-y(x.z):Math.max(2,Math.abs(y(x.a)-y(x.z)));
+    mk('rect',{x:X,y:y1,width:w,height:h,rx:3,class:x.t?'b-tot':x.s?'b-sep':'b-pos'});
+    if(i<bars.length-1&&!bars[i+1].t)mk('line',{x1:X+w,x2:X+bw,y1:y(x.z),y2:y(x.z),class:'ln'});
+    mk('text',{x:X+w/2,y:y1-7,'text-anchor':'middle',class:'v'},x.t?(x.v/10000).toFixed(1):(x.v>=0?'+':'−')+Math.abs(x.v/10000).toFixed(1));
+    const words=x.n.split(' ');let line='',ls=[];words.forEach(wd=>{if((line+' '+wd).trim().length>7&&line){ls.push(line);line=wd}else line=(line+' '+wd).trim()});ls.push(line);
+    const t=mk('text',{x:X+w/2,y:H-m.b+16,'text-anchor':'middle'});ls.slice(0,2).forEach((ln,k)=>{const ts=document.createElementNS(NSs,'tspan');ts.setAttribute('x',X+w/2);ts.setAttribute('dy',k?14:0);ts.textContent=ln;t.appendChild(ts)})});
+  mk('text',{x:W-m.r,y:14,'text-anchor':'end',class:'muted'},`현재 주가 ${(d.PX/10000).toFixed(1)}만원 (축 범위 밖) · 세로축 46만원부터`)})();
+
+/* questions */
+const q1=[8,16].map(m=>withData({BATM:m},()=>sens(CORE,OPTIONS[0].base))),q4=[15,25].map(s=>jvVal(Object.assign({},JVL.base,{s})).ps),q6=[10,8].map(c=>withData({COE:c},()=>value(CORE).ps));
+const Q=[
+ ['2차전지 자회사(켐코·한국전구체)의 설비별 가동률, 가공 마진, 주요 고객 계약 조건','회사 자료',`방안 A. 공헌이익률이 ±4%p 달라지면 개선안 기준값이 ${manS(q1[0])}~${manS(q1[1])}로 변동`,'개선·파트너 유치·축소 간 손익분기 조건'],
+ ['현행 성과급 제도와 노사 협의 여건, 현금·자사주 지급 비율','회사 자료','방안 B. 공유율과 지급 구조','파일럿 과제의 보상 규칙안'],
+ ['회수율·전력·설비 정비 이력 데이터의 접근 범위','회사 자료',`방안 B. 현재 추정 범위 ${manS(planPS(P('ax'),'lo'))}~${manS(planPS(P('ax'),'hi'))}`,'공정별 기준선 진단 결과'],
+ ['중동 합작투자 검토 시 우선 국가·광종, 기술 출자 한도, 오프테이크 구조','MBK',`방안 E. 지분율 15~25%에 따라 ${manS(q4[0])}~${manS(q4[1])}`,'국가별 비교, 파트너 후보, 구조별 현금 부담 비교'],
+ ['크루서블의 평가 반영 방식 (제외 / 실행 확률 가중 / 회사 계획 기준)','MBK',`주당 ${manS(c0.ps)} 반영 여부`,'양측이 공유할 수 있는 평가 기준'],
+ ['예측 기간과 자기자본비용 등 평가 기준 (현재 10년, 9%)','MBK',`자기자본비용 8~10% 시 본업 기준가치 ${won(q6[0])}~${won(q6[1])}`,'내부 투자 기준과 정합한 추정치'],
+ ['영업외 손실(파생상품 등)의 성격, 재고·차입 목표','회사 자료',`방안 D. 기준값 ${manS(planPS(P('cap'),'base'))}의 대부분이 분석팀 가정`,'통제 가능 항목 구분, 자본 효율 계획'],
+ ['최종 산출물 형식, 의사결정 일정, 성과 지표','MBK','작업 범위와 일정','맞춤 보고서·대시보드 일정과 견적']];
+$('#qTable').innerHTML=Q.map((q,i)=>`<tr><td class="n">${i+1}</td><td>${q[0]}</td><td>${q[1]}</td><td>${q[2]}</td><td>${q[3]}</td></tr>`).join('');
+
+/* inputs */
+const IDS=['PX','B0','NI0','OP0','REV0','SH','TAX','COE','G','HV0','AGCAP','PWR','BATREV','BATCAP','BATM','CI','CD','CG','CY'];
+$('#inputs').innerHTML=IDS.filter(k=>SRC[k]).map(k=>{const x=SRC[k];return `<tr><td>${x.label}</td><td class="n">${nf.format(x.v)}</td><td style="font-size:12.5px;color:var(--ink-3)">${x.source}</td><td><span class="g ${x.grade}">${x.grade}</span></td></tr>`}).join('');
+
+$('#theme').onclick=()=>{const rt=document.documentElement;const dark=rt.dataset.theme?rt.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;rt.dataset.theme=dark?'light':'dark'};
+window.__report={core:CV.ps,scen:S.base.total,lo:S.lo.total,hi:S.hi.total,iroe:IR};
+})();
+</script>
+</body>
+</html>
