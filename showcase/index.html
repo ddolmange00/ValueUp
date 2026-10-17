@@ -530,7 +530,7 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
         <h1 data-r>성과 공유 기반 성장형 AX</h1>
         <p class="lede" data-r>AX 과제에서 검증된 성과의 일정 비율을 수행 조직에 배분하는 방식입니다. SK하이닉스의 영업이익 10% 성과급 재원 구조를 과제 단위로 적용했으며, 회수율·램프업·전력·예지보전 과제는 이 체계 안의 실행 수단입니다.</p>
       </div></div>
-      <div class="explain" data-r><div><b>화면 구성</b>성과 공유 구조, 참고 사례, 공유율에 따른 배분, 세아창원특수강 과제의 적용 방안으로 구성됩니다.</div><div><b>데이터 출처</b>하이닉스 제도는 보도(B), 은 생산능력·전력비는 B, 예지보전 효과와 AX 비용은 D입니다.</div><div><b>협업 시 고도화</b>파일럿 과제에서 공유 전후 성과를 측정해 성과 배수를 실측합니다(협의 사항 2·3).</div></div>
+      <div class="explain" data-r><div><b>화면 구성</b>성과 공유 구조, 참고 사례, 공유율에 따른 배분, 세아창원특수강 AX팀 접목 방향으로 구성됩니다.</div><div><b>데이터 출처</b>하이닉스 제도는 보도(B), 은 생산능력·전력비는 B, 예지보전 효과와 AX 비용은 D입니다.</div><div><b>협업 시 고도화</b>파일럿 과제에서 공유 전후 성과를 측정해 성과 배수를 실측합니다(협의 사항 2·3).</div></div>
       <div class="grid g-7-5">
         <div class="card" data-r>
           <div class="card-h"><h2>성과 공유가 도는 방식</h2><span class="sub">과제 단위 · 검증된 성과만</span></div>
@@ -563,9 +563,9 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
           <div id="axLogic"></div>
         </div>
       </div>
-      <div class="card-h" style="margin-top:26px" data-r><h2>세아창원특수강 공정 AI 4건 → 고려아연 공정</h2><button class="pv" data-prov="seah">근거</button></div>
+      <div class="card-h" style="margin-top:26px" data-r><h2>세아창원특수강 AX팀 접목 방향</h2><button class="pv" data-prov="seah">근거</button></div>
       <div class="grid g4" id="seahCards"></div>
-      <div class="callout" style="margin-top:14px" data-r><b>왜 세아 경험이 통하나</b> · <span class="small">① 둘 다 고온·산(酸) 기반의 연속 공정이라 데이터 구조(온도·농도·전류·하중 시계열 + 품질)가 같습니다. ② 실제 공장에서 돌려 본 방법론이라 파일럿 기간이 짧습니다. ③ 성과가 회수율·원단위처럼 바로 돈으로 바뀌는 지표라 공유할 성과를 객관적으로 잴 수 있습니다.</span></div>
+      <div class="callout" style="margin-top:14px" data-r><b>접목이 가능한 이유</b> · <span class="small">① 두 회사 모두 고온·산(酸) 기반의 연속 공정으로, 온도·농도·전류·하중 시계열과 품질 데이터의 구조가 유사합니다. ② 실제 공장에서 검증된 방법론이므로 파일럿 기간을 단축할 수 있습니다. ③ 성과가 회수율·원단위처럼 금액으로 환산되는 지표여서 공유 대상 성과를 객관적으로 측정할 수 있습니다.</span></div>
       <div class="grid g-7-5" style="margin-top:16px">
         <div class="card" data-r>
           <div class="card-h"><h2>과제 예시: 신규 설비 램프업</h2><span class="sub">칠한 면적 = 앞당긴 이익 (개념도)</span></div>
@@ -910,7 +910,7 @@ const TREE=[
  {id:'pp',p:'B2',t:'자원순환 (페달포인트)',s:'첫 흑자 · 인정',k:'part',r:'base',range:['ROIC 1.6% → 3 / 5 / 9%',{pp:1.4},{pp:3.4},{pp:7.4}],def:'2025 상반기 영업이익 약 70억원으로 첫 흑자. 성과를 인정합니다.',kpi:'투하자본이익률',g:'B/D'},
  {id:'B3',p:'root',t:'③ 성장형 AX',s:'성과 공유 · 05',k:'branch',r:'grow',def:'AX 성과의 일부를 직원·팀에 돌려 성과를 키우는 구조입니다. 공정 과제가 이 안으로 들어옵니다. 노드 값은 공유 전 성과입니다.',kpi:'과제별 검증 성과, 공유 후 주주 몫'},
  {id:'ruOn',p:'B3',t:'동 건식 램프업',s:'3.5만톤 · 2026',k:'ctl',r:'grow',range:['1 / 3 / 6개월 단축',{ruOn:1},{ruOn:3},{ruOn:6}],def:'온산 운전 데이터로 학습한 모델을 새 설비에 옮겨 설계 용량 도달을 앞당깁니다.',kpi:'설계 용량 도달 개월',g:'B/D'},
- {id:'axproc',p:'B3',t:'전력·예지보전',s:'세아 방법론 이전',k:'ctl',r:'grow',range:['전력 1/1.5/3% · 가동률 +0.25/0.5/1%',{axE:1,axU:.25},{axE:1.5,axU:.5},{axE:3,axU:1}],def:'전해 전력 부하 최적화, 비계획 정지를 줄이는 예지보전. AX 비용(초기 300억·연 50억)을 뺀 값입니다.',kpi:'전력원단위, 계획 외 정지',g:'B/D'},
+ {id:'axproc',p:'B3',t:'전력·예지보전',s:'세아 AX팀 방법론 접목',k:'ctl',r:'grow',range:['전력 1/1.5/3% · 가동률 +0.25/0.5/1%',{axE:1,axU:.25},{axE:1.5,axU:.5},{axE:3,axU:1}],def:'전해 전력 부하 최적화, 비계획 정지를 줄이는 예지보전. AX 비용(초기 300억·연 50억)을 뺀 값입니다.',kpi:'전력원단위, 계획 외 정지',g:'B/D'},
  {id:'B4',p:'root',t:'④ 자본 효율',s:'D 가정 비중 큼',k:'branch',r:'cap',def:'재고·차입·영업외 손실. 산정 효과는 크지만 가정 의존도가 높아 협의 사항 7의 확인이 선행되어야 합니다.',kpi:'순차입금, 재고일수'},
  {id:'leak',p:'B4',t:'영업외 유출',s:'이자 외 4,383억',k:'ctl',r:'cap',range:['유출 0 / 10 / 15% 축소',{leak:0},{leak:10},{leak:15}],def:'핵심은 파생상품 손실이라 성격 확인이 먼저입니다.',kpi:'파생상품 손익',g:'B/D'},
  {id:'wc',p:'B4',t:'재고·차입',s:'재고 6.7조',k:'ctl',r:'cap',range:['재고 0.5 / 1 / 1.5조 회수',{wc:5000},{wc:10000},{wc:15000}],def:'재고를 줄여 차입을 갚으면 이자가 줄어듭니다.',kpi:'재고일수, 순차입금/EBITDA',g:'B/D'},
@@ -931,7 +931,7 @@ const PLANS=[
  {id:'ax',no:'B',name:'성장형 AX · 성과 공유',short:'성장형 AX',axis:'성장',ac:'grow',go:'ax',when:'2026~2027 파일럿',grade:'B·D',share:true,
   what:'AX 과제 성과의 10%를 수행 팀에 나누고, 회수율·램프업·전력·예지보전 과제를 실행합니다.',
   why:'은 회수율 0.1%p = 세전 약 74억/년 · 하이닉스는 영업이익의 10%를 성과급 재원으로 사용',
-  who:[['우리 · AX 비용 300억','ours'],['우리 + 세아 방법론','ours'],['—',''],['—','']],
+  who:[['우리 · AX 비용 300억','ours'],['우리 + 세아 AX팀 방법론','ours'],['—',''],['—','']],
   lv:{lo:{axAg:.05,ruOn:1,axE:1,axU:.25},base:{axAg:.1,ruOn:3,axE:1.5,axU:.5},hi:{axAg:.2,ruOn:6,axE:3,axU:1}}},
  {id:'semi',no:'C',name:'반도체·고부가 소재 확대',short:'반도체 소재',axis:'성장',ac:'grow',go:'plans',when:'2030년 목표',grade:'B·D',
   what:'반도체 황산·인듐·게르마늄 같은 고부가 소재 매출을 회사 증설 계획 속도로 늘립니다.',
@@ -974,10 +974,10 @@ const AXTASKS=[
  {id:'pm',name:'예지보전 가동률 +0.5%',v:()=>d.SOP*.5/100,src:'제련 본업 영업이익 1.5조 (D) × 0.5%',on:true},
  {id:'cs',name:'소모품 투입 최적화 2.5%',v:()=>d.CONS*2.5/100,src:'소모품·수선비 5,000억 (D) × 2.5%',on:false}];
 const SEAH=[
- {t:'권취 품질',m:'품질 예측 · 예지보전',kz:'배소로·전해 정류기·펌프 등 핵심 설비 예지보전, 신규 동 건식제련소 가동 초기 이상 감지',adv:'비계획 정지가 통합 공정 전체로 번지는 것을 줄이고, 램프업 단축에 바로 쓰입니다.',kpi:'계획 외 정지 시간'},
- {t:'산세 최적화',m:'산(酸) 화학 공정 조건 최적화',kz:'아연 침출·정액 공정의 황산 농도·온도·약품 투입, 황산니켈·전구체 수율',adv:'같은 황산 기반 습식 화학 공정이라 모델 구조를 거의 그대로 옮길 수 있습니다.',kpi:'침출률, 약품 원단위'},
- {t:'열간 압출력',m:'공정 변수 회귀 · 운전 조건 추천',kz:'원료 품위 변화에 따른 배소 온도·공기량, 전해 전류효율·전력 부하 예측',adv:'숙련자 판단을 운전 규칙으로 남겨 신규 설비·해외 JV 현지 인력에 옮길 수 있습니다.',kpi:'전류효율, 전력원단위'},
- {t:'제강 개재물 저감',m:'불순물 제어 · 원인 분석',kz:'정광 불순물별 원료 배합, 은·인듐·게르마늄 부산물 회수율',adv:'불순물 관리가 곧 부산물 회수율입니다. 은 0.1%p만 올라도 세전 약 74억/년.',kpi:'금속별 회수율'}];
+ {t:'권취 품질',m:'품질 예측 · 예지보전',kz:'배소로·전해 정류기·펌프 등 핵심 설비 예지보전, 신규 동 건식제련소 가동 초기 이상 감지',adv:'통합 공정 전반으로 확산되는 비계획 정지를 줄이고, 신규 설비 램프업 단축에 활용할 수 있습니다.',kpi:'계획 외 정지 시간'},
+ {t:'산세 최적화',m:'산(酸) 화학 공정 조건 최적화',kz:'아연 침출·정액 공정의 황산 농도·온도·약품 투입, 황산니켈·전구체 수율',adv:'동일한 황산 기반 습식 화학 공정이어서 모델 구조를 대부분 그대로 적용할 수 있습니다.',kpi:'침출률, 약품 원단위'},
+ {t:'열간 압출력',m:'공정 변수 회귀 · 운전 조건 추천',kz:'원료 품위 변화에 따른 배소 온도·공기량, 전해 전류효율·전력 부하 예측',adv:'숙련자의 판단을 운전 규칙으로 정리해 신규 설비와 해외 합작법인 인력에 이전할 수 있습니다.',kpi:'전류효율, 전력원단위'},
+ {t:'제강 개재물 저감',m:'불순물 제어 · 원인 분석',kz:'정광 불순물별 원료 배합, 은·인듐·게르마늄 부산물 회수율',adv:'불순물 관리 수준이 부산물 회수율을 좌우합니다. 은 회수율 0.1%p 개선 시 세전 약 74억 원/년의 효과가 있습니다.',kpi:'금속별 회수율'}];
 const MX={cols:['힘 (정책)','돈','광물','시장','기술'],rows:[
  ['고려아연',[['n','—'],['t','대규모 해외 투자는 차입·보증에 기댐 (크루서블 차입 6.8조, 보증 55억 달러)'],['t','정광을 사서 처리하는 제련 구조 · 자체 광산 지분은 조사 예정'],['o','반도체 황산 국내 60% · 인듐 세계 11% · 록히드마틴 게르마늄 MOU'],['o','아연 회수율 98~99% · 아연·연·동 통합 제련']],'kzus'],
  ['미국',[['o','정부 대출(30억 달러)·CHIPS 보조금(3,100억)'],['o','정부·금융권 조달'],['n','—'],['o','북미 공급망 수요'],['x','제련 램프업 경험 부족 (Aurubis 미국 공장 1~2년 지연, 2026.8)']],'kzus'],
@@ -1115,10 +1115,10 @@ const PROV={
   calc:[`선택한 과제의 연간 성과(세전) 합 = ${eok(G)}`,'직원·팀 몫 = 성과 × 성과 배수 × 공유율','주주 몫 = 성과 × 성과 배수 × (1 − 공유율)',`공유가 주주에게도 이득이려면 성과 배수가 1 ÷ (1 − 공유율) = ${(1/(1-axUI.s/100)).toFixed(3)}배를 넘어야 합니다.`],
   note:'성과 배수(공유가 성과를 얼마나 키우는지)는 근거 있는 값이 아직 없어 기본값을 1.0배로 뒀습니다. 파일럿에서 잴 값입니다.',
   next:'파일럿 과제 하나에 공유제를 적용해 기준선 대비 성과를 재면, 배수가 실측 값으로 바뀝니다.'}},
- seah:()=>({t:'세아창원특수강 공정 AI 4건',v:'4건',rows:[
-   ['수행 과제','권취 품질 · 산세 최적화 · 열간 압출력 · 제강 개재물 저감','기획서 v1 (교수님·AX팀 수행 이력)','팀'],['방법론 분류','품질 예측·예지보전 · 화학 공정 최적화 · 운전 조건 추천 · 불순물 원인 분석','팀 정리','팀'],['과제별 성과 수치','—','별도 협의 시 제시','—']],
-  calc:['과제 이름과 방법론으로 고려아연 공정에 대응시켰습니다. 대응 근거는 같은 종류의 공정(고온, 산 기반 화학, 불순물 관리)이라는 점입니다.','효과 규모는 이 대응만으로 산정하지 않고, 05의 과제별 계산(은 회수율·전력·예지보전)에서 별도로 반영합니다.'],
-  next:'세아 과제별 개선률(불량률·정지 시간·원단위)을 넣으면 고려아연 적용 시 효과 범위를 그 비율로 다시 계산합니다.'}),
+ seah:()=>({t:'세아창원특수강 AX팀 접목 방향',v:'프로젝트 4건',rows:[
+   ['수행 프로젝트','권취 품질 · 산세 최적화 · 열간 압출력 · 제강 개재물 저감','기획서 v1 (교수님·AX팀 수행 이력)','팀'],['방법론 분류','품질 예측·예지보전 · 화학 공정 최적화 · 운전 조건 추천 · 불순물 원인 분석','팀 정리','팀'],['프로젝트별 성과 수치','—','별도 협의 시 제시','—']],
+  calc:['프로젝트별 방법론을 기준으로 고려아연 공정에 대응시켰습니다. 대응 근거는 두 회사가 같은 유형의 공정(고온, 산 기반 화학, 불순물 관리)을 운영한다는 점입니다.','효과 규모는 이 대응만으로 산정하지 않고, 05의 과제별 계산(은 회수율·전력·예지보전)에서 별도로 반영합니다.'],
+  next:'세아 프로젝트별 개선률(불량률·정지 시간·원단위)을 반영하면 고려아연 적용 시 효과 범위를 해당 비율로 재산정합니다.'}),
  cru:()=>{const c=cruCalc(cruState);return {t:'크루서블 (별도)',v:man(c.ps),sub:`지금 조건 · 정상 가동 ROIC ${cruState.croic}% · 지연 ${cruState.cdelay}년 · 공사비 초과 ${cruState.cover}% · 실행 확률 ${cruState.cprob}%`,rows:[
    ['총투자','10조','2025년 12월 크루서블 공시 보도','B'],['차입','6.8조','같은 보도','B'],['보조금 (CHIPS)','3,100억','보도','B'],['고려아연 보증 한도','55억 달러','미국 정부 대출 30억 + 신디케이트론 25억 달러 보도','B'],['가동 시작','2029년','보도','B'],['정상 가동 ROIC (세전)','10%','팀 가정 · 고려아연 현재 ROIC 10.3% 근방','D'],['차입 이자율','5%','팀 가정','D']],
   calc:[`고려아연 자기자본 투입 = 10조 × (1 + 공사비 초과) − 차입 6.8조 − 보조금 0.31조 = ${eok(c.E)}`,'정상 가동 이익(투자 × ROIC − 이자)을 세후 기준으로 가동 시점부터 매년 인식해 현재가치로 환산합니다(지연 기간 이자는 비용 처리).',`NPV = 이익의 현재가치 − 자기자본 투입 − 지연 이자 = ${eok(c.npv)} → × 실행 확률 → 주당 ${man(c.ps)}`,`손익분기 ROIC = ${c.be!=null?c.be.toFixed(2)+'%':'—'} (이보다 낮으면 NPV가 마이너스)`],
@@ -1286,8 +1286,8 @@ RENDER.ax=function(first){
   AXTASKS.forEach(t=>{const lb=el('label',{class:'chk'},`<input type="checkbox" id="axt-${t.id}" ${axUI.on[t.id]?'checked':''}><span style="flex:1">${t.name}<span class="tiny muted" style="display:block">${t.src}</span></span><b class="mono">${eok(t.v())}</b>`);lb.querySelector('input').onchange=e=>{axUI.on[t.id]=e.target.checked;axUpd()};TK.appendChild(lb)});
   if(first){const s=$('#axS'),m=$('#axM');s.oninput=()=>{axUI.s=+s.value;axUpd()};m.oninput=()=>{axUI.m=+m.value;axUpd()}}
   axUpd();
-  const S=$('#seahCards');S.innerHTML='';SEAH.forEach(c=>{const e=el('div',{class:'card tilt case','data-r':''},`<div class="z"><div class="tiny muted">세아 과제</div><h3>${c.t}</h3><div class="small" style="color:var(--accent);font-weight:650;margin-top:2px">${c.m}</div>
-    <dl><dt>고려아연</dt><dd>${c.kz}</dd><dt>장점</dt><dd>${c.adv}</dd><dt>추적 지표</dt><dd>${c.kpi}</dd><dt>세아 성과</dt><dd><span class="ph">별도 협의 시 제시</span></dd></dl></div>`);S.appendChild(e)});
+  const S=$('#seahCards');S.innerHTML='';SEAH.forEach(c=>{const e=el('div',{class:'card tilt case','data-r':''},`<div class="z"><div class="tiny muted">세아 프로젝트</div><h3>${c.t}</h3><div class="small" style="color:var(--accent);font-weight:650;margin-top:2px">${c.m}</div>
+    <dl><dt>고려아연</dt><dd>${c.kz}</dd><dt>장점</dt><dd>${c.adv}</dd><dt>추적 지표</dt><dd>${c.kpi}</dd><dt>성과</dt><dd><span class="ph">별도 협의 시 제시</span></dd></dl></div>`);S.appendChild(e)});
   const ro=$('#ro');function rupd(anim){const on=+ro.value;fillRange(ro);$('#ro-v').textContent=on+'개월';$('#ro-h').textContent='주당 '+wonS(sens(CORE,{ruOn:on})*(1-AXSHARE))+' (공유 후) · 세후 약 '+nf.format(Math.round(on*d.RUON*d.RUGAP*(1-d.TAX/100)/1200))+'억 일회성';drawRamp(on,anim)}
   if(first)ro.oninput=()=>rupd(false);rupd(first);
   const Hd=$('#hundred');Hd.innerHTML='';[['D1–20','데이터·제도 진단','공정 데이터 위치와 품질, 현행 성과급 제도, 기준선'],['D21–40','파일럿 과제 선정','효과 × 데이터 준비도 × 현장 수용성, 공유 규칙 합의'],['D41–80','모델 개발·적용','회수율·전류효율·예지보전 모델, 성과 측정 방식 고정'],['D81–100','성과 측정·공유','기준선 대비 KPI, 공유분 지급, 확산 결정']].forEach((h,i)=>{const e=el('div',{class:'ev'},`<div class="d">${h[0]}</div><div class="t">${h[1]}</div><div class="s">${h[2]}</div>`);Hd.appendChild(e);rin(e,400+i*160)});
